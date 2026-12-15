@@ -1,1 +1,0 @@
-{% extends 'base.html' %}{% block body %}<h1>{{username}} 的會員中心</h1>{% for title,items in [('我的文章',mine),('我的收藏',saved)] %}<h2>{{title}}</h2>{% for p in items %}<a class="card row" href="/post/{{p.id}}">{{p.title}}</a>{% else %}<p>尚無內容</p>{% endfor %}{% endfor %}{% endblock %}

@@ -1,1 +1,0 @@
-{% for p in posts %}<article class="card post"><span class="tag">{{p.category}}</span><h3><a href="/post/{{p.id}}">{{p.title}}</a></h3><p>{{p.body|truncate(120)}}</p><small>{{p.name}} · {{p.created}}</small></article>{% else %}<div class="card">目前沒有符合條件的文章，歡迎成為第一位分享者。</div>{% endfor %}
