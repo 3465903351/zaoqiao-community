@@ -1,4 +1,5 @@
 import os, sqlite3, secrets
+from moderation import matches, normalize
 from flask import Flask, render_template, request, redirect, url_for, session, abort, flash, g
 from werkzeug.security import generate_password_hash, check_password_hash
 app=Flask(__name__)
@@ -22,6 +23,12 @@ def close(e):
 def init():
  pk='SERIAL PRIMARY KEY' if URL else 'INTEGER PRIMARY KEY AUTOINCREMENT'
  for s in [f'CREATE TABLE IF NOT EXISTS users(id {pk}, name VARCHAR(40) UNIQUE NOT NULL, password TEXT NOT NULL)',f'CREATE TABLE IF NOT EXISTS posts(id {pk}, author INTEGER REFERENCES users(id), category TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)',f'CREATE TABLE IF NOT EXISTS comments(id {pk}, post INTEGER REFERENCES posts(id) ON DELETE CASCADE, author INTEGER REFERENCES users(id), body TEXT NOT NULL, created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)', 'CREATE TABLE IF NOT EXISTS saves(uid INTEGER REFERENCES users(id), post INTEGER REFERENCES posts(id) ON DELETE CASCADE, PRIMARY KEY(uid,post))',f'CREATE TABLE IF NOT EXISTS reports(id {pk}, post INTEGER REFERENCES posts(id) ON DELETE CASCADE, uid INTEGER REFERENCES users(id), reason TEXT NOT NULL)']: q(s)
+ q('CREATE TABLE IF NOT EXISTS moderation_words(word TEXT PRIMARY KEY)')
+ q(f'CREATE TABLE IF NOT EXISTS moderation_log(id {pk}, actor INTEGER, action TEXT NOT NULL, target TEXT NOT NULL, created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)')
+ q('CREATE TABLE IF NOT EXISTS moderation_meta(key TEXT PRIMARY KEY)')
+ if not q('SELECT key FROM moderation_meta WHERE key=?',('seed_v21',)).fetchone():
+  for word in ('去死吧','你是垃圾','測試違規詞'): q('INSERT INTO moderation_words(word) VALUES(?) ON CONFLICT DO NOTHING',(word,))
+  q('INSERT INTO moderation_meta(key) VALUES(?) ON CONFLICT DO NOTHING',('seed_v21',))
  db().commit()
 with app.app_context(): init()
 @app.before_request
@@ -29,7 +36,7 @@ def protect():
  if 'csrf' not in session: session['csrf']=secrets.token_hex(32)
  if request.method=='POST' and not secrets.compare_digest(request.form.get('csrf',''),session['csrf']): abort(400)
 @app.context_processor
-def ctx(): return dict(cats=CATS,uid=session.get('uid'),username=session.get('name'),csrf=session['csrf'])
+def ctx(): return dict(cats=CATS,uid=session.get('uid'),username=session.get('name'),csrf=session['csrf'],is_admin=is_admin())
 def require():
  if not session.get('uid'): abort(403)
  return session['uid']
@@ -69,6 +76,7 @@ def edit(i=None):
  if request.method=='POST':
   title=request.form.get('title','').strip(); body=request.form.get('body','').strip(); cat=request.form.get('category','')
   if not 1<=len(title)<=120 or not 1<=len(body)<=10000 or cat not in CATS: flash('請確認分類與文章長度。')
+  elif violations(title+' '+body): flash('內容含禁止詞或疑似個資，請修改後再發布。'); p=dict(title=title,body=body,category=cat,id=i)
   else:
    if i: q('UPDATE posts SET title=?,body=?,category=? WHERE id=?',(title,body,cat,i))
    else: q('INSERT INTO posts(author,title,body,category) VALUES(?,?,?,?)',(uid,title,body,cat))
@@ -88,6 +96,7 @@ def action(i,action):
  else:
   body=request.form.get('body','').strip()
   if not 1<=len(body)<=2000: abort(400)
+  if action=='comment' and violations(body): flash('留言含禁止詞或疑似個資，請修改後再發布。'); return redirect(url_for('detail',i=i))
   if action=='comment': q('INSERT INTO comments(post,author,body) VALUES(?,?,?)',(i,uid,body))
   else: q('INSERT INTO reports(post,uid,reason) VALUES(?,?,?)',(i,uid,body)); flash('已記錄檢舉，待管理者處理。')
  db().commit(); return redirect(url_for('detail',i=i))
@@ -101,4 +110,29 @@ def info(key):
  return render_template('info.html',page=PAGES[key],key=key)
 @app.get('/health')
 def health(): q('SELECT 1'); return 'ok'
+def is_admin():
+ uid=session.get('uid')
+ return bool(uid and str(uid)==os.environ.get('ADMIN_USER_ID','') and q('SELECT id FROM users WHERE id=?',(uid,)).fetchone())
+def violations(text):
+ return matches(text,[r['word'] for r in q('SELECT word FROM moderation_words ORDER BY word').fetchall()])
+@app.route('/admin',methods=['GET','POST'])
+def admin():
+ if not is_admin(): abort(403)
+ result=None
+ if request.method=='POST':
+  action=request.form.get('action',''); target=request.form.get('target','').strip()
+  if action=='test':
+   result=violations(request.form.get('sample','')[:10000])
+  elif action in ('add_word','delete_word'):
+   if not 1<=len(target)<=80 or not normalize(target): abort(400)
+   if action=='add_word': q('INSERT INTO moderation_words(word) VALUES(?) ON CONFLICT DO NOTHING',(target,))
+   else: q('DELETE FROM moderation_words WHERE word=?',(target,))
+  elif action in ('delete_post','delete_comment','dismiss_report'):
+   if not target.isascii() or not target.isdigit() or len(target)>9: abort(400)
+   table={'delete_post':'posts','delete_comment':'comments','dismiss_report':'reports'}[action]
+   q('DELETE FROM '+table+' WHERE id=?',(int(target),))
+  else: abort(400)
+  if action!='test':
+   q('INSERT INTO moderation_log(actor,action,target) VALUES(?,?,?)',(session['uid'],action,target)); db().commit(); flash('管理操作已完成。'); return redirect(url_for('admin'))
+ return render_template('admin.html',result=result,words=q('SELECT word FROM moderation_words ORDER BY word').fetchall(),articles=q('SELECT p.*,u.name FROM posts p JOIN users u ON p.author=u.id ORDER BY p.id DESC LIMIT 100').fetchall(),comments=q('SELECT c.*,u.name FROM comments c JOIN users u ON c.author=u.id ORDER BY c.id DESC LIMIT 100').fetchall(),reports=q('SELECT r.*,p.title FROM reports r JOIN posts p ON r.post=p.id ORDER BY r.id DESC LIMIT 100').fetchall(),logs=q('SELECT * FROM moderation_log ORDER BY id DESC LIMIT 100').fetchall(),counts={t:q('SELECT COUNT(*) AS n FROM '+t).fetchone()['n'] for t in ('users','posts','comments','reports')})
 if __name__=='__main__': app.run()
