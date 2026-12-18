@@ -1,0 +1,11 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='walk-ar.css') }}">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<section class="walk-ar" aria-labelledby="walk-title">
+<h2 id="walk-title">沉浸式地方走讀</h2><p>旋轉、縮放探索地方景點的概念模型；支援 WebXR 的手機可將模型放入現實空間。以下為自製示意模型，並非實景掃描或精確建築重建。</p>
+<div class="walk-grid">
+{% for model,title,desc in [('zaoqiao','造橋車站','山線鐵道文化'),('tanwen','談文車站','海線鐵道文化'),('lake','龍昇湖','里山生態'),('kiln','傳統木炭窯','地方產業記憶')] %}
+<article class="card"><h3>{{title}}</h3><p>{{desc}} · 概念模型</p>
+<model-viewer src="{{url_for('static',filename='models/'+model+'.glb')}}" alt="{{title}}的低多邊形概念模型" camera-controls touch-action="pan-y" ar ar-modes="webxr scene-viewer" shadow-intensity="1" camera-orbit="35deg 65deg auto" interaction-prompt="none"><button slot="ar-button" type="button" class="walk-ar-button">啟動 AR</button><p slot="poster">正在載入模型</p></model-viewer>
+<p class="walk-status" aria-live="polite">桌機可拖曳旋轉；AR 按鈕僅在支援的裝置顯示。</p><a href="https://www.openstreetmap.org/search?query={{ ('苗栗造橋 '+title)|urlencode }}" target="_blank" rel="noopener noreferrer">查詢景點地圖 ↗</a></article>
+{% endfor %}</div><p>AR 需要相容裝置、HTTPS 及相機權限。請在安全空間操作；本站不儲存相機影像。iOS 本版未提供原生 Quick Look，仍可使用 3D 預覽。</p></section>
+<script defer src="{{url_for('static',filename='walk-ar.js')}}"></script>
