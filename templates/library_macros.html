@@ -1,0 +1,9 @@
+{% macro cover(book, known_assets, size='') %}
+<div class="book-cover {{ size }}">
+  {% if book.cover_visible and book.asset_key in known_assets %}
+    <img src="{{ url_for('library.media',book_id=book.id,kind='cover') }}" alt="《{{ book.title }}》封面" loading="lazy" decoding="async">
+  {% else %}
+    <div class="book-placeholder"><span>走近造橋 · 閱讀</span><strong>{{ book.title }}</strong><small>{{ book.author }}</small></div>
+  {% endif %}
+</div>
+{% endmacro %}

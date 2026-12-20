@@ -17,11 +17,12 @@
   {% else %}<p>加入班級、查看學習任務、繳交學習心得，收藏你獲得的小紅花。</p>{% endif %}</div>
   <a class="button" href="{{ url_for('classroom.dashboard') }}">進入{{ '班級管理' if role_key == 'teacher' else '我的班級' }} →</a>
 </section>
+{% if role_key == 'student' %}<section class="paper classroom-entry"><div><h2>我的書架</h2><p>收藏想讀的書、記錄閱讀心得。</p></div><a class="button" href="{{ url_for('library.mine') }}">我的書架 →</a></section>{% endif %}
 <section class="detail-section"><h2>現在可以開始</h2>
   <div class="link-list">
     <a class="external-link" href="{{ url_for('culture') }}">認識造橋 <span>→</span><small>探索地方文化與課堂提問</small></a>
     <a class="external-link" href="{{ url_for('info', key='hakka') }}">日日學客 <span>→</span><small>官方辭典入口</small></a>
-    <a class="external-link" href="{{ url_for('info', key='library') }}">數位圖書館 <span>→</span><small>前往圖書館閱讀資源</small></a>
+    <a class="external-link" href="{{ url_for('info', key='library') }}">數位圖書館 <span>→</span><small>瀏覽書籍、閱讀及班級共學</small></a>
   </div>
 </section>
 {% endblock %}

@@ -22,6 +22,12 @@ RESOURCE_LINKS = {
     'creative': ('創作工作坊（功能預留）', '/info/creative'),
     'walk': ('地方走讀（全景預留）', '/info/walk'),
 }
+def resource_links():
+    result = dict(RESOURCE_LINKS)
+    for book in q('SELECT id,title FROM edu_books WHERE active=1 ORDER BY id').fetchall():
+        result[f"book:{book['id']}"] = ('閱讀：'+book['title'], url_for('library.detail',book_id=book['id']))
+    return result
+
 REASONS = ('認真參與', '努力練習', '樂於合作', '主動探索', '持續進步')
 MEMBER_LABELS = {'active': '在班', 'left': '已退出', 'removed': '已移除'}
 SUBMISSION_LABELS = {'pending': '待教師審核', 'returned': '請重新繳交', 'approved': '已完成'}
@@ -220,7 +226,7 @@ def teacher_class(class_id):
           WHERE f.class_id=? AND f.kind='manual' ORDER BY f.id DESC LIMIT 30""", (class_id,)).fetchall()
     return render_template('classroom_manage.html', classroom=classroom, members=members, tasks=tasks, manual=manual,
         active_count=sum(m['state']=='active' for m in members), member_labels=MEMBER_LABELS,
-        resources=RESOURCE_LINKS, reasons=REASONS, manual_keys={m['student_id']: secrets.token_hex(24) for m in members})
+        resources=resource_links(), selected_book=request.args.get("book_id",type=int), reasons=REASONS, manual_keys={m['student_id']: secrets.token_hex(24) for m in members})
 
 
 @bp.post('/teacher/<int:class_id>/settings')
@@ -288,7 +294,7 @@ def create_task(class_id):
         instructions = text_field('instructions',1500)
         amount = int_field('flower_value',1,5)
         resource = request.form.get('resource_key','')
-        if resource not in ('', *RESOURCE_LINKS):
+        if resource not in ('', *resource_links()):
             raise ValueError('請選擇有效的教材主題。')
         due = request.form.get('due_on','').strip()
         if due and (len(due)!=10 or date.fromisoformat(due).isoformat()!=due):
@@ -333,7 +339,7 @@ def review_task(class_id,task_id):
         WHERE s.class_id=? AND s.task_id=?
         ORDER BY CASE WHEN s.status='pending' THEN 0 WHEN s.status='returned' THEN 1 ELSE 2 END,s.id DESC""", (class_id,task_id)).fetchall()
     return render_template('classroom_review.html',classroom=classroom,task=task,submissions=rows,
-        submission_labels=SUBMISSION_LABELS,member_labels=MEMBER_LABELS,resources=RESOURCE_LINKS)
+        submission_labels=SUBMISSION_LABELS,member_labels=MEMBER_LABELS,resources=resource_links())
 
 
 @bp.post('/teacher/<int:class_id>/tasks/<int:task_id>/review/<int:submission_id>')
@@ -415,7 +421,7 @@ def student_class(class_id):
         FROM edu_tasks t LEFT JOIN edu_submissions s ON s.task_id=t.id AND s.class_id=t.class_id AND s.student_id=?
         WHERE t.class_id=? ORDER BY t.id DESC""", (identity['id'],class_id)).fetchall()
     return render_template('classroom_learn.html',classroom=classroom,tasks=tasks,flowers=flower_total(identity['id'],class_id),
-        resources=RESOURCE_LINKS,submission_labels=SUBMISSION_LABELS)
+        resources=resource_links(),submission_labels=SUBMISSION_LABELS)
 
 
 @bp.post('/student/<int:class_id>/tasks/<int:task_id>/submit')

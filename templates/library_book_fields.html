@@ -1,0 +1,25 @@
+<div class="form-grid">
+  <label>書名<input name="title" maxlength="100" value="{{ book.title if book else '' }}" required></label>
+  <label>作者<input name="author" maxlength="180" value="{{ book.author if book else '' }}"></label>
+  <label>出版單位<input name="publisher" maxlength="100" value="{{ book.publisher if book else '' }}"></label>
+  <label>ISBN<input name="isbn" maxlength="30" value="{{ book.isbn if book else '' }}"></label>
+  <label>出版年份<input name="pub_year" type="number" min="1500" max="2100" value="{{ book.pub_year if book and book.pub_year else '' }}"></label>
+  <label>頁數<input name="pages" type="number" min="1" max="100000" value="{{ book.pages if book and book.pages else '' }}"></label>
+  <label>分類<select name="category">{% for cat in categories %}<option {% if book and book.category==cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select></label>
+  <label>建議年級<select name="age_group">{% for age in ages %}<option {% if book and book.age_group==age %}selected{% endif %}>{{ age }}</option>{% endfor %}</select></label>
+</div>
+<label>書籍簡介<textarea name="summary" maxlength="1200" rows="3">{{ book.summary if book else '' }}</textarea></label>
+<label>閱讀思考題（選填）<textarea name="reading_prompt" maxlength="300" rows="2">{{ book.reading_prompt if book else '' }}</textarea></label>
+<label>官方書籍網址<input type="url" name="official_url" maxlength="1200" placeholder="https://miaolilib.ebook.hyread.com.tw/bookDetail.jsp?id=..." value="{{ book.official_url if book else '' }}" required></label>
+<p class="muted">請使用官方書目頁，不使用帶有 sid、vid、登入或試閱工作階段的網址。支援苗栗縣立／造橋鄉立 HyRead 及指定政府來源。</p>
+<details {% if book and book.preview_url %}open{% endif %}><summary>授權站內 PDF 預覽（選填）</summary>
+  <div class="stack detail-section">
+    <label>公開 PDF 的 HTTPS 直接網址<input type="url" name="preview_url" maxlength="1200" value="{{ book.preview_url if book else '' }}" placeholder="https://.../book.pdf"></label>
+    <label class="check-line"><input type="checkbox" name="preview_authorized" value="yes">我已確認可在本站公開展示此 PDF，且遵守來源及權利要求。</label>
+    <p class="muted">僅限指定政府域名的 .pdf 直接網址（不含查詢或工作階段參數），不代抓取檔案。若來源有嵌入限制，仍須使用官方入口。</p>
+  </div>
+</details>
+{% if book and book.asset_key in known_assets %}
+<label class="check-line"><input type="checkbox" name="cover_visible" value="yes" {% if book.cover_visible %}checked{% endif %}>顯示原書封面（請確認公開展示授權）</label>
+<label class="check-line"><input type="checkbox" name="qr_visible" value="yes" {% if book.qr_visible %}checked{% endif %}>顯示原本的借閱 QR Code（僅與原官方網址搭配）</label>
+{% else %}<p class="muted">新增館藏使用本站文字封面與官方連結，暫不接受圖片或 EPUB 上傳。</p>{% endif %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}館藏管理｜走近造橋{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('admin') }}">← 返回管理員後台</a>
+<section class="page-hero tone-gold"><div><h1>館藏管理</h1><p>管理電子書書目與公開狀態，保留學生私人閱讀紀錄及班級任務。</p></div><span class="page-mark" aria-hidden="true">書</span></section>
+<section class="paper"><details><summary>新增館藏</summary><form class="stack detail-section" method="post" action="{{ url_for('library.admin_create') }}"><input type="hidden" name="csrf" value="{{ csrf }}">{% set book=none %}{% include 'library_book_fields.html' %}<button class="button" type="submit">新增書籍</button></form></details></section>
+<section class="paper detail-section"><div class="section-head"><h2>現有館藏</h2><p>{{ books|length }} 本（含下架）</p></div>
+<div class="table-scroll"><table class="accounts-table"><thead><tr><th>書名</th><th>分類／年級</th><th>狀態</th><th>操作</th></tr></thead><tbody>
+{% for b in books %}<tr><td><strong>{{ b.title }}</strong><br><small class="muted">{{ b.author }}</small></td><td>{{ b.category }}<br><small>{{ b.age_group }}</small></td><td>{{ '已上架' if b.active else '已下架' }}{% if b.preview_url %}<br><small>已設定 PDF</small>{% endif %}</td><td>
+<div class="class-actions"><a class="button compact secondary" href="{{ url_for('library.admin_edit',book_id=b.id) }}">編輯</a>
+<form method="post" action="{{ url_for('library.admin_state',book_id=b.id) }}" {% if b.active %}data-confirm="下架後停止公開書籍及新任務指定；既有任務及私人紀錄不會刪除。確定下架？"{% endif %}>
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="{{ 'archive' if b.active else 'restore' }}"><button class="button compact secondary" type="submit">{{ '下架' if b.active else '重新上架' }}</button></form></div></td></tr>
+{% else %}<tr><td colspan="4">尚無館藏</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

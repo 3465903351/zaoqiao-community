@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from 'library_macros.html' import cover %}
+{% block title %}數位圖書館｜走近造橋{% endblock %}
+{% block body %}
+<section class="library-hero">
+  <div><p class="eyebrow">閱讀探索</p><h1>數位圖書館</h1><p>從苗栗的故事、客語與地方風情出發，讓閱讀陪伴你的每一次探索。</p>
+    <div class="class-actions">
+      {% if identity and identity.role=='student' %}<a class="button" href="{{ url_for('library.mine') }}">我的書架 →</a>
+      {% elif identity and identity.role=='teacher' %}<a class="button" href="{{ url_for('classroom.dashboard') }}">班級閱讀任務 →</a>
+      {% elif admin_active %}<a class="button" href="{{ url_for('library.admin_books') }}">館藏管理 →</a>
+      {% else %}<a class="button" href="{{ url_for('login') }}">登入學習身分</a>{% endif %}
+      <a class="button secondary" href="https://zaociao.ebook.hyread.com.tw/" target="_blank" rel="noopener noreferrer">造橋鄉立圖書館 ↗</a>
+    </div>
+  </div>
+  <div class="library-library-mark" aria-hidden="true"><span>讀</span><span>鄉</span><span>客</span></div>
+</section>
+<form class="paper book-search" method="get" action="{{ url_for('library.catalogue') }}">
+  <label>搜尋書籍<input name="q" type="search" value="{{ search }}" maxlength="100" placeholder="書名、作者或主題"></label>
+  <label>分類<select name="category"><option value="">全部分類</option>{% for cat in categories %}<option {% if selected_category==cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select></label>
+  <label>建議年級<select name="age"><option value="">全部年級</option>{% for age in ages %}<option {% if selected_age==age %}selected{% endif %}>{{ age }}</option>{% endfor %}</select></label>
+  <button class="button" type="submit">搜尋</button>
+  {% if search or selected_category or selected_age %}<a class="button secondary" href="{{ url_for('library.catalogue') }}">清除</a>{% endif %}
+</form>
+<section class="detail-section">
+  <div class="section-head"><h2>{% if search or selected_category or selected_age %}搜尋結果{% else %}館藏書架{% endif %}</h2><p>{{ books|length }} 本館藏</p></div>
+  <div class="book-grid">
+    {% for book in books %}
+    <article class="book-card">
+      <a class="book-image-link" href="{{ url_for('library.detail',book_id=book.id) }}" aria-label="查看《{{ book.title }}》">{{ cover(book,available_covers) }}</a>
+      <div class="book-card-body">
+        <div class="book-labels"><span class="chip">{{ book.category }}</span>{% if book.id in favorites %}<span class="chip live">已收藏</span>{% endif %}</div>
+        <h3><a href="{{ url_for('library.detail',book_id=book.id) }}">{{ book.title }}</a></h3>
+        <p class="muted book-author">{{ book.author }}</p>
+        <p class="muted">{{ book.age_group }}{% if book.pages %} · {{ book.pages }} 頁{% endif %}</p>
+        <a class="button secondary compact book-more" href="{{ url_for('library.detail',book_id=book.id) }}">查看書籍 →</a>
+      </div>
+    </article>
+    {% else %}<p class="paper empty-text">找不到符合條件的書籍，請換個關鍵字或清除篩選。</p>{% endfor %}
+  </div>
+</section>
+<section class="paper detail-section"><h2>官方閱讀資源</h2>
+  <div class="link-list">
+    <a class="external-link" href="https://miaolilib.ebook.hyread.com.tw/" target="_blank" rel="noopener noreferrer">苗栗縣立圖書館電子書 <span>↗</span><small>本批館藏的官方來源</small></a>
+    <a class="external-link" href="https://zaociao.ebook.hyread.com.tw/" target="_blank" rel="noopener noreferrer">造橋鄉立圖書館電子書 <span>↗</span><small>更多電子書館藏</small></a>
+    <a class="external-link" href="https://hakka.grimmpress.com.tw/" target="_blank" rel="noopener noreferrer">格林多媒體客語數位繪本 <span>↗</span><small>外部客語閱讀資源</small></a>
+    <a class="external-link" href="https://cloud.hakka.gov.tw/Details?pid=290232" target="_blank" rel="noopener noreferrer">中小學客語數位學習教材 <span>↗</span><small>客家雲官方資源</small></a>
+  </div>
+  <p class="muted">借閱、登入及閱讀規則依各官方平台；本站不代為處理借閱或儲存借閱證資料。年級為本站教學建議。</p>
+</section>
+{% endblock %}

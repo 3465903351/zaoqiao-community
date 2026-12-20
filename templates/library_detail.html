@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% from 'library_macros.html' import cover %}
+{% block title %}{{ book.title }}｜數位圖書館{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('library.catalogue') }}">← 返回館藏書架</a>
+<section class="paper book-detail-hero">
+  <div>{{ cover(book,available_covers,'detail-cover') }}{% if book.cover_visible and book.asset_key in available_covers %}<p class="muted asset-credit">封面：苗栗縣政府出版品，由使用者提供；權利歸原權利人。</p>{% endif %}</div>
+  <div class="book-detail-info">
+    <div class="book-labels"><span class="chip">{{ book.category }}</span><span class="chip">{{ book.age_group }}（建議）</span></div>
+    <h1>{{ book.title }}</h1><p class="book-author">{{ book.author }}</p>
+    <dl class="book-meta">
+      {% if book.publisher %}<div><dt>出版單位</dt><dd>{{ book.publisher }}</dd></div>{% endif %}
+      {% if book.pub_year %}<div><dt>出版年</dt><dd>{{ book.pub_year }}</dd></div>{% endif %}
+      {% if book.pages %}<div><dt>頁數</dt><dd>{{ book.pages }} 頁</dd></div>{% endif %}
+      {% if book.isbn %}<div><dt>ISBN</dt><dd>{{ book.isbn }}</dd></div>{% endif %}
+    </dl>
+    <h2>書籍簡介</h2><p class="preserve">{{ book.summary or '請參考官方書籍資訊。' }}</p>
+    <div class="class-actions book-actions">
+      <a class="button" href="{{ book.official_url }}" target="_blank" rel="noopener noreferrer">前往官方閱讀 ↗</a>
+      {% if book.qr_visible and book.asset_key in available_qrs %}<a class="button secondary" href="#borrow">掃碼借閱</a>{% endif %}
+      {% if identity and identity.role=='student' %}
+      <form method="post" action="{{ url_for('library.favorite',book_id=book.id) }}" class="inline-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="favorite" value="{{ 0 if record and record.favorite else 1 }}">
+        <button type="submit" class="button secondary">{{ '取消收藏' if record and record.favorite else '☆ 加入收藏' }}</button>
+      </form>{% elif not identity %}<a class="button secondary" href="{{ url_for('role_login',role='student') }}">登入後收藏</a>{% endif %}
+    </div>
+    <p class="muted">書目及閱讀來源：<a href="{{ book.official_url }}" target="_blank" rel="noopener noreferrer">官方書籍頁面</a>。請在官方平台選擇線上閱讀或借閱。</p>
+  </div>
+</section>
+<div class="book-read-layout detail-section">
+  <section class="paper book-preview" id="preview"><h2>站內閱讀</h2>
+    {% if book.preview_url %}
+    <iframe src="{{ book.preview_url }}" title="{{ book.title }} 授權公開 PDF" referrerpolicy="no-referrer" loading="lazy"></iframe>
+    <p class="muted">如瀏覽器無法預覽，<a href="{{ book.preview_url }}" target="_blank" rel="noopener noreferrer">開啟授權 PDF 原始頁 ↗</a>。</p>
+    {% else %}
+    <div class="preview-empty"><strong>此書由官方平台提供閱讀</strong><p>目前尚未取得可直接嵌入的完整內容。請使用官方書籍頁面的線上閱讀功能，或以 HyRead APP 借閱。</p>
+    <a class="button secondary" href="{{ book.official_url }}" target="_blank" rel="noopener noreferrer">開啟官方書籍 ↗</a></div>
+    {% endif %}
+  </section>
+  {% if book.qr_visible and book.asset_key in available_qrs %}
+  <section class="paper book-qr" id="borrow">
+    <h2>行動借閱 QR Code</h2>
+    <img src="{{ url_for('library.media',book_id=book.id,kind='qr') }}" alt="{{ book.title }} 的 HyRead 官方借閱 QR Code" loading="lazy" decoding="async">
+    <p>開啟 HyRead APP → 放大鏡 → QR Code 掃描器。手機本身正在瀏覽時，可直接使用官方閱讀按鈕。</p>
+    <p class="muted">來源：苗栗縣立圖書館 HyRead。QR Code 由使用者提供，實際借閱狀況以官方平台為準。</p>
+  </section>{% endif %}
+</div>
+{% if book.reading_prompt %}<section class="paper detail-section"><h2>閱讀思考</h2><p>{{ book.reading_prompt }}</p></section>{% endif %}
+{% if identity and identity.role=='student' %}
+<section class="paper detail-section"><div class="section-head"><h2>我的閱讀紀錄與心得</h2><a href="{{ url_for('library.mine') }}">我的書架 →</a></div>
+<p class="muted">閱讀狀態由你自行回報，不從 HyRead 追蹤實際進度。這裡的私人心得不會直接交給老師，也不會自動獲得小紅花。</p>
+<form method="post" action="{{ url_for('library.journal',book_id=book.id) }}" class="stack">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>閱讀進度<select name="reading_state">{% for key,label in reading_states.items() %}<option value="{{ key }}" {% if (record.reading_state if record else 'unread')==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>我的心得<textarea name="reflection" maxlength="1500" rows="5" placeholder="用自己的話寫出閱讀收穫，不填寫真實個人資訊。">{{ record.reflection if record else '' }}</textarea></label>
+<button class="button" type="submit">儲存閱讀紀錄</button>
+</form>
+<p><a href="{{ url_for('classroom.dashboard') }}">前往班級任務，將心得繳交教師審核 →</a></p>
+</section>
+{% elif identity and identity.role=='teacher' %}
+<section class="paper detail-section"><h2>指派班級閱讀任務</h2><p>選擇你的班級，帶入這本書作為學習教材，填寫任務說明與小紅花數量。學生繳交後由教師核准。</p>
+<div class="link-list">{% for c in classes %}<a class="external-link" href="{{ url_for('classroom.teacher_class',class_id=c.id,book_id=book.id) }}#tasks">{{ c.name }} <span>→</span><small>發布這本書的閱讀任務</small></a>{% else %}<p class="muted">請先建立未封存的班級。</p><a class="button" href="{{ url_for('classroom.dashboard') }}">班級管理</a>{% endfor %}</div>
+</section>
+{% elif admin_active %}<section class="paper detail-section"><a class="button" href="{{ url_for('library.admin_edit',book_id=book.id) }}">編輯館藏資料</a></section>{% endif %}
+{% endblock %}

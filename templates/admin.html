@@ -9,6 +9,7 @@
   </form>
 {% endmacro %}
 {% block body %}
+<section class="paper detail-section"><h2>數位圖書館</h2><a class="button" href="{{ url_for('library.admin_books') }}">館藏管理 →</a></section>
 <div class="section-head"><h1>管理員後台</h1><span class="chip live">管理員權限</span></div>
 <div class="admin-kpis">
   <a href="{{ url_for('admin', role='student') }}#accounts" class="admin-kpi"><small>學生帳號</small><strong>{{ counts.student }}</strong></a>

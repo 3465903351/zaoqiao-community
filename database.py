@@ -157,6 +157,42 @@ def ensure_schema():
             q('CREATE INDEX IF NOT EXISTS edu_submissions_student_idx ON edu_submissions(student_id)')
             q('CREATE INDEX IF NOT EXISTS edu_flowers_student_idx ON edu_flowers(student_id)')
             q('CREATE INDEX IF NOT EXISTS edu_flowers_class_idx ON edu_flowers(class_id,student_id)')
+            # V3.3: additive catalogue and private student reading records.
+            q(f"""CREATE TABLE IF NOT EXISTS edu_books (
+                id {pk},
+                seed_key VARCHAR(20) UNIQUE,
+                title VARCHAR(100) NOT NULL,
+                author VARCHAR(180) NOT NULL DEFAULT '',
+                publisher VARCHAR(100) NOT NULL DEFAULT '',
+                pub_year INTEGER,
+                pages INTEGER,
+                category VARCHAR(30) NOT NULL,
+                age_group VARCHAR(30) NOT NULL,
+                summary TEXT NOT NULL DEFAULT '',
+                reading_prompt TEXT NOT NULL DEFAULT '',
+                isbn VARCHAR(30) NOT NULL DEFAULT '',
+                official_url TEXT NOT NULL,
+                asset_key VARCHAR(20) NOT NULL DEFAULT '',
+                cover_visible INTEGER NOT NULL DEFAULT 0 CHECK(cover_visible IN (0,1)),
+                qr_visible INTEGER NOT NULL DEFAULT 0 CHECK(qr_visible IN (0,1)),
+                preview_url TEXT NOT NULL DEFAULT '',
+                active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),
+                created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )""")
+            q("""CREATE TABLE IF NOT EXISTS edu_book_shelf (
+                student_id INTEGER NOT NULL REFERENCES education_accounts(id) ON DELETE CASCADE,
+                book_id INTEGER NOT NULL REFERENCES edu_books(id) ON DELETE CASCADE,
+                favorite INTEGER NOT NULL DEFAULT 0 CHECK(favorite IN (0,1)),
+                reading_state VARCHAR(10) NOT NULL DEFAULT 'unread'
+                    CHECK(reading_state IN ('unread','reading','finished')),
+                reflection TEXT NOT NULL DEFAULT '',
+                updated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(student_id,book_id)
+            )""")
+            q('CREATE INDEX IF NOT EXISTS edu_books_active_category_idx ON edu_books(active,category)')
+            from library_catalog import seed_books
+            seed_books(q)
             db().commit()
         except Exception:
             db().rollback()

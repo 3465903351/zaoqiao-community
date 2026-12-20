@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from 'library_macros.html' import cover %}
+{% block title %}我的書架｜走近造橋{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('library.catalogue') }}">← 返回數位圖書館</a>
+<section class="page-hero tone-green"><div><h1>我的書架</h1><p>收藏喜歡的書、保存自己的閱讀心得。</p></div><span class="page-mark" aria-hidden="true">書</span></section>
+<div class="section-head"><h2>收藏與閱讀紀錄</h2><p>{{ records|length }} 本 · 只有你能查看</p></div>
+{% for b in records %}
+<article class="paper shelf-item">
+  {% if b.active %}{{ cover(b,available_covers,'mini-cover') }}{% endif %}
+  <div class="shelf-item-body">
+    <div class="book-labels">{% if b.favorite %}<span class="chip live">已收藏</span>{% endif %}<span class="chip">{{ reading_states[b.reading_state] }}</span>{% if not b.active %}<span class="chip">已下架</span>{% endif %}</div>
+    <h3>{{ b.title }}</h3>
+    {% if b.reflection %}<p class="preserve">{{ b.reflection }}</p>{% else %}<p class="muted">尚無閱讀心得。</p>{% endif %}
+    <div class="class-actions">
+      {% if b.active %}<a class="button secondary compact" href="{{ url_for('library.detail',book_id=b.id) }}">查看／編輯閱讀紀錄</a>{% endif %}
+      <form method="post" action="{{ url_for('library.forget',book_id=b.id) }}" data-confirm="確定刪除此書收藏與私人心得？班級作業不受影響。"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="confirm" value="yes"><button type="submit" class="button secondary compact">刪除私人紀錄</button></form>
+    </div>
+  </div>
+</article>
+{% else %}<section class="paper empty-text"><p>還沒有收藏或閱讀紀錄。</p><a class="button" href="{{ url_for('library.catalogue') }}">探索館藏</a></section>{% endfor %}
+{% endblock %}

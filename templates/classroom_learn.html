@@ -9,7 +9,7 @@
     <div class="section-head"><h3>{{ t.title }}</h3><span class="chip {% if t.status=='approved' %}live{% elif t.status=='pending' %}pending{% endif %}">{{ submission_labels.get(t.status,'尚未繳交') }}</span></div>
     <p class="muted"><span class="flower-text">✿ {{ t.flower_value }}</span> · {% if t.due_on %}建議截止 {{ t.due_on }} · {% endif %}{{ '開放繳交' if t.is_open and not classroom.archived else '停止繳交' }}</p>
     <p class="preserve">{{ t.instructions }}</p>
-    {% if t.resource_key in resources %}<p><a href="{{ resources[t.resource_key][1] }}" target="_blank" rel="noopener noreferrer">查看教材：{{ resources[t.resource_key][0] }} ↗</a></p>{% endif %}
+    {% if t.resource_key in resources %}<p><a href="{{ resources[t.resource_key][1] }}" target="_blank" rel="noopener noreferrer">查看教材：{{ resources[t.resource_key][0] }} ↗</a></p>{% elif t.resource_key.startswith("book:") %}<p class="muted">此書已下架，請向老師確認替代教材。</p>{% endif %}
     {% if t.body %}<div class="answer-box preserve"><strong>我的繳交</strong><br>{{ t.body }}</div>{% endif %}
     {% if t.feedback %}<p class="feedback-box preserve"><strong>教師回饋：</strong>{{ t.feedback }}</p>{% endif %}
     {% if not classroom.archived and t.is_open and (not t.status or t.status=='returned') %}

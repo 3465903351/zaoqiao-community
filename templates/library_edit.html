@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}編輯館藏｜走近造橋{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('library.admin_books') }}">← 返回館藏管理</a>
+<section class="paper"><h1>編輯《{{ book.title }}》</h1><form class="stack" method="post" action="{{ url_for('library.admin_edit',book_id=book.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">{% include 'library_book_fields.html' %}<button class="button" type="submit">儲存修改</button></form></section>
+{% endblock %}

@@ -7,6 +7,7 @@
   <div><span class="chip {% if task.is_open and not classroom.archived %}live{% endif %}">{{ '開放繳交' if task.is_open and not classroom.archived else '停止繳交' }}</span>{% if task.due_on %} · 建議截止 {{ task.due_on }}{% endif %}</div>
   {% if not classroom.archived %}<form method="post" action="{{ url_for('classroom.task_state',class_id=classroom.id,task_id=task.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="{{ 'close' if task.is_open else 'open' }}"><button type="submit" class="button secondary">{{ '停止繳交' if task.is_open else '重新開放繳交' }}</button></form>{% endif %}
 </div>
+{% if task.resource_key in resources %}<p class="paper">教材：<a href="{{ resources[task.resource_key][1] }}" target="_blank" rel="noopener noreferrer">{{ resources[task.resource_key][0] }} ↗</a></p>{% elif task.resource_key.startswith('book:') %}<p class="notice">此書已下架，請安排替代教材。</p>{% endif %}
 <section class="detail-section"><div class="section-head"><h2>學生繳交紀錄</h2><span class="muted">{{ submissions|length }} 筆</span></div>
 {% for s in submissions %}
 <article class="paper submission-card">
