@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }}｜任務審核{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('classroom.teacher_class',class_id=classroom.id) }}#tasks">← 返回班級任務</a>
+<section class="page-hero tone-peach"><div><p class="eyebrow">{{ classroom.name }} · 任務審核</p><h1>{{ task.title }}</h1><p class="preserve">{{ task.instructions }}</p></div><div class="flower-counter"><span aria-hidden="true">✿</span><strong>{{ task.flower_value }}</strong><small>核准獎勵</small></div></section>
+<div class="paper profile-summary">
+  <div><span class="chip {% if task.is_open and not classroom.archived %}live{% endif %}">{{ '開放繳交' if task.is_open and not classroom.archived else '停止繳交' }}</span>{% if task.due_on %} · 建議截止 {{ task.due_on }}{% endif %}</div>
+  {% if not classroom.archived %}<form method="post" action="{{ url_for('classroom.task_state',class_id=classroom.id,task_id=task.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="{{ 'close' if task.is_open else 'open' }}"><button type="submit" class="button secondary">{{ '停止繳交' if task.is_open else '重新開放繳交' }}</button></form>{% endif %}
+</div>
+<section class="detail-section"><div class="section-head"><h2>學生繳交紀錄</h2><span class="muted">{{ submissions|length }} 筆</span></div>
+{% for s in submissions %}
+<article class="paper submission-card">
+  <div class="section-head"><h3>{{ s.username }}</h3><span class="chip {% if s.status=='approved' %}live{% elif s.status=='pending' %}pending{% endif %}">{{ submission_labels[s.status] }}</span></div>
+  <p class="muted">{{ s.submitted }}{% if s.member_state!='active' %} · {{ member_labels[s.member_state] }}{% endif %}{% if s.account_status!='active' %} · 帳號停用{% endif %}</p>
+  <div class="answer-box preserve">{{ s.body }}</div>
+  {% if s.feedback %}<p class="preserve"><strong>教師回饋：</strong>{{ s.feedback }}</p>{% endif %}
+  {% if s.status=='pending' and not classroom.archived and s.member_state=='active' and s.account_status=='active' %}
+    <form method="post" class="stack" action="{{ url_for('classroom.review_submission',class_id=classroom.id,task_id=task.id,submission_id=s.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><label>教師回饋（退回時必填）<textarea name="feedback" maxlength="500" rows="2"></textarea></label>
+      <div class="class-actions"><button class="button" name="action" value="approve" type="submit">核准 · 發放 {{ task.flower_value }} 朵</button><button class="button secondary" name="action" value="return" type="submit">退回修改</button></div>
+    </form>
+  {% elif s.status=='approved' %}<p class="flower-text">✿ 已完成，獎勵不可重複發放。</p>{% endif %}
+</article>
+{% else %}<p class="paper empty-text">學生尚未繳交任務。</p>{% endfor %}
+</section>
+{% endblock %}

@@ -10,11 +10,12 @@
   <div><span class="chip live">已登入</span> <strong>{{ role_labels[role_key] }}</strong>{% if role_key == 'teacher' %} · 審核通過{% endif %}<p class="muted">教育帳號編號：{{ identity.id }}</p></div>
   <a class="button secondary" href="{{ url_for('account') }}">帳號與密碼設定</a>
 </section>
-<section class="detail-section"><h2>班級學習功能</h2>
-  <p class="muted">以下功能將於 V3.2 逐步開放，目前不儲存班級、任務或學習成績。</p>
-  <div class="detail-grid">{% for task in role.tasks %}
-    <article class="detail-card"><span class="chip">V3.2 預留</span><h3>{{ task }}</h3></article>
-  {% endfor %}</div>
+<section class="paper classroom-entry">
+  <span class="flower-emblem" aria-hidden="true">✿</span>
+  <div><h2>班級與小紅花</h2>
+  {% if role_key == 'teacher' %}<p>建立班級、分享邀請碼、發布任務，批閱學生繳交與給予鼓勵。</p>
+  {% else %}<p>加入班級、查看學習任務、繳交學習心得，收藏你獲得的小紅花。</p>{% endif %}</div>
+  <a class="button" href="{{ url_for('classroom.dashboard') }}">進入{{ '班級管理' if role_key == 'teacher' else '我的班級' }} →</a>
 </section>
 <section class="detail-section"><h2>現在可以開始</h2>
   <div class="link-list">

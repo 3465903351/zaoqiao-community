@@ -15,7 +15,7 @@
     </form>
   </section>
   <section class="paper">
-    <h2>刪除教育帳號</h2><p>此操作將永久移除你的教育帳號及登入紀錄，不影響其他會員、舊論壇資料或管理員帳號。</p>
+    <h2>刪除教育帳號</h2><p>{% if identity.role == "teacher" %}此操作將永久移除帳號及登入紀錄，並刪除你建立的所有班級、成員關聯、任務、學生繳交及班內小紅花。{% else %}此操作將永久移除帳號、登入紀錄、你的班級關聯、繳交及小紅花。{% endif %} 不影響舊論壇資料或管理員帳號。</p>
     <form method="post" class="stack" data-confirm="確定永久刪除你的教育帳號？此操作無法復原。">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete">
       <label>目前密碼<input type="password" name="old_password" required maxlength="128" autocomplete="current-password"></label>

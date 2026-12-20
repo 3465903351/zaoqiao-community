@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}我的班級與小紅花｜走近造橋{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('profile') }}">← 返回學生中心</a>
+<section class="page-hero tone-green">
+  <div><p class="eyebrow">學生 · 班級共學</p><h1>我的小紅花</h1><p>完成學習任務、得到老師的肯定，記錄自己的進步。</p></div>
+  <div class="flower-counter"><span aria-hidden="true">✿</span><strong>{{ total }}</strong><small>累積小紅花</small></div>
+</section>
+<div class="classroom-layout">
+  <section class="paper"><h2>加入班級</h2>
+    <form method="post" class="stack" action="{{ url_for('classroom.join_class') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>教師邀請碼<input name="invite_code" required minlength="10" maxlength="10" autocomplete="off" placeholder="10 位英數邀請碼"></label>
+      <p class="muted">請使用老師私下提供的邀請碼，不需要填寫真實學號或姓名。</p>
+      <button class="button" type="submit">加入班級</button>
+    </form>
+  </section>
+  <section class="paper"><div class="section-head"><h2>我的班級</h2><span class="chip">{{ classes|length }} 個班級</span></div>
+    {% for c in classes %}<a class="class-list-item" href="{{ url_for('classroom.student_class',class_id=c.id) }}">
+      <div><h3>{{ c.name }}</h3><p class="muted">教師：{{ c.teacher }} · <span class="flower-text">✿ {{ c.flowers }}</span></p></div>
+      <span class="chip {% if not c.archived %}live{% endif %}">{{ '已封存' if c.archived else '查看任務 →' }}</span>
+    </a>{% else %}<p class="empty-text">輸入老師給你的邀請碼，即可開始班級學習。</p>{% endfor %}
+  </section>
+</div>
+<section class="paper detail-section">
+  <div class="section-head"><h2>我的獎勵紀錄</h2><span class="muted">最近 50 筆</span></div>
+  {% for item in history %}<div class="flower-ledger">
+    <div><strong>{{ item.reason }}</strong><small>{{ item.class_name }} · {{ item.created }} · {{ '任務完成' if item.kind=='task' else '老師鼓勵' }}</small></div>
+    <span class="flower-text {% if item.revoked %}revoked{% endif %}">{{ '已撤回' if item.revoked else '✿ +' ~ item.amount }}</span>
+  </div>{% else %}<p class="empty-text">目前還沒有小紅花。完成老師發布的第一個任務吧！</p>{% endfor %}
+</section>
+{% endblock %}

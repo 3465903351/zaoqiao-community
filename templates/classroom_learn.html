@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ classroom.name }}｜我的任務{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('classroom.dashboard') }}">← 我的班級與小紅花</a>
+<section class="page-hero tone-green"><div><p class="eyebrow">班級共學</p><h1>{{ classroom.name }}</h1><p>{{ classroom.description }}</p></div><div class="flower-counter"><span aria-hidden="true">✿</span><strong>{{ flowers }}</strong><small>本班小紅花</small></div></section>
+{% if classroom.archived %}<div class="notice">班級已封存，可查看過往任務與紀錄，不能再繳交。</div>{% endif %}
+<section><div class="section-head"><h2>學習任務</h2><span class="muted">{{ tasks|length }} 個任務</span></div>
+  {% for t in tasks %}<article class="paper submission-card">
+    <div class="section-head"><h3>{{ t.title }}</h3><span class="chip {% if t.status=='approved' %}live{% elif t.status=='pending' %}pending{% endif %}">{{ submission_labels.get(t.status,'尚未繳交') }}</span></div>
+    <p class="muted"><span class="flower-text">✿ {{ t.flower_value }}</span> · {% if t.due_on %}建議截止 {{ t.due_on }} · {% endif %}{{ '開放繳交' if t.is_open and not classroom.archived else '停止繳交' }}</p>
+    <p class="preserve">{{ t.instructions }}</p>
+    {% if t.resource_key in resources %}<p><a href="{{ resources[t.resource_key][1] }}" target="_blank" rel="noopener noreferrer">查看教材：{{ resources[t.resource_key][0] }} ↗</a></p>{% endif %}
+    {% if t.body %}<div class="answer-box preserve"><strong>我的繳交</strong><br>{{ t.body }}</div>{% endif %}
+    {% if t.feedback %}<p class="feedback-box preserve"><strong>教師回饋：</strong>{{ t.feedback }}</p>{% endif %}
+    {% if not classroom.archived and t.is_open and (not t.status or t.status=='returned') %}
+    <form method="post" class="stack" action="{{ url_for('classroom.submit_task',class_id=classroom.id,task_id=t.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>{{ '修改心得或答案' if t.status=='returned' else '我的學習心得或答案' }}<textarea name="body" required maxlength="1500" rows="4" placeholder="寫下學到的事，不填寫個人資訊。">{{ t.body if t.status=='returned' else '' }}</textarea></label>
+      <button class="button" type="submit">{{ '重新繳交' if t.status=='returned' else '繳交任務' }}</button>
+    </form>
+    {% elif t.status=='pending' %}<p class="muted">已成功繳交，等待教師審核。</p>{% elif t.status=='approved' %}<p class="flower-text">✿ 恭喜完成任務，已獲得 {{ t.flower_value }} 朵小紅花！</p>{% endif %}
+  </article>{% else %}<p class="paper empty-text">老師還沒有發布任務。</p>{% endfor %}
+</section>
+<section class="paper detail-section"><h2>退出班級</h2><p class="muted">退出後將無法查看班級任務。先前的小紅花及學習紀錄保留；重新加入需有效邀請碼。</p>
+<form method="post" action="{{ url_for('classroom.leave_class',class_id=classroom.id) }}" data-confirm="確定退出此班級？"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="confirm" value="yes"><button class="button secondary" type="submit">退出班級</button></form></section>
+{% endblock %}

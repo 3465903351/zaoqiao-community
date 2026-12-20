@@ -89,6 +89,74 @@ def ensure_schema():
             )""")
             q('CREATE INDEX IF NOT EXISTS education_auth_limits_bucket_idx ON education_auth_limits(bucket)')
             q('CREATE INDEX IF NOT EXISTS education_accounts_role_status_idx ON education_accounts(role, status)')
+            # V3.2: classroom data is isolated from the legacy users/forum.
+            q(f"""CREATE TABLE IF NOT EXISTS edu_classes (
+                id {pk},
+                owner_id INTEGER NOT NULL REFERENCES education_accounts(id) ON DELETE CASCADE,
+                name VARCHAR(60) NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                invite_code VARCHAR(12) UNIQUE NOT NULL,
+                join_open INTEGER NOT NULL DEFAULT 1 CHECK(join_open IN (0,1)),
+                archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0,1)),
+                created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )""")
+            q("""CREATE TABLE IF NOT EXISTS edu_members (
+                class_id INTEGER NOT NULL REFERENCES edu_classes(id) ON DELETE CASCADE,
+                student_id INTEGER NOT NULL REFERENCES education_accounts(id) ON DELETE CASCADE,
+                state VARCHAR(10) NOT NULL CHECK(state IN ('active','left','removed')),
+                joined TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(class_id,student_id)
+            )""")
+            q(f"""CREATE TABLE IF NOT EXISTS edu_tasks (
+                id {pk},
+                class_id INTEGER NOT NULL REFERENCES edu_classes(id) ON DELETE CASCADE,
+                title VARCHAR(80) NOT NULL,
+                instructions TEXT NOT NULL,
+                resource_key VARCHAR(20) NOT NULL DEFAULT '',
+                due_on VARCHAR(10),
+                flower_value INTEGER NOT NULL CHECK(flower_value BETWEEN 1 AND 5),
+                is_open INTEGER NOT NULL DEFAULT 1 CHECK(is_open IN (0,1)),
+                created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(class_id,id)
+            )""")
+            q(f"""CREATE TABLE IF NOT EXISTS edu_submissions (
+                id {pk},
+                class_id INTEGER NOT NULL,
+                task_id INTEGER NOT NULL,
+                student_id INTEGER NOT NULL,
+                body TEXT NOT NULL,
+                status VARCHAR(10) NOT NULL CHECK(status IN ('pending','returned','approved')),
+                feedback TEXT NOT NULL DEFAULT '',
+                submitted TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                reviewed TIMESTAMP,
+                UNIQUE(task_id,student_id),
+                UNIQUE(class_id,student_id,id),
+                FOREIGN KEY(class_id,task_id) REFERENCES edu_tasks(class_id,id) ON DELETE CASCADE,
+                FOREIGN KEY(class_id,student_id) REFERENCES edu_members(class_id,student_id) ON DELETE CASCADE
+            )""")
+            q(f"""CREATE TABLE IF NOT EXISTS edu_flowers (
+                id {pk},
+                class_id INTEGER NOT NULL,
+                student_id INTEGER NOT NULL,
+                submission_id INTEGER UNIQUE,
+                kind VARCHAR(8) NOT NULL CHECK(kind IN ('task','manual')),
+                amount INTEGER NOT NULL CHECK(amount BETWEEN 1 AND 5),
+                reason VARCHAR(100) NOT NULL,
+                request_key VARCHAR(64) UNIQUE,
+                revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN (0,1)),
+                created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CHECK((kind='task' AND submission_id IS NOT NULL AND request_key IS NULL AND revoked=0)
+                    OR (kind='manual' AND submission_id IS NULL AND request_key IS NOT NULL)),
+                FOREIGN KEY(class_id,student_id) REFERENCES edu_members(class_id,student_id) ON DELETE CASCADE,
+                FOREIGN KEY(class_id,student_id,submission_id) REFERENCES edu_submissions(class_id,student_id,id) ON DELETE CASCADE
+            )""")
+            q('CREATE INDEX IF NOT EXISTS edu_classes_owner_idx ON edu_classes(owner_id)')
+            q('CREATE INDEX IF NOT EXISTS edu_members_student_idx ON edu_members(student_id,state)')
+            q('CREATE INDEX IF NOT EXISTS edu_tasks_class_idx ON edu_tasks(class_id)')
+            q('CREATE INDEX IF NOT EXISTS edu_submissions_class_idx ON edu_submissions(class_id,status)')
+            q('CREATE INDEX IF NOT EXISTS edu_submissions_student_idx ON edu_submissions(student_id)')
+            q('CREATE INDEX IF NOT EXISTS edu_flowers_student_idx ON edu_flowers(student_id)')
+            q('CREATE INDEX IF NOT EXISTS edu_flowers_class_idx ON edu_flowers(class_id,student_id)')
             db().commit()
         except Exception:
             db().rollback()

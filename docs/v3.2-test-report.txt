@@ -1,0 +1,65 @@
+走近造橋 V3.2｜自動化測試報告（2026-12-20）
+測試環境：隔離 SQLite 暫存檔及本機 PostgreSQL 暫存資料庫；未連接正式 Neon、未提交 GitHub、未上線 Render。
+使用 Flask test client 驗證 HTTP 狀態、表單、資料庫以及伺服器端權限；尚未於真實手機或瀏覽器進行視覺驗收。
+
+=== SQLite ===
+test_admin_existing_login_moderation_and_no_legacy_uid (test_app.TestV31.test_admin_existing_login_moderation_and_no_legacy_uid) ... ok
+test_admin_filter_and_sensitive_field_not_exposed (test_app.TestV31.test_admin_filter_and_sensitive_field_not_exposed) ... ok
+test_disable_revokes_sessions_and_enable_requires_login (test_app.TestV31.test_disable_revokes_sessions_and_enable_requires_login) ... ok
+test_health_fresh_sqlite (test_app.TestV31.test_health_fresh_sqlite) ... ok
+test_invalid_registration_csrf_and_duplicates (test_app.TestV31.test_invalid_registration_csrf_and_duplicates) ... ok
+test_legacy_preservation_and_retired_routes (test_app.TestV31.test_legacy_preservation_and_retired_routes) ... ok
+test_password_rotation_logout_and_bearer_revocation (test_app.TestV31.test_password_rotation_logout_and_bearer_revocation) ... ok
+test_public_pages_and_no_admin_entry (test_app.TestV31.test_public_pages_and_no_admin_entry) ... ok
+test_rate_limit_persistent_and_no_plaintext (test_app.TestV31.test_rate_limit_persistent_and_no_plaintext) ... ok
+test_restart_and_expired_session (test_app.TestV31.test_restart_and_expired_session) ... ok
+test_self_delete_requires_password_and_confirmation (test_app.TestV31.test_self_delete_requires_password_and_confirmation) ... ok
+test_student_registration_and_role_isolation (test_app.TestV31.test_student_registration_and_role_isolation) ... ok
+test_teacher_approval_and_rejection (test_app.TestV31.test_teacher_approval_and_rejection) ... ok
+test_concurrent_approval_exactly_once (test_classroom.TestClassroom.test_concurrent_approval_exactly_once) ... ok
+test_cross_role_cross_class_and_private_data (test_classroom.TestClassroom.test_cross_role_cross_class_and_private_data) ... ok
+test_full_workflow_and_idempotent_approval (test_classroom.TestClassroom.test_full_workflow_and_idempotent_approval) ... ok
+test_join_rotation_remove_restore_and_leave (test_classroom.TestClassroom.test_join_rotation_remove_restore_and_leave) ... ok
+test_manual_rewards_idempotence_and_revoke_only_manual (test_classroom.TestClassroom.test_manual_rewards_idempotence_and_revoke_only_manual) ... ok
+test_student_and_teacher_deletion_cascade (test_classroom.TestClassroom.test_student_and_teacher_deletion_cascade) ... ok
+test_teacher_review_return_reopen_and_archive (test_classroom.TestClassroom.test_teacher_review_return_reopen_and_archive) ... ok
+test_v31_upgrade_keeps_existing_accounts_and_sessions (test_classroom.TestClassroom.test_v31_upgrade_keeps_existing_accounts_and_sessions) ... ok
+test_validation_moderation_and_csrf (test_classroom.TestClassroom.test_validation_moderation_and_csrf) ... ok
+test_rules (test_moderation.ModerationTest.test_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 13.653s
+
+OK
+
+=== PostgreSQL ===
+/home/agent/.local/lib/python3.12/site-packages/platformdirs/api.py:443: RuntimeDirWarning: XDG_RUNTIME_DIR /home/agent/.local/run has mode 0755, not 0700, falling back to /tmp/runtime-1000
+  return Path(self.user_runtime_dir)
+test_admin_existing_login_moderation_and_no_legacy_uid (test_app.TestV31.test_admin_existing_login_moderation_and_no_legacy_uid) ... ok
+test_admin_filter_and_sensitive_field_not_exposed (test_app.TestV31.test_admin_filter_and_sensitive_field_not_exposed) ... ok
+test_disable_revokes_sessions_and_enable_requires_login (test_app.TestV31.test_disable_revokes_sessions_and_enable_requires_login) ... ok
+test_health_fresh_sqlite (test_app.TestV31.test_health_fresh_sqlite) ... ok
+test_invalid_registration_csrf_and_duplicates (test_app.TestV31.test_invalid_registration_csrf_and_duplicates) ... ok
+test_legacy_preservation_and_retired_routes (test_app.TestV31.test_legacy_preservation_and_retired_routes) ... ok
+test_password_rotation_logout_and_bearer_revocation (test_app.TestV31.test_password_rotation_logout_and_bearer_revocation) ... ok
+test_public_pages_and_no_admin_entry (test_app.TestV31.test_public_pages_and_no_admin_entry) ... ok
+test_rate_limit_persistent_and_no_plaintext (test_app.TestV31.test_rate_limit_persistent_and_no_plaintext) ... ok
+test_restart_and_expired_session (test_app.TestV31.test_restart_and_expired_session) ... ok
+test_self_delete_requires_password_and_confirmation (test_app.TestV31.test_self_delete_requires_password_and_confirmation) ... ok
+test_student_registration_and_role_isolation (test_app.TestV31.test_student_registration_and_role_isolation) ... ok
+test_teacher_approval_and_rejection (test_app.TestV31.test_teacher_approval_and_rejection) ... ok
+test_concurrent_approval_exactly_once (test_classroom.TestClassroom.test_concurrent_approval_exactly_once) ... ok
+test_cross_role_cross_class_and_private_data (test_classroom.TestClassroom.test_cross_role_cross_class_and_private_data) ... ok
+test_full_workflow_and_idempotent_approval (test_classroom.TestClassroom.test_full_workflow_and_idempotent_approval) ... ok
+test_join_rotation_remove_restore_and_leave (test_classroom.TestClassroom.test_join_rotation_remove_restore_and_leave) ... ok
+test_manual_rewards_idempotence_and_revoke_only_manual (test_classroom.TestClassroom.test_manual_rewards_idempotence_and_revoke_only_manual) ... ok
+test_student_and_teacher_deletion_cascade (test_classroom.TestClassroom.test_student_and_teacher_deletion_cascade) ... ok
+test_teacher_review_return_reopen_and_archive (test_classroom.TestClassroom.test_teacher_review_return_reopen_and_archive) ... ok
+test_v31_upgrade_keeps_existing_accounts_and_sessions (test_classroom.TestClassroom.test_v31_upgrade_keeps_existing_accounts_and_sessions) ... ok
+test_validation_moderation_and_csrf (test_classroom.TestClassroom.test_validation_moderation_and_csrf) ... ok
+test_rules (test_moderation.ModerationTest.test_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 17.147s
+
+OK

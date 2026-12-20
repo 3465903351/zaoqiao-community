@@ -40,7 +40,7 @@
       <details class="delete-details"><summary>永久刪除</summary>
         <form method="post" data-confirm="確定永久刪除此教育帳號？">
           <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete_account"><input type="hidden" name="target" value="{{ member.id }}">
-          <label class="check-line"><input type="checkbox" value="yes" name="confirm_delete" required><span>確認永久刪除</span></label>
+          <label class="check-line"><input type="checkbox" value="yes" name="confirm_delete" required><span>確認永久刪除帳號及其學習資料{% if member.role == "teacher" %}（含所建班級和全班學習紀錄）{% endif %}</span></label>
           <button class="button compact danger" type="submit">刪除帳號</button>
         </form>
       </details>

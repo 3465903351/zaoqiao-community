@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{{ classroom.name }}｜教師班級管理{% endblock %}
+{% macro post_button(endpoint, label, action='', css='secondary') %}
+<form method="post" action="{{ endpoint }}" class="inline-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if action %}<input type="hidden" name="action" value="{{ action }}">{% endif %}
+  <button class="button compact {{ css }}" type="submit">{{ label }}</button>
+</form>
+{% endmacro %}
+{% block body %}
+<a class="back" href="{{ url_for('classroom.dashboard') }}">← 我的班級</a>
+<section class="page-hero tone-peach"><div><p class="eyebrow">教師班級管理 · #{{ classroom.id }}</p><h1>{{ classroom.name }}</h1><p>{{ classroom.description }}</p></div><span class="page-mark" aria-hidden="true">班</span></section>
+{% if classroom.archived %}<div class="notice">此班級已封存，只能查看歷史紀錄。{% if identity.role=='teacher' %}{{ post_button(url_for('classroom.class_settings',class_id=classroom.id),'恢復班級','restore') }}{% endif %}</div>{% endif %}
+<div class="class-nav"><a href="#invite">邀請碼</a><a href="#tasks">學習任務</a><a href="#members">班級成員</a><a href="#flowers">手動獎勵</a></div>
+<div class="classroom-layout" id="invite">
+  <section class="paper"><h2>班級邀請碼</h2>
+    <p class="invite-code">{{ classroom.invite_code }}</p>
+    <p>加入狀態：<span class="chip {% if classroom.join_open and not classroom.archived %}live{% endif %}">{{ '開放' if classroom.join_open and not classroom.archived else '關閉' }}</span></p>
+    <p class="muted">僅私下分享給學生。更新邀請碼會讓舊碼失效，不會影響已加入的成員。</p>
+    {% if not classroom.archived %}<div class="class-actions">
+      {{ post_button(url_for('classroom.class_settings',class_id=classroom.id),'更新邀請碼','rotate') }}
+      {{ post_button(url_for('classroom.class_settings',class_id=classroom.id),'關閉加入' if classroom.join_open else '開啟加入','close_join' if classroom.join_open else 'open_join') }}
+    </div>{% endif %}
+  </section>
+  <section class="paper"><h2>班級設定</h2><p>{{ active_count }} 位在班成員 · {{ tasks|length }} 個任務</p>
+    {% if not classroom.archived %}
+    <form method="post" class="stack" action="{{ url_for('classroom.class_settings',class_id=classroom.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="rename">
+      <label>班級名稱<input name="name" value="{{ classroom.name }}" maxlength="60" required></label>
+      <label>簡介<textarea name="description" maxlength="500" rows="2">{{ classroom.description }}</textarea></label>
+      <button class="button secondary" type="submit">儲存班級設定</button>
+    </form>
+    <form method="post" action="{{ url_for('classroom.class_settings',class_id=classroom.id) }}" data-confirm="封存後將停止加入、繳交及發放獎勵，仍可查看歷史紀錄。確定嗎？">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="archive">
+      <button class="button compact secondary" type="submit">封存班級</button>
+    </form>{% endif %}
+  </section>
+</div>
+<section class="paper detail-section" id="tasks">
+  <div class="section-head"><h2>學習任務</h2><span class="muted">{{ tasks|length }} 個任務</span></div>
+  {% if not classroom.archived %}
+  <details class="create-task" open><summary>發布新任務</summary>
+    <form method="post" class="stack" action="{{ url_for('classroom.create_task',class_id=classroom.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>任務名稱<input name="title" maxlength="80" required placeholder="例：讀完炭之鄉並寫心得"></label>
+      <label>任務說明<textarea name="instructions" maxlength="1500" required rows="3"></textarea></label>
+      <div class="form-grid">
+        <label>相關教材（選填）<select name="resource_key"><option value="">不指定</option>{% for key, val in resources.items() %}<option value="{{ key }}">{{ val[0] }}</option>{% endfor %}</select></label>
+        <label>建議截止日期（選填）<input type="date" name="due_on"></label>
+        <label>核准獎勵<select name="flower_value">{% for n in range(1,6) %}<option value="{{ n }}" {% if n==2 %}selected{% endif %}>{{ n }} 朵小紅花</option>{% endfor %}</select></label>
+      </div>
+      <p class="muted">任務發布給全班。截止日期為提醒，關閉繳交才會停止收作業。</p>
+      <button class="button" type="submit">發布任務</button>
+    </form>
+  </details>{% endif %}
+  {% for t in tasks %}<a class="class-list-item" href="{{ url_for('classroom.review_task',class_id=classroom.id,task_id=t.id) }}">
+    <div><h3>{{ t.title }}</h3><p class="muted">{{ t.pending }} 筆待審核 · {{ t.completed }} 筆完成 · ✿ {{ t.flower_value }}{% if t.due_on %} · {{ t.due_on }}{% endif %}</p></div><span class="chip {% if t.is_open and not classroom.archived %}live{% endif %}">{{ '查看繳交 →' if t.is_open and not classroom.archived else '停止繳交' }}</span>
+  </a>{% else %}<p class="empty-text">尚無學習任務。</p>{% endfor %}
+</section>
+<section class="paper detail-section" id="members">
+  <div class="section-head"><h2>班級成員</h2><span class="muted">僅你可以查看本班成員與獎勵</span></div>
+  <div class="table-scroll"><table class="accounts-table"><thead><tr><th>代稱</th><th>成員狀態</th><th>小紅花</th><th>操作</th></tr></thead>
+  <tbody>{% for m in members %}<tr><td><strong>{{ m.username }}</strong></td><td>{{ member_labels[m.state] }}{% if m.account_status!='active' %}（帳號停用）{% endif %}</td><td class="flower-text">✿ {{ m.flowers }}</td><td>
+    {% if not classroom.archived %}
+      {% if m.state=='active' and m.account_status=='active' %}
+      <details class="award-details"><summary>給予鼓勵</summary>
+        <form method="post" class="stack" action="{{ url_for('classroom.grant_flower',class_id=classroom.id,student_id=m.student_id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="request_key" value="{{ manual_keys[m.student_id] }}">
+          <label>小紅花數量<select name="amount">{% for n in range(1,6) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>
+          <label>原因<select name="reason">{% for reason in reasons %}<option>{{ reason }}</option>{% endfor %}</select></label>
+          <button class="button compact" type="submit">發放小紅花</button>
+        </form>
+      </details>
+      {% endif %}
+      {% if m.state=='active' %}
+        <form method="post" action="{{ url_for('classroom.manage_member',class_id=classroom.id,student_id=m.student_id) }}" data-confirm="移除後學生無法查看班級或繳交任務，但保留歷史紀錄。確定移除？"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="remove"><button class="button secondary compact" type="submit">移除成員</button></form>
+      {% elif m.state=='removed' and m.account_status=='active' %}
+        {{ post_button(url_for('classroom.manage_member',class_id=classroom.id,student_id=m.student_id),'恢復成員','restore') }}
+      {% endif %}
+    {% endif %}
+  </td></tr>{% else %}<tr><td colspan="4" class="empty-cell">尚無班級成員，請分享邀請碼。</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="paper detail-section" id="flowers"><div class="section-head"><h2>手動鼓勵紀錄</h2><span class="muted">最近 30 筆</span></div>
+  {% for f in manual %}<div class="flower-ledger"><div><strong>{{ f.username }} · {{ f.reason }}</strong><small>{{ f.created }}</small></div><span class="flower-text {% if f.revoked %}revoked{% endif %}">{{ '已撤回' if f.revoked else '✿ +' ~ f.amount }}</span>
+    {% if not f.revoked and not classroom.archived %}<form method="post" action="{{ url_for('classroom.revoke_flower',class_id=classroom.id,reward_id=f.id) }}" data-confirm="確定撤回誤發的手動鼓勵？"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="confirm" value="yes"><button class="button compact secondary" type="submit">撤回</button></form>{% endif %}
+  </div>{% else %}<p class="empty-text">尚無手動鼓勵紀錄。</p>{% endfor %}
+</section>
+{% endblock %}

@@ -1,79 +1,85 @@
-# 走近造橋 V3.1｜學生、教師、管理員登入與權限
+# 走近造橋 V3.2｜班級管理、學習任務、小紅花
 
-本次是 V3.0 的覆蓋更新包，供既有 `3465903351/zaoqiao-community` 使用。沿用原 Render Web Service、Neon PostgreSQL 和既有管理員帳號；不必新增資料庫，也不需更改現有環境變數。
+這是 V3.1 的覆蓋更新包，給現有 GitHub repository `3465903351/zaoqiao-community` 使用。沿用原 Render Web Service、Neon PostgreSQL、V3.1 學生／教師帳號和隱藏管理員登入。本包不包含正式帳密或連線字串。
 
-## 本版完成
+## 新功能
 
-- 學生可使用自訂代稱建立帳號，立即啟用並登入學生中心。
-- 教師可申請帳號，狀態為待審核；管理員在站外確認教師身分後批准，才能登入教師中心。
-- 管理員入口維持隱藏；透過 `/admin/login` 使用既有 V2.1 / V3.0 管理員帳號與密碼。環境變數 `ADMIN_USER_ID` 須是舊會員數字 ID。
-- 學生、教師與管理員各有獨立路徑及後端權限檢查。即使新學生 ID 與舊管理員 ID 相同，也不是同一帳號。
-- 管理員後台增加教育帳號數量、角色及狀態篩選、分頁、教師審核、停用／重新啟用、已停用或未通過審核帳號的確認刪除，以及原敏感詞庫及管理紀錄。
-- 學生與教師可自行變更密碼，或輸入目前密碼及確認欄位永久刪除自己的教育帳號。
-- 密碼使用 Werkzeug 雜湊。伺服器端登入工作階段最長八小時，登出、停用、改密碼與刪除會撤銷相關工作階段。表單有 CSRF 檢查、基本資料庫持久化頻率限制；管理操作不顯示密碼雜湊。
-- 公開教育內容仍可匿名瀏覽。運作中的文化主題及原有官方資源連結保留，班級、任務、小紅花等仍是預留功能，將在 V3.2 開發。
+- 教師：建立班級、修改簡介、產生或更新 10 碼邀請碼、控制加入、移除與恢復成員、封存與恢復班級。
+- 教師：發布全班文字任務，選擇站內主題教材、建議截止日期、核准獎勵（1～5 朵小紅花），查看待批閱作業、批准或退回並提供回饋。
+- 教師：每次可手動發放 1～5 朵鼓勵獎勵，附預設鼓勵理由；誤發可撤回，保留紀錄。
+- 學生：以邀請碼加入一個或多個班級，查看本人任務、送出文字答案、查看教師回饋、退回後重新繳交、查看小紅花總數與最近 50 筆獎勵紀錄。
+- 隔離權限：教師僅管理自己班級；學生僅查看自己加入班級的任務及自身繳交／獎勵；管理員仍使用原帳號管理後台，不直接介入其他教師的班級。
+- 任務批准與獎勵寫入同一筆交易，重複批准不會重複加花。不設公開排行榜、不開放班級聊天室。
 
 ## 更新前
 
-1. 到現有 repository 記下 main 最新 commit SHA，選 Code > Download ZIP 備份舊程式。
-2. 建議先備份 Neon（可用現有方案支援的備份或可還原方式）。本版只建立新的教育資料表與索引；不刪除舊資料、不改舊會員身分。
-3. 不要刪除原本 repo、Render 服務、Neon 資料庫、render.yaml 或 .gitignore。
+1. 先依 [V3.1/V3.2 驗收清單](docs/acceptance-v3.1-v3.2.md) 測試現行 V3.1。
+2. 在 GitHub 記錄原 commit（本次截圖為 `416f23b`），使用 Code > Download ZIP 備份程式。
+3. 先備份 Neon（使用現有方案可用的備份或匯出方式），不要刪除現有資料庫、Render 服務或 repository。
+4. V3.2 只新增教育班級資料表與索引；保留 V3.1 帳號、角色、審核及既有資料。
 
 ## GitHub 更新（Windows）
 
-1. 解壓縮本 ZIP，打開資料夾，應直接看到 app.py、accounts.py、database.py 等檔案及 static、templates、tests、docs。
+1. 解壓縮本 ZIP，資料夾內直接看到 app.py、accounts.py、database.py、classroom.py、content.py 等檔案及 static、templates、tests、docs。
 2. 開啟 https://github.com/3465903351/zaoqiao-community/upload/main
-3. 將 **解壓縮資料夾內的全部檔案與子資料夾** 拖入 GitHub 上傳區。
-4. 確認 app.py、accounts.py、database.py 在 repository 根目錄；templates/auth.html、templates/account.html、static/style.css 在對應子目錄。
-5. Commit message 填寫 `V3.1 Role-based authentication and account management`。提交至 main；有分支保護時應依規則建立 PR 並合併。
-6. 本包不含 render.yaml、.env、正式連線字串、密碼、憑證及本機資料庫檔案。不要上傳這些私密值。
+3. 把解壓縮後**內層的全部檔案及子資料夾**拖入 GitHub 上傳區；不要拖入 ZIP 或其外層資料夾。確認 app.py、classroom.py、database.py 在 repository 根目錄。
+4. Commit message 建議填 `V3.2 Add classrooms and flower rewards`。
+5. 選 Commit directly to the main branch（若設定分支保護，請依其規則建立 PR 並合併），點 Commit changes。
+6. 保留原 repo 的 render.yaml、.gitignore；本包故意不包含這些檔案，也沒有 .env、正式連線字串、密碼、本機資料庫。
 
-## Render 自動部署
+## Render 部署
 
-既有 Web Service 保持以下設定：
+既有 Web Service 保持原設定（不要改動環境變數）：
+
 - Build Command：`pip install -r requirements.txt`
 - Start Command：`gunicorn --workers 1 app:app`
 - Health Check：`/health`
-- Environment 保留既有 `DATABASE_URL`、`SECRET_KEY`、`ADMIN_USER_ID`。
-- Auto-Deploy 開啟時等待成功；未觸發時可在 Manual Deploy 選 Deploy latest commit。
+- Environment：保留既有 `DATABASE_URL`、`SECRET_KEY`、`ADMIN_USER_ID`。
+- Auto-Deploy 開啟時等待最新 V3.2 顯示綠色成功標記；若未觸發，可在 Manual Deploy 選 Deploy latest commit。
 
-V3.1 健康檢查會執行一次非破壞式資料表初始化。若 Neon 帳號沒有建表權限或連線失敗，健康檢查會失敗，請查看 Render Logs；不要因為錯誤而刪除舊 Neon 資料。
+開啟 https://zaoqiao-community.onrender.com/health 確認成功；首頁底部應顯示 V3.2。此版維持原 V3.1 登入 Cookie 及伺服器端工作階段；未過期的登入可繼續使用。
 
-由於本版改用新的登入 Cookie 和伺服器端工作階段，所有 V3.0 登入狀態需要重新登入。原管理員密碼不變。
+首次存取會非破壞式建立新資料表；需 Neon 既有帳號有正常建表權限。若失敗請查看 Render Logs，不要刪除資料庫。網站若不正常，可暫時回復之前成功的程式版本；回復程式不會自動撤銷新增的資料表或刪除已建立紀錄。
 
-## 驗收（建議只使用測試帳號，不提供真實學生資料）
+## 快速驗收
 
-1. https://zaoqiao-community.onrender.com/health 應顯示 ok。
-2. https://zaoqiao-community.onrender.com/login 選「我是學生」，建立不含姓名、學號或出生日期的自訂帳號。密碼至少 12 字元，請自行設定。
-3. 學生登入後進入 https://zaoqiao-community.onrender.com/learning/student ，試著開啟 /learning/teacher 或 /admin，應顯示 403；登出。
-4. 到 https://zaoqiao-community.onrender.com/register/teacher 建立測試教師帳號。審核前用正確帳密登入應顯示待審核，不能進入教師中心。
-5. 到 https://zaoqiao-community.onrender.com/admin/login ，用既有管理員暱稱與密碼登入。後台待審核教師清單顯示測試教師名稱；測試環境由管理員確認測試用途後點「批准」。
-6. 登出管理員，前往 https://zaoqiao-community.onrender.com/login/teacher ，使用測試教師帳號登入。教師中心可進入，學生中心及管理員後台不可進入。
-7. 測試帳號設定可改密碼／刪除帳號。測試管理員停用後，該帳號應立即失去登入權限，重新啟用時須再登入。
-8. 確認 V3.0 頁面 https://zaoqiao-community.onrender.com/info/culture 、/info/library 、/info/walk 可瀏覽；/forum 應仍顯示 410。
+建議使用三個獨立的瀏覽器設定檔（管理員、教師、學生），或每次登出後切換。相同瀏覽器各分頁共享登入。只使用不含真實個資的測試代稱。
 
-可使用不同瀏覽器或無痕視窗同時測試角色；同一個瀏覽器的同一網站分頁共享登入狀態。
+1. 登入已批准的教師帳號（如尚無帳號，先申請並請管理員批准）。
+2. 教師中心 → 班級管理 → 建立「造橋文化測試班」，記下邀請碼。
+3. 登入學生帳號 → 我的班級 → 輸入邀請碼 → 確認班級出現。
+4. 教師發布「認識造橋酸柑茶」，選認識造橋教材，核准獎勵 3 朵。
+5. 學生繳交文字心得：未核准前仍應為 0 朵。
+6. 教師批准繳交，學生重新整理後應為 3 朵；重複批准不應增加。
+7. 教師另給 2 朵「認真參與」，學生總數變為 5；撤回該手動獎勵，應回到 3。
+8. 另測試退回修改、邀請碼更新、封存、帳號停用與角色隔離，詳見驗收清單。
 
-## 本機測試（選用）
+## 本機操作（選用）
 
-Python 3.11+，在解壓縮後資料夾執行：
+Python 3.11+，在解壓縮資料夾執行：
+
 ```powershell
 python -m pip install -r requirements.txt
 python app.py
 ```
-開啟 http://127.0.0.1:5000 。未配置 DATABASE_URL 時使用本機 SQLite。新本機資料庫無舊管理員；請透過測試程式建立臨時測試管理員，而不要在正式網站設定示範密碼。
+
+開啟 http://127.0.0.1:5000 。沒有 DATABASE_URL 時使用本機 SQLite，且新本機資料庫無原管理員，請勿因此自行設定正式示範密碼。
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-測試可選擇設定 TEST_DATABASE_URL 指向**專用可丟棄的測試 PostgreSQL**，會建立並清理隔離測試 schema。切勿指向正式 Neon。未設定時只使用臨時 SQLite。
+同一套測試亦支援 `TEST_DATABASE_URL`，但只可指向**專用、可丟棄的 PostgreSQL 測試庫**，會建立與清理隔離 schema。絕不要填入正式 Neon URL。預設只使用暫存 SQLite。測試結果見 docs/v3.2-test-report.txt。
 
-## 重要限制
+## 資料與限制
 
-- 本版是受監督的課程專題試用，不代表已完成正式校園身分驗證、未成年人資料保護或資安稽核；教師審核是管理員人工決定，不是自動驗證教師證件。
-- 不要求真實姓名、學校、生日、電子郵件、電話、照片或證件；未成年使用者應在家長／教師協助下使用。沒有郵件重設密碼或 MFA。
-- 頻率限制設在資料庫中，並使用 HMAC 雜湊識別值；反向代理若共用來源 IP，可能共同觸及網路限制，在大量教室同時使用前需要調校。
-- V3.2 加入班級與作品資料前，需同步更新帳號刪除流程及外鍵政策。
-- 不要將測試帳密、正式密碼、連線字串貼在 GitHub 或公開截圖。
-- 這是 GitHub 更新包，尚未替你提交、部署或連線正式 Neon。
+- 新增 `edu_classes`、`edu_members`、`edu_tasks`、`edu_submissions`、`edu_flowers`。
+- 學生退班或被移除而非刪除帳號時，保留學習及獎勵紀錄；僅在班者可查看任務，學生仍可查看自己的獎勵歷史。退出者可持有效邀請碼重新加入；被教師移除者須由教師恢復。
+- 封存後班級只讀（學生仍可退出），停止加入、繳交、審核與獎勵。恢復後加入預設關閉，教師可再次開啟。
+- 永久刪除學生帳號會一併刪除其班級成員資格、繳交、獎勵；永久刪除教師帳號會一併刪除其所屬班級及班內所有學生的相關任務、繳交與小紅花。正式使用前需訂定保留、移轉、刪除政策；V3.2 不支援教師移交班級。
+- 任務使用純文字，不上傳照片或檔案；建議截止日期只是提醒，由教師手動停止／恢復繳交。已批准任務的獎勵不可手動撤回，誤發的手動獎勵可撤回。
+- 試用上限：每教師 30 班、每班 100 位在班學生、每班 100 任務，手動獎勵顯示最近 30 筆，學生最近 50 筆（總數計所有未撤回紀錄）。
+- V3.1 教師人工審核、密碼至少 12 字元、角色權限、CSRF、防重複登入猜測等延續。文字敏感詞與部分聯絡資料檢測僅基本防護，不代表能發現所有個人資訊。
+- 專題試用版未完成正式校園身分驗證、資安稽核或未成年人資料治理；請勿使用真實學生姓名、學號、生日、電話、地址等。
+- 電子書站內預覽、多腔客語翻譯、線上創作、360 全景與 AR、文化小遊戲仍非本次已完成的功能。
+- 本包尚未提交至正式 GitHub，也未對正式 Render／Neon 實際部署測試。

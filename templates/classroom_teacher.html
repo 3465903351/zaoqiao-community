@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}我的班級｜走近造橋{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('profile') }}">← 返回教師中心</a>
+<section class="page-hero tone-peach">
+  <div><p class="eyebrow">教師 · 班級共學</p><h1>我的班級</h1><p>建立學習空間、發布任務，陪伴學生的每一步進步。</p></div>
+  <span class="page-mark" aria-hidden="true">✿</span>
+</section>
+<div class="classroom-layout">
+  <section class="paper">
+    <h2>建立新班級</h2>
+    <form method="post" class="stack" action="{{ url_for('classroom.create_class') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>班級名稱<input name="name" maxlength="60" required placeholder="例如：客語探索班"></label>
+      <label>班級簡介（選填）<textarea name="description" maxlength="500" rows="3" placeholder="例如：一起探索家鄉的故事。"></textarea></label>
+      <p class="muted">請使用自訂名稱，不填寫真實學校、學生姓名或學號。</p>
+      <button class="button" type="submit">建立班級</button>
+    </form>
+  </section>
+  <section class="paper"><div class="section-head"><h2>班級列表</h2><span class="chip">{{ classes|length }} 個班級</span></div>
+    {% for c in classes %}
+      <a class="class-list-item" href="{{ url_for('classroom.teacher_class',class_id=c.id) }}">
+        <div><h3>{{ c.name }}</h3><p class="muted">{{ c.members }} 位成員 · {{ c.pending }} 筆待審核</p></div>
+        <span class="chip {% if not c.archived %}live{% endif %}">{{ '已封存' if c.archived else '使用中' }}</span>
+      </a>
+    {% else %}<p class="empty-text">還沒有班級。先建立一個班級，再將邀請碼私下分享給學生。</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-"""走近造橋 V3.1 — separate student / teacher / legacy admin roles."""
+"""走近造橋 V3.2 — authenticated education classes and flower rewards."""
 import os
 import secrets
 from datetime import timedelta
@@ -17,6 +17,7 @@ from accounts import (
 )
 from content import CULTURE, MODULES, NAV, POLICIES, ROLES
 from moderation import matches, normalize
+from classroom import bp as classroom_bp
 
 
 def violations(value):
@@ -47,6 +48,7 @@ def create_app(test_config=None):
         if not os.environ.get('SECRET_KEY') or not app.config['DATABASE_URL']:
             raise RuntimeError('Render requires SECRET_KEY and DATABASE_URL environment variables.')
     configure_db(app)
+    app.register_blueprint(classroom_bp)
 
     @app.before_request
     def protect():
@@ -66,7 +68,7 @@ def create_app(test_config=None):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'SAMEORIGIN'
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
-        if request.path.startswith(('/admin', '/login', '/register', '/learning', '/profile', '/account', '/logout')) or session.get('auth_token'):
+        if request.path.startswith(('/admin', '/login', '/register', '/learning', '/profile', '/account', '/logout', '/classroom')) or session.get('auth_token'):
             response.headers['Cache-Control'] = 'no-store'
             response.headers['X-Robots-Tag'] = 'noindex, nofollow'
         return response
@@ -74,7 +76,7 @@ def create_app(test_config=None):
     @app.context_processor
     def context():
         identity = load_user()
-        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.1',
+        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.2',
                     identity=identity, admin_active=bool(identity and identity['role'] == 'admin'),
                     role_labels=ROLE_LABELS, status_labels=STATUS_LABELS)
 

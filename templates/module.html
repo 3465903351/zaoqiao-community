@@ -13,10 +13,14 @@
 </div></section>
 {% endif %}
 <section class="detail-section">
-  <div class="section-head"><h2>預計功能</h2><p>預計於 {{ module.next }} 開發</p></div>
+  {% if key == 'classroom' %}
+    {% if not identity %}<a class="button" href="{{ url_for('login') }}">選擇學習身分並登入 →</a>
+    {% elif identity.role in ('student','teacher') %}<a class="button" href="{{ url_for('classroom.dashboard') }}">進入班級與小紅花 →</a>{% endif %}
+    <div class="section-head"><h2>班級共學功能</h2><p>V3.2 已開放</p></div>
+    {% else %}<div class="section-head"><h2>預計功能</h2><p>預計於 {{ module.next }} 開發</p></div>{% endif %}
   <div class="detail-grid">
     {% for title, description in module['items'] %}
-    <article class="detail-card"><span class="chip">未開放</span><h3>{{ title }}</h3><p>{{ description }}</p></article>
+    <article class="detail-card"><span class="chip {% if key == 'classroom' %}live{% endif %}">{{ '已開放' if key == 'classroom' else '未開放' }}</span><h3>{{ title }}</h3><p>{{ description }}</p></article>
     {% endfor %}
   </div>
 </section>
