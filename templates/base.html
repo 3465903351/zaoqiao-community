@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="走近造橋｜國中小鄉土文化與客語學習平台">
   <title>{% block title %}走近造橋｜鄉土文化數位教育平台{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.0">
-  <script defer src="{{ url_for('static', filename='main.js') }}?v=3.0"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.1">
+  <script defer src="{{ url_for('static', filename='main.js') }}?v=3.1"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳至主要內容</a>
@@ -19,8 +19,9 @@
     <div class="header-actions">
       <button class="utility" id="font" type="button" aria-label="切換放大字級" aria-pressed="false">大字</button>
       <button class="utility" id="theme" type="button" aria-label="切換深色模式" aria-pressed="false">深色</button>
-      {% if admin_active %}
-      <a class="button compact secondary" href="{{ url_for('admin') }}">管理後台</a>
+      {% if identity %}
+      {% if admin_active %}<a class="button compact secondary" href="{{ url_for('admin') }}">管理後台</a>
+      {% else %}<a class="button compact secondary" href="{{ url_for('profile') }}">{{ role_labels[identity.role] }}中心</a>{% endif %}
       <form method="post" action="{{ url_for('logout') }}" class="inline-form">
         <input type="hidden" name="csrf" value="{{ csrf }}"><button class="button compact" type="submit">登出</button>
       </form>

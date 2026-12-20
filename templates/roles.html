@@ -2,10 +2,16 @@
 {% block title %}學習身分入口｜走近造橋{% endblock %}
 {% block body %}
 <a class="back" href="{{ url_for('home') }}">← 回到首頁</a>
-<section class="center-heading"><h1>你今天要以什麼身分學習？</h1><p>身分入口已建立；學生與教師帳號、註冊及完整權限將在 V3.1 上線。</p></section>
+<section class="center-heading"><h1>選擇你的學習身分</h1><p>依照身分登入；第一次使用可建立學生帳號或申請教師帳號。</p></section>
 <div class="roles-grid">
   {% for key, role in roles.items() %}
-    <a class="role-choice" href="{{ url_for('learning', role=key) }}"><span class="large-icon {{ key }}">{{ role.mark }}</span><h2>{{ role.name }}</h2><p>{{ role.description }}</p><span class="button secondary">查看學習介面 →</span></a>
+    <div class="role-choice">
+      <span class="large-icon {{ key }}" aria-hidden="true">{{ role.mark }}</span>
+      <h2>{{ role.name }}</h2><p>{{ role.description }}</p>
+      <a class="button" href="{{ url_for('role_login', role=key) }}">{{ '學生登入' if key == 'student' else '教師登入' }} →</a>
+      <a class="button secondary" href="{{ url_for('register_role', role=key) }}">{{ '建立學生帳號' if key == 'student' else '申請教師帳號' }}</a>
+      {% if key == 'teacher' %}<small class="muted">教師帳號需經管理員審核。</small>{% endif %}
+    </div>
   {% endfor %}
 </div>
 {% endblock %}

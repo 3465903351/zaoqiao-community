@@ -6,7 +6,7 @@
     <h1>從家鄉出發，<br>發現文化的故事。</h1>
     <p class="hero-sub">認識造橋的土地與技藝，學習客語；讓地方文化走進教室，也走進每一天。</p>
     <a class="button" href="{{ url_for('culture') }}">開始探索造橋 <span aria-hidden="true">→</span></a>
-    <a class="button secondary" href="{{ url_for('login') }}">選擇學習身分</a>
+    <a class="button secondary" href="{{ url_for('profile') if identity else url_for('login') }}">{{ '進入我的中心' if identity else '選擇學習身分' }}</a>
   </div>
   <div class="hero-topics" aria-label="文化學習主題">
     <div class="topic-tile tone-green"><span class="topic-mark" aria-hidden="true">炭</span><strong>傳統木炭窯</strong><small>傳承技藝</small></div>
@@ -15,10 +15,10 @@
     <div class="topic-tile tone-blue"><span class="topic-mark" aria-hidden="true">鐵</span><strong>山海雙鐵道</strong><small>地方歷史</small></div>
   </div>
 </section>
-<section class="role-strip" aria-label="學習身分">
-  <a class="role-link" href="{{ url_for('learning', role='student') }}"><span class="role-icon student">學</span><div><strong>我是學生</strong><p>探索文化與自主學習</p></div><span class="arrow" aria-hidden="true">→</span></a>
-  <a class="role-link" href="{{ url_for('learning', role='teacher') }}"><span class="role-icon teacher">師</span><div><strong>我是老師</strong><p>鄉土教材與班級共學</p></div><span class="arrow" aria-hidden="true">→</span></a>
-</section>
+{% if not identity %}<section class="role-strip" aria-label="學習身分">
+  <a class="role-link" href="{{ url_for('learning', role='student') if not identity or identity.role == 'student' else url_for('profile') }}"><span class="role-icon student">學</span><div><strong>我是學生</strong><p>探索文化與自主學習</p></div><span class="arrow" aria-hidden="true">→</span></a>
+  <a class="role-link" href="{{ url_for('learning', role='teacher') if not identity or identity.role == 'teacher' else url_for('profile') }}"><span class="role-icon teacher">師</span><div><strong>我是老師</strong><p>鄉土教材與班級共學</p></div><span class="arrow" aria-hidden="true">→</span></a>
+</section>{% endif %}
 <section class="learning-section" aria-labelledby="modules">
   <div class="section-head"><h2 id="modules">選擇學習主題</h2><p>部分功能為新版開發預留，依各頁標示逐步開放。</p></div>
   <div class="module-grid">

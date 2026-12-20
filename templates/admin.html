@@ -1,9 +1,61 @@
 {% extends 'base.html' %}
 {% block title %}管理員後台｜走近造橋{% endblock %}
+{% macro action_form(action, member, label, danger=false) %}
+  <form method="post" {% if danger %}data-confirm="確定執行此操作？"{% endif %}>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="{{ action }}">
+    <input type="hidden" name="target" value="{{ member.id }}">
+    <button class="button compact {% if danger %}danger{% else %}secondary{% endif %}" type="submit">{{ label }}</button>
+  </form>
+{% endmacro %}
 {% block body %}
-<div class="section-head"><h1>管理員後台</h1><span class="chip live">已驗證管理權限</span></div>
-<div class="notice">教育平台改版中：既有帳號 {{ count }} 筆。舊論壇已停止公開，歷史資料保留；學生、教師、教材及班級管理將於後續版本開放。</div>
-<section class="paper detail-section">
+<div class="section-head"><h1>管理員後台</h1><span class="chip live">管理員權限</span></div>
+<div class="admin-kpis">
+  <a href="{{ url_for('admin', role='student') }}#accounts" class="admin-kpi"><small>學生帳號</small><strong>{{ counts.student }}</strong></a>
+  <a href="{{ url_for('admin', role='teacher') }}#accounts" class="admin-kpi"><small>教師帳號</small><strong>{{ counts.teacher }}</strong></a>
+  <a href="{{ url_for('admin', status='pending') }}#accounts" class="admin-kpi"><small>待審核教師</small><strong>{{ counts.pending }}</strong></a>
+  <a href="{{ url_for('admin', status='disabled') }}#accounts" class="admin-kpi"><small>停用帳號</small><strong>{{ counts.disabled }}</strong></a>
+</div>
+<section class="paper detail-section admin-wide" id="accounts">
+  <div class="section-head"><h2>教育帳號管理</h2><p>共 {{ total }} 筆符合條件</p></div>
+  <p class="muted">請先在站外確認教師身分後才批准申請。停用會撤銷該帳號目前登入；學生不能獲得教師或管理員權限。</p>
+  <form action="{{ url_for('admin') }}#accounts" class="filter-form" method="get">
+    <label>帳號<input name="q" maxlength="32" value="{{ search }}" placeholder="自訂帳號"></label>
+    <label>角色<select name="role"><option value="">全部</option>{% for key in ('student','teacher') %}<option value="{{ key }}" {% if role_filter == key %}selected{% endif %}>{{ role_labels[key] }}</option>{% endfor %}</select></label>
+    <label>狀態<select name="status"><option value="">全部</option>{% for key, label in status_labels.items() %}<option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button type="submit" class="button">搜尋</button><a class="button secondary" href="{{ url_for('admin') }}#accounts">清除</a>
+  </form>
+  <div class="table-scroll"><table class="accounts-table">
+    <thead><tr><th scope="col">帳號</th><th scope="col">角色</th><th scope="col">狀態</th><th scope="col">建立時間</th><th scope="col">操作</th></tr></thead>
+    <tbody>{% for member in accounts %}
+    <tr><td><strong>{{ member.username }}</strong><small>#{{ member.id }}</small></td><td>{{ role_labels[member.role] }}</td>
+    <td><span class="chip {% if member.status == 'active' %}live{% elif member.status == 'pending' %}pending{% endif %}">{{ status_labels[member.status] }}</span></td>
+    <td>{{ member.created }}</td><td><div class="table-actions">
+      {% if member.status == 'pending' %}{{ action_form('approve',member,'批准') }}{{ action_form('reject',member,'拒絕',true) }}
+      {% elif member.status == 'active' %}{{ action_form('disable',member,'停用',true) }}
+      {% elif member.status == 'disabled' %}{{ action_form('enable',member,'重新啟用') }}
+      {% elif member.status == 'rejected' and member.role == 'teacher' %}{{ action_form('approve',member,'重新審核並批准') }}
+      {% endif %}
+      {% if member.status in ('disabled','rejected') %}
+      <details class="delete-details"><summary>永久刪除</summary>
+        <form method="post" data-confirm="確定永久刪除此教育帳號？">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete_account"><input type="hidden" name="target" value="{{ member.id }}">
+          <label class="check-line"><input type="checkbox" value="yes" name="confirm_delete" required><span>確認永久刪除</span></label>
+          <button class="button compact danger" type="submit">刪除帳號</button>
+        </form>
+      </details>
+      {% endif %}
+    </div></td></tr>
+    {% else %}<tr><td colspan="5" class="empty-cell">沒有符合條件的教育帳號。</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if pages > 1 %}<nav class="pagination" aria-label="帳號分頁">
+    {% if page > 1 %}<a class="button compact secondary" href="{{ url_for('admin', page=page-1, role=role_filter, status=status_filter, q=search) }}#accounts">上一頁</a>{% endif %}
+    <span>第 {{ page }} / {{ pages }} 頁</span>
+    {% if page < pages %}<a class="button compact secondary" href="{{ url_for('admin', page=page+1, role=role_filter, status=status_filter, q=search) }}#accounts">下一頁</a>{% endif %}
+  </nav>{% endif %}
+  <p class="muted">舊版會員 {{ legacy_count }} 筆，保留在原資料表，不列入教育帳號管理。</p>
+</section>
+<section class="paper detail-section admin-wide" id="moderation">
   <h2>敏感詞測試</h2><p>測試只顯示命中規則，不會發文或儲存測試文字。請勿輸入真實個人資料。</p>
   <form method="post" class="stack">
     <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="test">
@@ -11,7 +63,7 @@
   </form>
   {% if result is not none %}<div class="notice" role="status">{% if result %}阻擋：{{ result|join('、') }}{% else %}通過目前規則（不代表內容一定適當）{% endif %}</div>{% endif %}
 </section>
-<section class="paper detail-section">
+<section class="paper detail-section admin-wide">
   <h2>敏感詞庫</h2>
   <form method="post" class="stack"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="add_word">
     <label>新增詞彙<input name="target" maxlength="80" required></label><button class="button" type="submit">新增</button>
@@ -20,7 +72,7 @@
     <li><span>{{ word.word }}</span><form method="post" data-confirm="確定從詞庫移除這個詞彙？"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete_word"><input type="hidden" name="target" value="{{ word.word }}"><button class="button compact secondary" type="submit">移除</button></form></li>
   {% else %}<li>目前沒有詞彙。</li>{% endfor %}</ul>
 </section>
-<section class="paper detail-section"><h2>管理操作紀錄（最新 30 筆）</h2>
+<section class="paper detail-section admin-wide"><h2>管理操作紀錄（最新 30 筆）</h2>
 <ul class="log-list">{% for log in logs %}<li>{{ log.created }} · 管理員 #{{ log.actor }} · {{ log.action }} · {{ log.target }}</li>{% else %}<li>尚無紀錄。</li>{% endfor %}</ul>
 </section>
 {% endblock %}

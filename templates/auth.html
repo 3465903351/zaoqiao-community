@@ -1,1 +1,45 @@
-{% extends 'base.html' %}{% block body %}<section class="card narrow"><h1>{{'註冊' if mode=='register' else '登入'}}</h1><form method="post"><input type="hidden" name="csrf" value="{{csrf}}"><label>暱稱<input name="name" required maxlength="40" autocomplete="username"></label><label>密碼<input type="password" name="password" required maxlength="128" autocomplete="{{'new-password' if mode=='register' else 'current-password'}}"></label>{% if mode=='register' %}<p>密碼至少八字元，請勿使用真實個案資料。</p><label><input type="checkbox" name="agree" required> 同意<a href="/info/guidelines">社群守則</a>及<a href="/info/privacy">隱私說明</a></label>{% endif %}<button>送出</button></form></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}{{ role_labels[role_key] }}{{ '登入' if mode == 'login' else '註冊' }}｜走近造橋{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('login') }}">← 選擇身分</a>
+<div class="auth-layout">
+  <section class="auth-aside {% if role_key == 'student' %}tone-green{% else %}tone-peach{% endif %}">
+    <span class="large-icon {{ role_key }}" aria-hidden="true">{{ role.mark }}</span>
+    <h1>{{ role.name }}</h1>
+    <p>{{ role.description }}</p>
+    {% if role_key == 'teacher' %}
+    <h2>申請流程</h2>
+    <ol class="process-list"><li>建立教師帳號</li><li>與專題管理員確認身分</li><li>審核通過後登入</li></ol>
+    {% else %}
+    <h2>學習帳號</h2>
+    <p>使用自訂代稱，不要填寫姓名、生日或學號。未成年學生請在老師或家長協助下註冊。</p>
+    {% endif %}
+    <a href="{{ url_for('culture') }}">先瀏覽文化教材 →</a>
+  </section>
+  <section class="paper auth-paper">
+    <h2>{{ role_labels[role_key] }}{{ '登入' if mode == 'login' else ('註冊' if role_key == 'student' else '帳號申請') }}</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>帳號名稱
+        <input name="username" required maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="例如 zq_learner">
+      </label>
+      {% if mode == 'register' %}<small class="muted">4–32 個英文字母、數字或底線；首字是英文字母。英文不區分大小寫。</small>{% endif %}
+      <label>密碼
+        <input type="password" name="password" required maxlength="128" {% if mode == 'register' %}minlength="12"{% endif %} autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}">
+      </label>
+      {% if mode == 'register' %}
+      <small class="muted">至少 12 個字元；請勿使用其他網站的密碼。</small>
+      <label>確認密碼<input type="password" name="password_confirm" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+      <label class="check-line"><input type="checkbox" name="agree" value="yes" required>
+      <span>我已閱讀<a href="{{ url_for('info', key='privacy') }}" target="_blank" rel="noopener">隱私說明</a>，了解本站為專題試用；未成年使用者須在教師或家長協助下註冊。{% if role_key == 'teacher' %}我了解教師身分須由管理員另行確認。{% endif %}</span></label>
+      {% endif %}
+      <button class="button" type="submit">{{ '登入' if mode == 'login' else ('建立帳號' if role_key == 'student' else '送出教師申請') }}</button>
+    </form>
+    {% if mode == 'login' %}
+      <div class="auth-foot">尚無帳號？ <a href="{{ url_for('register_role', role=role_key) }}">{{ '學生註冊' if role_key == 'student' else '申請教師帳號' }}</a></div>
+    {% else %}
+      <div class="auth-foot">已有帳號？ <a href="{{ url_for('role_login', role=role_key) }}">返回登入</a></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}帳號設定｜走近造橋{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('profile') }}">← 返回學習中心</a>
+<section class="section-head"><h1>帳號設定</h1><span class="chip live">{{ role_labels[identity.role] }} · {{ identity.username }}</span></section>
+<div class="settings-grid">
+  <section class="paper">
+    <h2>變更密碼</h2><p>請輸入目前密碼，設定新密碼後所有登入工作階段都會結束。</p>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="password">
+      <label>目前密碼<input type="password" name="old_password" required maxlength="128" autocomplete="current-password"></label>
+      <label>新密碼<input type="password" name="new_password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+      <label>確認新密碼<input type="password" name="password_confirm" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+      <button class="button" type="submit">儲存新密碼</button>
+    </form>
+  </section>
+  <section class="paper">
+    <h2>刪除教育帳號</h2><p>此操作將永久移除你的教育帳號及登入紀錄，不影響其他會員、舊論壇資料或管理員帳號。</p>
+    <form method="post" class="stack" data-confirm="確定永久刪除你的教育帳號？此操作無法復原。">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete">
+      <label>目前密碼<input type="password" name="old_password" required maxlength="128" autocomplete="current-password"></label>
+      <label class="check-line"><input type="checkbox" name="confirm_delete" value="yes" required><span>我確認永久刪除這個教育帳號。</span></label>
+      <button class="button danger" type="submit">永久刪除帳號</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
