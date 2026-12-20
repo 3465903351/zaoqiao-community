@@ -276,8 +276,10 @@ class TestClassroom(unittest.TestCase):
         # Simulate the pre-V3.2 DB by removing ONLY new tables in this disposable test DB.
         # Existing V3.1 education accounts, sessions and old users remain.
         with self.app.app_context():
-            for table in ('edu_flowers','edu_submissions','edu_tasks','edu_members','edu_classes'):
+            for table in ('edu_creative_submissions','edu_creative_drafts','edu_language_cards',
+                          'edu_book_shelf','edu_books','edu_flowers','edu_submissions','edu_tasks','edu_members','edu_classes'):
                 q('DROP TABLE '+table)
+            q("DELETE FROM moderation_meta WHERE key='seed_v33_books'")
             db().commit()
         token=self.s1.get_cookie('zaoqiao_v31').value
         restarted=create_app(dict(self.app.config))

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}繳交作品｜{{ classroom.name }}{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('classroom.student_class',class_id=classroom.id) }}">← 返回班級任務</a>
+<section class="page-hero tone-lilac"><div><p class="eyebrow">{{ classroom.name }}</p><h1>{{ task.title }}</h1><p class="preserve">{{ task.instructions }}</p></div><div class="flower-counter"><span>✿</span><strong>{{ task.flower_value }}</strong><small>核准獎勵</small></div></section>
+<section class="paper"><h2>選擇已儲存的作品</h2><p>老師將收到一份當前作品的文字副本（包含客語、華語與創作說明）。草稿修改不會改變已繳交副本。</p>
+{% if works %}<form class="stack" method="post" action="{{ url_for('creative.submit',class_id=classroom.id,task_id=task.id) }}" data-confirm="確定繳交此作品？等待老師審核期間不能修改繳交副本。">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="creative-select-list">
+{% for w in works %}<label class="creative-choice"><input type="radio" name="draft_id" value="{{ w.id }}" required {% if not w.hak_text %}disabled{% endif %}><span><strong>{{ w.title }}</strong><small>{{ kinds[w.kind] }} · {{ dialects[w.dialect] }} · {{ w.hak_text|length }} 字客語</small>{% if not w.hak_text %}<small>尚未填寫客語內容</small>{% endif %}</span></label><details><summary>查看內容</summary><div class="answer-box preserve">{{ w.hak_text or '沒有客語內容' }}{% if w.zh_text %}<br><br>{{ w.zh_text }}{% endif %}</div></details>{% endfor %}
+</div><label class="check-label"><input type="checkbox" name="consent" value="yes">我同意老師核准後，可選擇將作品匿名展示在本班作品展。</label><p class="muted">不勾選也可以繳交並獲得相同的獎勵；展示可隨時撤回。私人草稿、創作說明與老師回饋不會展示給同學。</p><button class="button" type="submit">繳交給老師</button></form>
+{% else %}<p>目前沒有私人草稿。請先新建客語故事或歌謠，儲存後再回到任務。</p>{% endif %}
+<a class="button secondary" href="{{ url_for('creative.studio') }}">前往我的創作 →</a></section>
+{% endblock %}

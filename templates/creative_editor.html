@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ '新建作品' if new else '編輯作品' }}｜創作工作坊{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('creative.studio') }}">← 我的創作工作坊</a>
+<section class="page-hero tone-lilac"><div><p class="eyebrow">私人創作</p><h1>{{ '開始創作' if new else '繼續創作' }}</h1><p>先寫自己的想法，利用詞彙工具完成客語段落。隨時儲存草稿，確認後才繳交。</p></div></section>
+{% if error %}<div class="notice" role="alert">{{ error }} 你的草稿尚未被修改。</div>{% endif %}
+<div class="creative-editor-layout">
+<section class="paper">
+<form method="post" id="creative-editor" class="stack" action="{{ url_for('creative.new') if new else url_for('creative.edit',draft_id=work.id) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>作品名稱<input name="title" id="work-title" value="{{ work.title }}" required maxlength="60" placeholder="替你的作品取一個名字"></label>
+<div class="creative-form-row">
+<label>作品類型<select name="kind" id="work-kind">{% for k,label in kinds.items() %}<option value="{{ k }}" {% if work.kind==k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>創作主題<select name="topic" id="work-topic">{% for k,t in topics.items() %}<option value="{{ k }}" {% if work.topic==k %}selected{% endif %}>{{ t[0] }}</option>{% endfor %}</select></label>
+<label>客語腔調<select name="dialect" id="work-dialect">{% for k,label in dialects.items() %}<option value="{{ k }}" {% if work.dialect==k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+</div>
+<div class="creative-guidance">
+{% for k,t in topics.items() %}<div data-prompt-topic="{{ k }}" {% if k!=work.topic %}hidden{% endif %}><strong>{{ t[1] }}</strong><p>{{ t[2] }}</p></div>{% endfor %}
+</div>
+<div data-kind-guide="story" {% if work.kind!='story' %}hidden{% endif %} class="writing-guide"><strong>故事提示</strong><span>開頭：人物與場景</span><span>經過：發生了什麼事</span><span>結尾：感受與收穫</span></div>
+<div data-kind-guide="song" {% if work.kind!='song' %}hidden{% endif %} class="writing-guide"><strong>歌謠提示</strong><span>主歌：描寫家鄉</span><span>副歌：重複重要句子</span><span>結尾：想傳達的心情</span></div>
+<label>華語構思／對照（可選）<textarea name="zh_text" id="work-chinese" rows="6" maxlength="500" placeholder="先用華語寫下想表達的內容。">{{ work.zh_text }}</textarea><small class="muted" data-count-for="work-chinese">最多 500 字</small></label>
+<label>客語作品<textarea name="hak_text" id="work-hakka" rows="9" maxlength="700" placeholder="寫下你的客語故事或歌詞。繳交時須填寫，草稿可暫留空白。">{{ work.hak_text }}</textarea><small class="muted" data-count-for="work-hakka">最多 700 字</small></label>
+<label>給老師的創作說明（可選，不在作品展展示）<textarea name="notes" id="work-notes" rows="3" maxlength="120" placeholder="哪些詞最難？哪個地方想請老師指導？">{{ work.notes }}</textarea><small class="muted" data-count-for="work-notes">最多 120 字</small></label>
+<p class="muted">請勿填寫真實個人資料、聯絡方式或外部連結。小紅花由老師審核班級作業後發放，儲存草稿不計獎勵。</p>
+<div class="class-actions"><button class="button" type="submit">儲存私人草稿</button><button class="button secondary" type="button" id="work-preview-button">預覽文字作品</button></div>
+<p id="work-save-hint" class="muted" aria-live="polite">按下儲存後才會保存到帳號。</p>
+</form>
+<section id="work-preview" class="creative-preview" hidden aria-live="polite"><h2>作品預覽</h2><h3 id="preview-title"></h3><p id="preview-label" class="muted"></p><h4>客語作品</h4><p id="preview-hak" class="preserve"></p><h4>華語對照</h4><p id="preview-zh" class="preserve"></p></section>
+</section>
+<aside class="creative-aside">
+<section class="paper vocab-panel"><h2>客語詞彙工具</h2><p class="muted">取自 V3.4 教學詞庫。切換腔調可見對應拼音；點選插入漢字，再自己組織句子。</p>
+<label>篩選詞彙<input id="work-vocab-search" placeholder="如：茶、火車、功課" autocomplete="off"></label>
+<div class="vocab-list" id="work-vocab-list">
+{% for t in terms %}<div class="vocab-entry" data-vocab-text="{{ t.zh }} {{ t.hak['sixian'].word }} {{ t.theme }}">
+  <div><strong>{{ t.zh }}</strong> <small class="muted">{{ t.theme }}</small></div>
+  {% for d,r in t.hak.items() %}<div class="vocab-reading" data-vocab-dialect="{{ d }}" {% if d!=work.dialect %}hidden{% endif %}><span lang="hak">{{ r.word }} <small>{{ r.roman }}</small></span><button type="button" class="button compact secondary" data-insert-word="{{ r.word }}">插入</button></div>{% endfor %}
+  <a class="muted" href="{{ t.hak_url }}" target="_blank" rel="noopener noreferrer">原詞／發音 ↗</a>
+</div>{% endfor %}</div>
+<p><a href="{{ url_for('language.catalogue',dialect=work.dialect if work.dialect in dialects else 'sixian') }}" target="_blank" rel="noopener noreferrer">開啟日日學客完整查詞 ↗</a></p>
+<p class="muted">詞庫不會自動翻譯句子，請向母語老師確認讀音與用詞。</p></section>
+{% if not new %}<section class="paper detail-section"><h2>儲存後的作品</h2><a class="button secondary compact" href="{{ url_for('creative.export',draft_id=work.id) }}">匯出 TXT</a>
+<h3>繳交至班級</h3>{% for t in tasks %}<a class="class-list-item" href="{{ url_for('creative.choose',class_id=t.class_id,task_id=t.id) }}"><div><strong>{{ t.title }}</strong><p class="muted">{{ t.class_name }}</p></div><span>繳交 →</span></a>{% else %}<p class="muted">無開放創作任務。</p>{% endfor %}
+<p class="muted">儲存與匯出都是目前伺服器上已保存的版本。已繳交副本不會因為修改草稿而改變。</p>
+<form method="post" action="{{ url_for('creative.delete',draft_id=work.id) }}" data-confirm="確定永久刪除私人草稿？預先繳交的副本仍保留。"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="confirm" value="yes"><button class="button secondary compact" type="submit">刪除私人草稿</button></form></section>{% endif %}
+</aside>
+</div>
+{% endblock %}

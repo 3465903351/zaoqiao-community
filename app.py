@@ -1,4 +1,4 @@
-"""走近造橋 V3.4 — education, library and language learning."""
+"""走近造橋 V3.5 — creative studio, language, library and classroom learning."""
 import os
 import secrets
 from datetime import timedelta
@@ -20,6 +20,7 @@ from moderation import matches, normalize
 from classroom import bp as classroom_bp
 from library import bp as library_bp, catalogue as library_catalogue
 from language import bp as language_bp, catalogue as language_catalogue
+from creative import bp as creative_bp, studio as creative_studio
 
 
 def violations(value):
@@ -53,6 +54,7 @@ def create_app(test_config=None):
     app.register_blueprint(classroom_bp)
     app.register_blueprint(library_bp)
     app.register_blueprint(language_bp)
+    app.register_blueprint(creative_bp)
 
     @app.before_request
     def protect():
@@ -74,7 +76,7 @@ def create_app(test_config=None):
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         if request.endpoint == 'library.detail':
             response.headers['Content-Security-Policy'] = "frame-src https://lib.miaoli.gov.tw https://webws.miaoli.gov.tw https://webc.hakka.gov.tw https://hac.gov.taipei; object-src 'none'; base-uri 'self'"
-        if request.path.startswith(('/admin', '/login', '/register', '/learning', '/profile', '/account', '/logout', '/classroom', '/library', '/info/library', '/language', '/info/hakka')) or session.get('auth_token'):
+        if request.path.startswith(('/admin', '/login', '/register', '/learning', '/profile', '/account', '/logout', '/classroom', '/library', '/info/library', '/language', '/info/hakka', '/creative', '/info/creative')) or session.get('auth_token'):
             response.headers['Cache-Control'] = 'no-store'
             response.headers['X-Robots-Tag'] = 'noindex, nofollow'
         return response
@@ -82,7 +84,7 @@ def create_app(test_config=None):
     @app.context_processor
     def context():
         identity = load_user()
-        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.4',
+        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.5',
                     identity=identity, admin_active=bool(identity and identity['role'] == 'admin'),
                     role_labels=ROLE_LABELS, status_labels=STATUS_LABELS)
 
@@ -113,6 +115,8 @@ def create_app(test_config=None):
     def info(key):
         if key == 'hakka':
             return language_catalogue()
+        if key == 'creative':
+            return creative_studio()
         if key == 'library':
             return library_catalogue()
         if key in POLICIES:

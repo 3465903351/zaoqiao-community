@@ -203,6 +203,34 @@ def ensure_schema():
                 updated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY(student_id,term_id,dialect)
             )""")
+            # V3.5: personal drafts and immutable submitted work copies.
+            q(f"""CREATE TABLE IF NOT EXISTS edu_creative_drafts (
+                id {pk},
+                student_id INTEGER NOT NULL REFERENCES education_accounts(id) ON DELETE CASCADE,
+                title VARCHAR(60) NOT NULL,
+                kind VARCHAR(10) NOT NULL CHECK(kind IN ('story','song')),
+                topic VARCHAR(12) NOT NULL CHECK(topic IN ('station','tea','charcoal','food','school','free')),
+                dialect VARCHAR(12) NOT NULL CHECK(dialect IN ('sixian','hailu','dapu','raoping','zhaoan','south')),
+                zh_text VARCHAR(500) NOT NULL DEFAULT '',
+                hak_text VARCHAR(700) NOT NULL DEFAULT '',
+                notes VARCHAR(120) NOT NULL DEFAULT '',
+                created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )""")
+            q("""CREATE TABLE IF NOT EXISTS edu_creative_submissions (
+                submission_id INTEGER PRIMARY KEY REFERENCES edu_submissions(id) ON DELETE CASCADE,
+                title VARCHAR(60) NOT NULL,
+                kind VARCHAR(10) NOT NULL CHECK(kind IN ('story','song')),
+                topic VARCHAR(12) NOT NULL CHECK(topic IN ('station','tea','charcoal','food','school','free')),
+                dialect VARCHAR(12) NOT NULL CHECK(dialect IN ('sixian','hailu','dapu','raoping','zhaoan','south')),
+                zh_text VARCHAR(500) NOT NULL,
+                hak_text VARCHAR(700) NOT NULL,
+                notes VARCHAR(120) NOT NULL,
+                consent INTEGER NOT NULL DEFAULT 0 CHECK(consent IN (0,1)),
+                featured INTEGER NOT NULL DEFAULT 0 CHECK(featured IN (0,1)),
+                CHECK(featured=0 OR consent=1)
+            )""")
+            q('CREATE INDEX IF NOT EXISTS edu_creative_drafts_student_idx ON edu_creative_drafts(student_id)')
             from library_catalog import seed_books
             seed_books(q)
             db().commit()

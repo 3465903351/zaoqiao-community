@@ -137,6 +137,8 @@ class TestLanguage(unittest.TestCase):
             book=q('SELECT id FROM edu_books WHERE seed_key=?',('468508',)).fetchone()['id']
             q('INSERT INTO edu_book_shelf(student_id,book_id,favorite) VALUES(?,?,1)',(self.student_id,book))
             # Simulate a V3.3 database before V3.4 first health check.
+            q('DROP TABLE edu_creative_submissions')
+            q('DROP TABLE edu_creative_drafts')
             q('DROP TABLE edu_language_cards')
             db().commit()
         upgraded=create_app(dict(self.app.config))

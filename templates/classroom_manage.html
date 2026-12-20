@@ -11,7 +11,7 @@
 <a class="back" href="{{ url_for('classroom.dashboard') }}">← 我的班級</a>
 <section class="page-hero tone-peach"><div><p class="eyebrow">教師班級管理 · #{{ classroom.id }}</p><h1>{{ classroom.name }}</h1><p>{{ classroom.description }}</p></div><span class="page-mark" aria-hidden="true">班</span></section>
 {% if classroom.archived %}<div class="notice">此班級已封存，只能查看歷史紀錄。{% if identity.role=='teacher' %}{{ post_button(url_for('classroom.class_settings',class_id=classroom.id),'恢復班級','restore') }}{% endif %}</div>{% endif %}
-<div class="class-nav"><a href="#invite">邀請碼</a><a href="#tasks">學習任務</a><a href="#members">班級成員</a><a href="#flowers">手動獎勵</a></div>
+<div class="class-nav">{% if not classroom.archived %}<a href="{{ url_for('creative.gallery',class_id=classroom.id) }}">班級作品展</a>{% endif %}<a href="#invite">邀請碼</a><a href="#tasks">學習任務</a><a href="#members">班級成員</a><a href="#flowers">手動獎勵</a></div>
 <div class="classroom-layout" id="invite">
   <section class="paper"><h2>班級邀請碼</h2>
     <p class="invite-code">{{ classroom.invite_code }}</p>
@@ -45,7 +45,7 @@
       <label>任務名稱<input name="title" maxlength="80" required placeholder="例：讀完炭之鄉並寫心得"></label>
       <label>任務說明<textarea name="instructions" maxlength="1500" required rows="3"></textarea></label>
       <div class="form-grid">
-        <label>相關教材（選填）<select name="resource_key"><option value="">不指定</option>{% for key, val in resources.items() %}<option value="{{ key }}" {% if (selected_book and key == ("book:" ~ selected_book)) or (not selected_book and request.args.get("language") == "1" and key == "hakka") %}selected{% endif %}>{{ val[0] }}</option>{% endfor %}</select></label>
+        <label>相關教材（選填）<select name="resource_key"><option value="">不指定</option>{% for key, val in resources.items() %}<option value="{{ key }}" {% if (selected_book and key == ("book:" ~ selected_book)) or (not selected_book and request.args.get("language") == "1" and key == "hakka") or (not selected_book and request.args.get("language") != "1" and request.args.get("creative") == "1" and key == "creative") %}selected{% endif %}>{{ val[0] }}</option>{% endfor %}</select></label>
         <label>建議截止日期（選填）<input type="date" name="due_on"></label>
         <label>核准獎勵<select name="flower_value">{% for n in range(1,6) %}<option value="{{ n }}" {% if n==2 %}selected{% endif %}>{{ n }} 朵小紅花</option>{% endfor %}</select></label>
       </div>

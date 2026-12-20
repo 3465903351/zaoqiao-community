@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}創作工作坊｜走近造橋{% endblock %}
+{% block body %}
+<section class="page-hero tone-lilac"><div><p class="eyebrow">創作工作坊</p><h1>用家鄉話，<br>寫自己的故事。</h1><p>從造橋的車站、茶香與生活出發，把學過的客語詞彙寫進原創故事或歌謠。</p></div><span class="page-mark" aria-hidden="true">創</span></section>
+<div class="creative-start-grid detail-section">
+  <article class="paper creative-start"><span class="creative-type-mark tone-lilac" aria-hidden="true">文</span><div><h2>客語故事</h2><p>從人物、場景與事件想起，寫下開頭、經過與結尾，再逐步加入客語。</p></div>{% if identity and identity.role=='student' %}<a class="button" href="{{ url_for('creative.new',kind='story') }}">開始寫故事 →</a>{% endif %}</article>
+  <article class="paper creative-start"><span class="creative-type-mark tone-gold" aria-hidden="true">歌</span><div><h2>客語歌謠</h2><p>用短句、重複詞語和節奏描寫家鄉。先寫自己的歌詞，再請老師協助指導讀音。</p></div>{% if identity and identity.role=='student' %}<a class="button" href="{{ url_for('creative.new',kind='song') }}">開始寫歌謠 →</a>{% endif %}</article>
+</div>
+{% if not identity %}<section class="paper"><h2>登入後儲存作品</h2><p>學生可以儲存私人草稿、匯出文字以及繳交班級任務；教師可以指派題目和批閱。</p><a class="button" href="{{ url_for('login') }}">選擇登入身分 →</a></section>{% endif %}
+{% if identity and identity.role=='student' %}
+<section class="detail-section"><div class="section-head"><h2>我的私人草稿</h2><span class="muted">{{ works|length }} / 30 份</span></div>
+<div class="creative-draft-grid">
+{% for w in works %}<article class="paper creative-draft"><div class="section-head"><span class="chip live">{{ kinds[w.kind] }}</span><small class="muted">{{ dialects[w.dialect] }}</small></div><h3>{{ w.title }}</h3><p class="muted">{{ topics[w.topic][0] }} · {{ w.hak_text|length }} 字客語</p><p class="draft-excerpt">{{ (w.hak_text or w.zh_text or '尚未填寫內容')|truncate(95) }}</p><a class="button compact secondary" href="{{ url_for('creative.edit',draft_id=w.id) }}">繼續編輯 →</a></article>{% else %}<div class="paper"><h3>還沒有草稿</h3><p>選擇上方故事或歌謠，開始寫第一份作品。</p></div>{% endfor %}
+</div></section>
+<section class="paper detail-section"><div class="section-head"><h2>可繳交的創作任務</h2><span class="muted">{{ tasks|length }} 項</span></div>
+{% for t in tasks %}<a class="class-list-item" href="{{ url_for('creative.choose',class_id=t.class_id,task_id=t.id) }}"><div><strong>{{ t.title }}</strong><p class="muted">{{ t.class_name }} · ✿ {{ t.flower_value }} 朵</p></div><span>{{ '修改後重新繳交' if t.status=='returned' else '選擇作品 →' }}</span></a>{% else %}<p class="muted">目前沒有開放繳交的創作任務。草稿仍可以自行編輯，不會自動公開或發放獎勵。</p>{% endfor %}</section>
+<section class="paper detail-section"><h2>我的創作繳交紀錄</h2>
+{% for w in submitted %}<article class="creative-history"><div class="section-head"><h3>{{ w.title }}</h3><span class="chip {{ 'live' if w.status=='approved' else 'pending' if w.status=='pending' else '' }}">{{ {'approved':'已核准','returned':'退回修改','pending':'待審核'}[w.status] }}</span></div><p>{{ w.class_name }} · {{ w.task_title }}</p>{% if w.feedback %}<p class="feedback-box preserve">老師回饋：{{ w.feedback }}</p>{% endif %}
+<details><summary>查看繳交副本</summary><div class="answer-box preserve"><strong>客語作品</strong><br>{{ w.hak_text }}{% if w.zh_text %}<br><br><strong>華語對照</strong><br>{{ w.zh_text }}{% endif %}{% if w.notes %}<br><br><strong>給老師的創作說明</strong><br>{{ w.notes }}{% endif %}</div></details>
+<p class="muted">班級展示：{{ '已同意（教師可選擇展出）' if w.consent else '不同意展示' }}{% if w.featured %} · 已由教師選擇展出{% endif %}</p>
+<form method="post" action="{{ url_for('creative.consent',submission_id=w.submission_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button compact secondary" name="action" value="{{ 'withdraw' if w.consent else 'allow' }}">{{ '撤回展示同意' if w.consent else '同意僅在班級展出' }}</button></form></article>{% else %}<p class="muted">尚未繳交作品。</p>{% endfor %}</section>
+{% elif identity and identity.role=='teacher' %}<section class="paper detail-section"><h2>指派創作任務</h2><p>選擇自己的班級，設定題目、要求及小紅花；學生從工作坊選擇作品繳交，老師核准後可選擇展出。</p><p class="muted">建議批閱：主題與內容、客語使用、創意及表達。歌詞可評估段落與節奏，不強制押韻。</p>
+{% for c in classes %}<div class="class-list-item"><strong>{{ c.name }}</strong><div class="class-actions"><a class="button compact" href="{{ url_for('classroom.teacher_class',class_id=c.id,creative=1) }}#tasks">發布任務</a><a class="button compact secondary" href="{{ url_for('creative.gallery',class_id=c.id) }}">作品展</a></div></div>{% else %}<a class="button" href="{{ url_for('classroom.dashboard') }}">先建立班級 →</a>{% endfor %}</section>{% endif %}
+<section class="detail-section"><div class="section-head"><h2>尋找創作靈感</h2></div><div class="creative-topic-grid">
+{% for key,t in topics.items() %}<article class="paper"><h3>{{ t[0] }}</h3><p><strong>{{ t[1] }}</strong></p><p class="muted">{{ t[2] }}</p>{% if identity and identity.role=='student' %}<a href="{{ url_for('creative.new',kind='story',topic=key) }}">以此主題寫故事 →</a>{% endif %}</article>{% endfor %}</div></section>
+{% if identity and identity.role=='student' and classes %}<section class="paper detail-section"><h2>班級作品展</h2><p>只展示經學生同意並由老師核准展出的作品，僅限該班有效成員。</p>{% for c in classes %}<a class="button secondary compact" href="{{ url_for('creative.gallery',class_id=c.id) }}">{{ c.name }} →</a> {% endfor %}</section>{% endif %}
+<p class="muted">本站支援文字創作及查詞練習，不會自動生成客語翻譯、音樂或錄音。使用課堂學習詞彙及自行創作的原文，請勿放入真實姓名、學校、電話、地址、外部連結或他人的作品。</p>
+{% endblock %}

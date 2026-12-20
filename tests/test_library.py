@@ -184,6 +184,9 @@ class TestLibrary(unittest.TestCase):
         cid,code=self.make_class()
         self.join(cid,code)
         with self.app.app_context():
+            q('DROP TABLE edu_creative_submissions')
+            q('DROP TABLE edu_creative_drafts')
+            q('DROP TABLE edu_language_cards')
             q('DROP TABLE edu_book_shelf')
             q('DROP TABLE edu_books')
             q("DELETE FROM moderation_meta WHERE key='seed_v33_books'")

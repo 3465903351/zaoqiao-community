@@ -19,6 +19,7 @@
 </section>
 {% if role_key == 'student' %}<section class="paper classroom-entry"><div><h2>我的書架</h2><p>收藏想讀的書、記錄閱讀心得。</p></div><a class="button" href="{{ url_for('library.mine') }}">我的書架 →</a></section>{% endif %}
 {% if role_key == "student" %}<section class="paper classroom-entry"><div><h2>我的詞卡</h2><p>收藏詞彙，查看各腔調的複習與測驗紀錄。</p></div><a class="button" href="{{ url_for('language.mine') }}">我的詞卡 →</a></section>{% endif %}
+<section class="paper classroom-entry"><div><h2>創作工作坊</h2><p>{{ "寫下自己的故事、歌謠並管理草稿。" if role_key=="student" else "指派客語故事及歌謠創作任務，批閱並策劃班級作品展。" }}</p></div><a class="button" href="{{ url_for('creative.studio') }}">進入{{ "我的創作" if role_key=="student" else "創作教學" }} →</a></section>
 <section class="detail-section"><h2>現在可以開始</h2>
   <div class="link-list">
     <a class="external-link" href="{{ url_for('culture') }}">認識造橋 <span>→</span><small>探索地方文化與課堂提問</small></a>

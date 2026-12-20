@@ -19,7 +19,7 @@ RESOURCE_LINKS = {
     'culture': ('認識造橋', '/info/culture'),
     'hakka': ('日日學客', '/info/hakka'),
     'library': ('數位圖書館', '/info/library'),
-    'creative': ('創作工作坊（功能預留）', '/info/creative'),
+    'creative': ('創作工作坊', '/info/creative'),
     'walk': ('地方走讀（全景預留）', '/info/walk'),
 }
 def resource_links():
@@ -333,9 +333,11 @@ def review_task(class_id,task_id):
     identity = require_role('teacher')
     classroom = owner_class(identity,class_id)
     task = task_in_class(class_id,task_id)
-    rows = q("""SELECT s.*,a.username,a.status AS account_status,m.state AS member_state
+    rows = q("""SELECT s.*,a.username,a.status AS account_status,m.state AS member_state,
+        x.submission_id AS creative_id,x.consent AS creative_consent,x.featured AS creative_featured
         FROM edu_submissions s JOIN education_accounts a ON a.id=s.student_id
         JOIN edu_members m ON m.class_id=s.class_id AND m.student_id=s.student_id
+        LEFT JOIN edu_creative_submissions x ON x.submission_id=s.id
         WHERE s.class_id=? AND s.task_id=?
         ORDER BY CASE WHEN s.status='pending' THEN 0 WHEN s.status='returned' THEN 1 ELSE 2 END,s.id DESC""", (class_id,task_id)).fetchall()
     return render_template('classroom_review.html',classroom=classroom,task=task,submissions=rows,
@@ -432,6 +434,9 @@ def submit_task(class_id,task_id):
     task = task_in_class(class_id,task_id)
     if not task['is_open']:
         return result('classroom.student_class','此任務已停止繳交。',class_id=class_id)
+    if task['resource_key']=='creative':
+        db().rollback()
+        return redirect(url_for('creative.choose',class_id=class_id,task_id=task_id))
     try:
         body = text_field('body',1500)
     except ValueError as e:

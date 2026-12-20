@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ classroom.name }}｜班級作品展{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('classroom.teacher_class' if identity.role=='teacher' else 'classroom.student_class',class_id=classroom.id) }}">← 返回班級</a>
+<section class="page-hero tone-lilac"><div><p class="eyebrow">{{ classroom.name }} · 共學分享</p><h1>班級作品展</h1><p>本班同學的原創故事與歌謠。每份作品都經學生同意及教師核准展出，只在班級內展示，不顯示作者帳號。</p></div><span class="page-mark" aria-hidden="true">文</span></section>
+<div class="creative-gallery-grid detail-section">
+{% for w in items %}<article class="paper gallery-work"><div class="section-head"><span class="chip live">{{ kinds[w.kind] }}</span><span class="muted">{{ dialects[w.dialect] }}</span></div><h2>{{ w.title }}</h2><p class="muted">{{ topics[w.topic][0] }}</p><div class="gallery-text preserve" lang="hak">{{ w.hak_text }}</div>{% if w.zh_text %}<details><summary>查看華語對照</summary><p class="preserve">{{ w.zh_text }}</p></details>{% endif %}</article>{% else %}<section class="paper"><h2>尚未有可展示的作品</h2><p>已繳交的作品需獲老師核准，且學生同意後，老師再選擇加入作品展。</p></section>{% endfor %}
+</div>{% if page>1 or has_next %}<nav class="class-nav" aria-label="作品展分頁">{% if page>1 %}<a href="{{ url_for('creative.gallery',class_id=classroom.id,page=page-1) }}">← 上一頁</a>{% endif %}<span>第 {{ page }} 頁</span>{% if has_next %}<a href="{{ url_for('creative.gallery',class_id=classroom.id,page=page+1) }}">下一頁 →</a>{% endif %}</nav>{% endif %}<p class="muted">請尊重同學的作品，不任意複製、截圖、對外轉傳或揭露作者身分。如內容有疑慮，請向老師反映。</p>
+{% endblock %}

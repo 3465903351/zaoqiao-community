@@ -28,7 +28,7 @@
     </a>
     {% for key, item in modules.items() %}
     <a class="module-card" href="{{ url_for('info', key=key) }}">
-      <div class="card-top"><span class="card-symbol tone-{{ item.tone }}" aria-hidden="true">{{ item.mark }}</span><span class="chip {% if item.links or key in ('classroom','library','hakka') %}live{% endif %}">{% if key in ('classroom','library','hakka') %}已開放{% elif item.links %}資源入口{% else %}開發預留{% endif %}</span></div>
+      <div class="card-top"><span class="card-symbol tone-{{ item.tone }}" aria-hidden="true">{{ item.mark }}</span><span class="chip {% if item.links or key in ('classroom','library','hakka','creative') %}live{% endif %}">{% if key in ('classroom','library','hakka','creative') %}已開放{% elif item.links %}資源入口{% else %}開發預留{% endif %}</span></div>
       <h3>{{ item.title }}</h3><p>{{ item.short }}</p><span class="card-link">查看內容 <span aria-hidden="true">→</span></span>
     </a>
     {% endfor %}

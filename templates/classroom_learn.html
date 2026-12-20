@@ -4,6 +4,7 @@
 <a class="back" href="{{ url_for('classroom.dashboard') }}">← 我的班級與小紅花</a>
 <section class="page-hero tone-green"><div><p class="eyebrow">班級共學</p><h1>{{ classroom.name }}</h1><p>{{ classroom.description }}</p></div><div class="flower-counter"><span aria-hidden="true">✿</span><strong>{{ flowers }}</strong><small>本班小紅花</small></div></section>
 {% if classroom.archived %}<div class="notice">班級已封存，可查看過往任務與紀錄，不能再繳交。</div>{% endif %}
+{% if not classroom.archived %}<div class="class-nav"><a href="{{ url_for('creative.gallery',class_id=classroom.id) }}">班級作品展 →</a></div>{% endif %}
 <section><div class="section-head"><h2>學習任務</h2><span class="muted">{{ tasks|length }} 個任務</span></div>
   {% for t in tasks %}<article class="paper submission-card">
     <div class="section-head"><h3>{{ t.title }}</h3><span class="chip {% if t.status=='approved' %}live{% elif t.status=='pending' %}pending{% endif %}">{{ submission_labels.get(t.status,'尚未繳交') }}</span></div>
@@ -13,11 +14,12 @@
     {% if t.body %}<div class="answer-box preserve"><strong>我的繳交</strong><br>{{ t.body }}</div>{% endif %}
     {% if t.feedback %}<p class="feedback-box preserve"><strong>教師回饋：</strong>{{ t.feedback }}</p>{% endif %}
     {% if not classroom.archived and t.is_open and (not t.status or t.status=='returned') %}
-    <form method="post" class="stack" action="{{ url_for('classroom.submit_task',class_id=classroom.id,task_id=t.id) }}">
+    {% if t.resource_key == "creative" %}<a class="button" href="{{ url_for('creative.choose',class_id=classroom.id,task_id=t.id) }}">{{ "選擇修改後的作品重新繳交" if t.status=="returned" else "選擇已儲存的創作作品 →" }}</a>
+    {% else %}<form method="post" class="stack" action="{{ url_for('classroom.submit_task',class_id=classroom.id,task_id=t.id) }}">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <label>{{ '修改心得或答案' if t.status=='returned' else '我的學習心得或答案' }}<textarea name="body" required maxlength="1500" rows="4" placeholder="寫下學到的事，不填寫個人資訊。">{{ t.body if t.status=='returned' else '' }}</textarea></label>
       <button class="button" type="submit">{{ '重新繳交' if t.status=='returned' else '繳交任務' }}</button>
-    </form>
+    </form>{% endif %}
     {% elif t.status=='pending' %}<p class="muted">已成功繳交，等待教師審核。</p>{% elif t.status=='approved' %}<p class="flower-text">✿ 恭喜完成任務，已獲得 {{ t.flower_value }} 朵小紅花！</p>{% endif %}
   </article>{% else %}<p class="paper empty-text">老師還沒有發布任務。</p>{% endfor %}
 </section>

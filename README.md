@@ -1,47 +1,52 @@
-# 走近造橋 V3.4｜日日學客：三語查詞、六腔詞卡與小測驗
+# 走近造橋 V3.5｜客語故事與歌謠創作工作坊
 
-既有 V3.3 → V3.4 完整覆蓋更新包。沿用同一 GitHub repo、Render Web Service、Neon PostgreSQL 及既有帳號、班級、小紅花、館藏、閱讀紀錄。
+本 ZIP 為 V3.4 → V3.5 完整覆蓋更新包。沿用原 GitHub repository、Render Web Service、Neon PostgreSQL 與既有角色登入、班級、小紅花、數位圖書館、日日學客及個人學習紀錄。
 
 ## 新功能
-- 日常華語、客語、臺語詞彙的雙向查詢（可選來源與結果語言）。目前首批 **23 組教學詞彙**，每組對應客語六腔的讀音及一種臺語臺羅拼音。
-- 四縣、海陸、大埔、饒平、詔安、南四縣可切換及同頁對照；查不到的詞句提示未收錄，不猜測。
-- 4 個主題：飲食與生活、自然與環境、地方與文化、校園與學習。
-- 互動翻卡、學生私人收藏、已熟悉／待複習自評、各腔答題次數與答對次數、清除個人詞卡紀錄。
-- 客語拼音辨義小測驗，內建答案提示及即時回饋，訪客和教師可試用；學生登入才記錄練習。
-- 教師可從日日學客指派自己班級的語言任務（既有任務表單預選日日學客）；教師核准作業才獲得小紅花，不因翻卡或測驗直接獎勵。
-- 逐詞官方辭典與原音入口；不使用合成華語假冒客語／臺語音讀。
+- 客語故事與歌謠：兩種文字創作模式，六種主題（造橋車站、酸柑茶、木炭窯、客家美食、校園生活、自由創作）及不同的寫作提示。
+- 雙語編輯器：作品名稱、客語六腔選擇、華語構思／對照、客語文字、給老師的創作說明；即時字數、文字預覽。
+- 詞彙工具：利用 V3.4 首批 23 組已核對詞彙，可切換六腔、篩選、插入客語漢字，提供原詞／發音來源及日日學客入口。
+- 私人草稿：學生可任意新增、編輯、儲存、匯出 TXT 或刪除，每人最多 30 份。教師、其他學生、管理員無法透過網站讀取私人草稿。
+- 教師從創作工作坊選班級、發布任務，學生選擇已保存的作品並繳交獨立文字副本；老師退回、給評語、核准及發放 1–5 朵小紅花，既有獎勵去重複機制保留。
+- 班級作品展：學生自願同意、老師核准並手動選擇展出後，僅該班有效成員及教師能瀏覽。作品頁不展示作者帳號、私人創作說明或老師回饋。學生可以撤回同意，老師可以撤展。不同意展示不影響評閱獎勵。
 
-**本版為精確查詞 MVP，而非不限字數的 AI 翻譯器。** 尚無通用語句翻譯、語音合成、錄音辨識或完整辭典 API。擴充詞庫只需增加 `language_data.py` 中有正確來源的資料；正式教學建議另請母語教師校閱異讀及詞義。詳見 `docs/v3.4.md`。
+**本版是文字創作工具。** 不含 AI 自動代寫、自由句子翻譯、錄音、合成語音、作曲、樂譜、圖片或音檔上傳功能，也不會自動判斷客語的語法或腔調正確性。學生應由教師指導使用，避免輸入真實姓名、電話、學號、地址、外部連結。
 
-## GitHub 上傳（Windows）
-1. 備份現有 main 與 Neon；記下 V3.3 成功部署 commit。不必重設現有環境變數。
-2. 解壓縮 ZIP。確認內層直接包含 `app.py`、`language.py`、`language_data.py`、`library.py`、`library_media/`、`templates/`、`static/`、`tests/`、`docs/`。
+## GitHub 安裝（Windows）
+1. 先完成 V3.4 驗收（docs/acceptance-v3.4.md），備份 main 和 Neon 資料庫，記下成功部署 commit。
+2. 解壓本 ZIP。確認解壓後內層直接有 app.py、creative.py、language.py、database.py、library.py、templates/、static/、library_media/、tests/、docs/。
 3. 開啟 https://github.com/3465903351/zaoqiao-community/upload/main
-4. 拖入全部解壓縮後的**內層檔案及資料夾**，不是 ZIP 或外層資料夾。檢查 10 張 WebP 均在 `library_media/` 內，尤其 `library_media/468508-cover.webp`。不要將此圖放在 repo 根目錄。
-5. Commit message：`V3.4 Add language lookup and flashcards`。
-6. 選 **Commit directly to the main branch**（若有分支保護，依規則建立 PR），點 Commit changes。
-7. 本包不包含 .env、實際連線資訊、.gitignore、render.yaml 或本機 DB。保留原 GitHub 的 render.yaml、.gitignore。
+4. 拖入全部解壓縮後的**內層檔案與資料夾**，不要上傳 ZIP 或外層資料夾。確保 library_media/ 內含完整 10 張原版封面及 QR，尤其 library_media/468508-cover.webp 不在根目錄。
+5. Commit message：`V3.5 Add creative writing and gallery`。
+6. 選擇 **Commit directly to the main branch**（如有分支保護，按照規則建立 PR），點 Commit changes。
+7. 本包不包含 .gitignore、render.yaml、.env、實際密鑰或本機資料庫；原有 Render/GitHub 設定檔請保留。封面與 QR 若未取得公開展示使用權，請在公開 repo 提交前移除相應媒體，不要把隱藏 UI 當作撤回檔案。
 
 ## Render
-維持原 Build `pip install -r requirements.txt`，Start `gunicorn --workers 1 app:app`，Health `/health`，環境變數 DATABASE_URL、SECRET_KEY、ADMIN_USER_ID 不變。
-- Render 部署：https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0
-- 看到新 commit 成功後：https://zaoqiao-community.onrender.com/health 應顯示 ok；首頁底部應顯示 V3.4。
-- 自動新增 `edu_language_cards` 資料表，只增加資料結構，不清空 V3.3 表或現有帳號、閱讀紀錄等。若失敗查 Logs，不要重建 DB。可 rollback 上個成功 commit，但新增表不會因此刪除。
-- 本封包未替你提交 GitHub、部署 Render 或連線正式 Neon。
+維持原設定：
+- Build Command：`pip install -r requirements.txt`
+- Start Command：`gunicorn --workers 1 app:app`
+- Health Check Path：`/health`
+- 保留 `DATABASE_URL`、`SECRET_KEY`、`ADMIN_USER_ID`。
 
-## 使用路徑
-- 日日學客：https://zaoqiao-community.onrender.com/info/hakka（也可 /language/）
-- 互動詞卡：/language/cards
-- 私人詞卡：/language/mine（學生登入）
-- 小測驗：/language/quiz
-- 教師：登入後前往日日學客，選自己的班級，填任務名稱、說明與獎勵 1–5 朵。學生由班級頁繳交教師指定的練習成果。
-- 數位圖書館、班級管理、角色登入、管理後台均保留。V3.3 測試見 docs/acceptance-v3.3.md，V3.4 見 docs/acceptance-v3.4.md。
-- AR、創作工作坊與文化遊樂園仍按既有開發計畫預留；本次不新增這些功能。
+前往 https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0 查看新 commit 已成功部署。若未自動部署，Manual Deploy → Deploy latest commit。開啟 https://zaoqiao-community.onrender.com/health 應顯示 ok；首頁底部為 V3.5。
+首次健康檢查以加法方式建立 edu_creative_drafts 與 edu_creative_submissions、索引，不修改或清除原有資料表。若失敗查 Render Logs；不要重建正式 DB 或刪除資料。回滾程式不會撤銷新資料表。
+本封包未替你提交 GitHub、更新 Render 或連線正式 Neon。
 
-## 來源及隱私
-客語讀音據哈客網路學院（客家委員會）整理的教育部臺灣客語辭典詞條；臺語據教育部臺灣台語常用詞辭典。每詞有來源連結。首批詞庫只使用獨立的詞目與語音標記，不整庫重新散布、不複製定義、例句、圖檔或音檔。調值數字不是調類序號；音讀可能有不同腔調或異讀。詳見 docs/v3.4.md。
-詞卡進度只供登入學生本人查看／清除，教師只能看班級主動繳交的作業。測驗屬自主練習非防作弊考試。請勿輸入姓名、學號、電話等個人資訊。
-V3.3 館藏封面與 QR 仍是使用者提供資料，公開 GitHub 之前請確認權利；如不適合公開，移除對應媒體檔而非只隱藏頁面。五本仍不含可嵌入的授權全文 PDF，借閱走官方平台。
+## 使用方式
+- 創作工作坊：https://zaoqiao-community.onrender.com/info/creative （或 /creative/）。
+- 學生：登入 → 創作工作坊 → 選故事／歌謠 → 自訂標題、主題、腔調 → 寫華語及客語文字 → 儲存私人草稿 → 預覽、繼續編輯或匯出 TXT。沒有自動儲存；留意尚未儲存提醒。
+- 教師：登入 → 創作工作坊 → 選自己的班級 → 相關教材預選創作工作坊 → 設定創作要求和獎勵 1–5 朵 → 發布。
+- 學生：完成並儲存草稿 → 班級任務 → 選擇作品並提交。客語欄位須有內容（非語法檢定）；可選擇同意班級展示，預設不勾選。不勾選仍可得到同等獎勵。
+- 教師：班級任務 → 看已繳交的固定副本 → 核准發花或留評語退回；退回後學生可修改草稿再繳。核准且學生同意後，教師可選擇展出。
+- 班級作品展：在工作坊或班級頁進入。只有在班有效帳號與該班教師可看；教師可撤展，學生從工作坊的「我的創作繳交紀錄」撤回同意，已獲小紅花不因撤展被撤回。
+- 修改或刪除私人草稿不改變既有繳交副本。學生帳號永久刪除會級聯刪除其草稿、繳交副本與個人學習紀錄。教師帳號刪除仍會依舊版規則連帶刪除班級任務等，因此試用中勿刪真實帳號。
+
+## 檢查清單
+- V3.4：docs/acceptance-v3.4.md
+- V3.5：docs/acceptance-v3.5.md
+- 開發說明及限制：docs/v3.5.md
+- 測試報告：docs/v3.5-test-report.txt
+- 過往版本文檔及 V3.4 README 保留於 docs/。
 
 ## 本機測試（選用）
 ```powershell
@@ -49,4 +54,4 @@ python -m pip install -r requirements.txt
 python app.py
 python -m unittest discover -s tests -v
 ```
-本機未設定 DATABASE_URL 使用 SQLite。若以 TEST_DATABASE_URL 測 PostgreSQL，請僅使用可拋棄的測試庫，不要指向正式 Neon。
+本機未設定 DATABASE_URL 使用 SQLite。測試專用 PostgreSQL 可設定 TEST_DATABASE_URL，請勿使用正式 Neon。
