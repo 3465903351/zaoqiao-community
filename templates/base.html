@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="走近造橋｜國中小鄉土文化與客語學習平台">
   <title>{% block title %}走近造橋｜鄉土文化數位教育平台{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.3">
-  <script defer src="{{ url_for('static', filename='main.js') }}?v=3.3"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.4">
+  <script defer src="{{ url_for('static', filename='main.js') }}?v=3.4"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳至主要內容</a>
@@ -32,7 +32,7 @@
   </div>
   <nav class="site-nav" aria-label="主要導航">
     <a href="/" {% if request.path == '/' %}aria-current="page"{% endif %}>首頁</a>
-    {% for name, href in nav %}<a href="{{ href }}" {% if request.path == href or (href == "/info/library" and request.path.startswith("/library")) %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
+    {% for name, href in nav %}<a href="{{ href }}" {% if request.path == href or (href == "/info/library" and request.path.startswith("/library")) or (href == "/info/hakka" and request.path.startswith("/language")) %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
     <a href="{{ url_for('info', key='classroom') }}" {% if request.path == '/info/classroom' %}aria-current="page"{% endif %}>班級與小紅花</a>
   </nav>
 </header>

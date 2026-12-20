@@ -45,7 +45,7 @@
       <label>任務名稱<input name="title" maxlength="80" required placeholder="例：讀完炭之鄉並寫心得"></label>
       <label>任務說明<textarea name="instructions" maxlength="1500" required rows="3"></textarea></label>
       <div class="form-grid">
-        <label>相關教材（選填）<select name="resource_key"><option value="">不指定</option>{% for key, val in resources.items() %}<option value="{{ key }}" {% if selected_book and key == ("book:" ~ selected_book) %}selected{% endif %}>{{ val[0] }}</option>{% endfor %}</select></label>
+        <label>相關教材（選填）<select name="resource_key"><option value="">不指定</option>{% for key, val in resources.items() %}<option value="{{ key }}" {% if (selected_book and key == ("book:" ~ selected_book)) or (not selected_book and request.args.get("language") == "1" and key == "hakka") %}selected{% endif %}>{{ val[0] }}</option>{% endfor %}</select></label>
         <label>建議截止日期（選填）<input type="date" name="due_on"></label>
         <label>核准獎勵<select name="flower_value">{% for n in range(1,6) %}<option value="{{ n }}" {% if n==2 %}selected{% endif %}>{{ n }} 朵小紅花</option>{% endfor %}</select></label>
       </div>

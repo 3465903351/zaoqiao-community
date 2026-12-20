@@ -1,0 +1,21 @@
+{% macro selector(dialects,dialect,themes,theme='',show_theme=true) %}
+<label>客語腔調<select name="dialect">{% for key, label in dialects.items() %}<option value="{{ key }}" {% if dialect==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+{% if show_theme %}<label>主題<select name="theme"><option value="">全部主題</option>{% for name in themes %}<option {% if theme==name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}
+{% endmacro %}
+{% macro sources(term) %}
+<div class="word-sources"><a href="{{ term.hak_url }}" target="_blank" rel="noopener noreferrer">客語原詞／官方發音 ↗</a><a href="{{ term.tai_url }}" target="_blank" rel="noopener noreferrer">臺語原詞／官方發音 ↗</a></div>
+{% endmacro %}
+{% macro reading(term,dialect,dialects) %}
+<div class="word-reading"><span>{{ dialects[dialect] }}</span><strong lang="hak">{{ term.hak[dialect].word }}</strong><p class="roman" lang="hak-Latn">{{ term.hak[dialect].roman }}</p></div>
+{% endmacro %}
+{% macro controls(term,dialect,progress,csrf,view,theme='') %}
+{% set p=progress.get((term.id,dialect),{}) %}
+<div class="word-actions">
+<form method="post" action="{{ url_for('language.save',term_id=term.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dialect" value="{{ dialect }}"><input type="hidden" name="theme" value="{{ theme }}"><input type="hidden" name="view" value="{{ view }}"><button class="button compact {{ 'secondary' if p.get('favorite') else '' }}" name="action" value="{{ 'unsave' if p.get('favorite') else 'save' }}">{{ '★ 移除收藏' if p.get('favorite') else '☆ 收藏' }}</button></form>
+<form method="post" action="{{ url_for('language.save',term_id=term.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dialect" value="{{ dialect }}"><input type="hidden" name="theme" value="{{ theme }}"><input type="hidden" name="view" value="{{ view }}"><button class="button compact secondary" name="action" value="known">已熟悉</button> <button class="button compact secondary" name="action" value="review">待複習</button>{% if view=='mine' %} <button class="button compact secondary" name="action" value="clear" data-confirm="確定清除這張詞卡的個人紀錄？">清除紀錄</button>{% endif %}</form>
+</div>
+<p class="muted word-status">{{ {'new':'尚未標記','known':'已熟悉（自評）','review':'待複習'}.get(p.get('learning_state','new')) }} · 測驗 {{ p.get('correct_count',0) }} / {{ p.get('attempts',0) }} 答對</p>
+{% endmacro %}
+{% macro lang_nav(dialect,theme='',mine=false) %}
+<div class="class-nav lang-nav"><a href="{{ url_for('language.catalogue',dialect=dialect) }}">三語查詞</a><a href="{{ url_for('language.cards',dialect=dialect,theme=theme) }}">互動詞卡</a><a href="{{ url_for('language.quiz',dialect=dialect,theme=theme) }}">小測驗</a>{% if identity and identity.role=='student' %}<a href="{{ url_for('language.mine',dialect=dialect,theme=theme) }}">我的詞卡</a>{% endif %}</div>
+{% endmacro %}

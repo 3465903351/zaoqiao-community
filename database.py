@@ -191,6 +191,18 @@ def ensure_schema():
                 PRIMARY KEY(student_id,book_id)
             )""")
             q('CREATE INDEX IF NOT EXISTS edu_books_active_category_idx ON edu_books(active,category)')
+            # V3.4: private per-dialect vocabulary progress and favorites.
+            q("""CREATE TABLE IF NOT EXISTS edu_language_cards (
+                student_id INTEGER NOT NULL REFERENCES education_accounts(id) ON DELETE CASCADE,
+                term_id VARCHAR(40) NOT NULL,
+                dialect VARCHAR(12) NOT NULL CHECK(dialect IN ('sixian','hailu','dapu','raoping','zhaoan','south')),
+                favorite INTEGER NOT NULL DEFAULT 0 CHECK(favorite IN (0,1)),
+                learning_state VARCHAR(10) NOT NULL DEFAULT 'new' CHECK(learning_state IN ('new','known','review')),
+                attempts INTEGER NOT NULL DEFAULT 0 CHECK(attempts>=0),
+                correct_count INTEGER NOT NULL DEFAULT 0 CHECK(correct_count>=0 AND correct_count<=attempts),
+                updated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(student_id,term_id,dialect)
+            )""")
             from library_catalog import seed_books
             seed_books(q)
             db().commit()

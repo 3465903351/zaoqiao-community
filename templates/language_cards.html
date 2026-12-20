@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'language_macros.html' import selector, sources, reading, controls, lang_nav with context %}
+{% block title %}{{ '我的詞卡' if mine else '互動詞卡' }}｜日日學客{% endblock %}
+{% block body %}
+<section class="page-hero tone-peach"><div><p class="eyebrow">日日學客</p><h1>{{ '我的詞卡' if mine else '互動詞卡' }}</h1><p>{{ '查看收藏與每個腔調的個人練習紀錄。' if mine else '先看華語詞，想一想家鄉話怎麼說，翻開卡片確認答案。' }}</p></div><span class="page-mark" aria-hidden="true">詞</span></section>
+{{ lang_nav(dialect,theme,mine) }}
+<section class="paper"><form method="get" class="lang-filters cards-filter" action="{{ url_for('language.mine' if mine else 'language.cards') }}">{{ selector(dialects,dialect,themes,theme) }}<button class="button" type="submit">套用</button></form>
+<p class="muted">{{ items|length }} 張詞卡 · {{ dialects[dialect] }}{% if not identity %} · 訪客可翻卡，登入學生帳號才會保存紀錄。{% endif %}</p></section>
+<div class="flashcard-grid detail-section">
+{% for t in items %}
+<article class="paper flashcard" id="word-{{ t.id }}">
+  <div class="section-head"><span class="muted">{{ t.theme }}</span>{% if progress.get((t.id,dialect),{}).get('favorite') %}<span class="chip live">★ 已收藏</span>{% endif %}</div>
+  <details class="flip-card">
+    <summary><span class="muted">華語</span><strong>{{ t.zh }}</strong><span class="flip-prompt">翻開答案 ↻</span></summary>
+    <div class="flip-answer">{{ reading(t,dialect,dialects) }}<div class="word-reading"><span>臺語</span><strong lang="nan">{{ t.nan }}</strong><p class="roman" lang="nan-Latn">{{ t.tailo }}</p></div>{{ sources(t) }}</div>
+  </details>
+  {% if identity and identity.role=='student' %}{{ controls(t,dialect,progress,csrf,'mine' if mine else 'cards',theme) }}{% endif %}
+</article>
+{% else %}<section class="paper"><h3>目前沒有符合條件的詞卡</h3><p>請切換腔調、主題，或先收藏並練習一張詞卡。</p><a class="button" href="{{ url_for('language.cards',dialect=dialect) }}">瀏覽詞卡 →</a></section>{% endfor %}
+</div>
+{% endblock %}

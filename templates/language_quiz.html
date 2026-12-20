@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'language_macros.html' import selector, sources, reading, lang_nav with context %}
+{% block title %}小測驗｜日日學客{% endblock %}
+{% block body %}
+<section class="page-hero tone-peach"><div><p class="eyebrow">日日學客</p><h1>客語小測驗</h1><p>看客語拼音，選出對應的華語意思。答錯也沒關係，慢慢學。</p></div><span class="page-mark" aria-hidden="true">答</span></section>
+{{ lang_nav(dialect,theme) }}
+<div class="quiz-layout detail-section">
+  <section class="paper">
+    {% if result is none %}
+      <div class="section-head"><h2>這個詞是什麼意思？</h2><span class="muted">{{ term.theme }}</span></div>
+      <div class="word-reading"><span>{{ dialects[dialect] }}（調值拼音）</span><strong class="roman" lang="hak-Latn">{{ term.hak[dialect].roman }}</strong><details><summary>提示：看看客語漢字</summary><p lang="hak">{{ term.hak[dialect].word }}</p></details></div>
+      <form method="post" class="stack quiz-options" action="{{ url_for('language.answer') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="token" value="{{ token }}">
+        {% for c in choices %}<button class="button secondary quiz-choice" type="submit" name="choice" value="{{ c.id }}">{{ c.zh }}</button>{% endfor %}
+      </form>
+    {% else %}
+      <div class="notice" role="status">{{ '答對了！' if result else '再複習一次，你可以的！' }}</div>
+      {{ reading(term,dialect,dialects) }}
+      <p>你的答案：{{ selected.zh }}</p><p><strong>正確答案：{{ term.zh }}</strong> · 臺語：{{ term.nan }}（{{ term.tailo }}）</p>{{ sources(term) }}
+      <a class="button" href="{{ url_for('language.quiz',dialect=dialect,theme=theme) }}">下一題 →</a>
+      <a class="button secondary" href="{{ url_for('language.cards',dialect=dialect,theme=term.theme) }}#word-{{ term.id }}">複習詞卡</a>
+    {% endif %}
+  </section>
+  <aside class="paper"><h2>練習設定</h2><form method="get" class="stack" action="{{ url_for('language.quiz') }}">{{ selector(dialects,dialect,themes,theme) }}<button class="button secondary" type="submit">換一組題目</button></form>
+  <p class="muted">{% if identity and identity.role=='student' %}答題紀錄保存在你的詞卡帳號，各腔調分開計算。{% else %}訪客與教師可以練習，但不會保存學生紀錄。{% endif %} 測驗不直接發放小紅花；班級獎勵由老師審核。</p></aside>
+</div>
+{% endblock %}

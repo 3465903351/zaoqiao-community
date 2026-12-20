@@ -1,71 +1,52 @@
-# 走近造橋 V3.3｜數位圖書館、閱讀任務與私人書架
+# 走近造橋 V3.4｜日日學客：三語查詞、六腔詞卡與小測驗
 
-給既有 GitHub repository `3465903351/zaoqiao-community` 的 V3.2 覆蓋更新包。沿用原本 Render Web Service、Neon PostgreSQL、學生／教師帳號、管理員與 V3.2 班級及小紅花資料。不需重新建立資料庫，也不需新增環境變數。
+既有 V3.3 → V3.4 完整覆蓋更新包。沿用同一 GitHub repo、Render Web Service、Neon PostgreSQL 及既有帳號、班級、小紅花、館藏、閱讀紀錄。
 
-## 本版完成
-- 五本苗栗縣政府出版品，使用你提供的五張封面和五張官方借閱 QR Code，搭配正式 HyRead 書目。
-- 數位書架、書名／作者／摘要搜尋、分類及建議年級篩選，獨立書籍詳情頁。
-- 官方書目與借閱入口、QR Code；授權公開 PDF 站內預覽設定（本批五本皆沒有可直接嵌入的完整檔案，預設走官方入口）。
-- 學生私人書架、收藏／取消收藏、閱讀狀態自填、心得儲存及刪除。
-- 教師可從書籍頁選擇自己未封存的班級，在既有 V3.2 任務表單中帶入該書教材；提交後教師審核才發放小紅花，不重複獎勵。
-- 管理員新增／編輯／下架／重新上架書籍；設定授權公開 PDF、控制既有封面與 QR 顯示。下架保留歷史，不刪除學生心得及任務。
-- V3.2 班級與原有角色登入保留。
+## 新功能
+- 日常華語、客語、臺語詞彙的雙向查詢（可選來源與結果語言）。目前首批 **23 組教學詞彙**，每組對應客語六腔的讀音及一種臺語臺羅拼音。
+- 四縣、海陸、大埔、饒平、詔安、南四縣可切換及同頁對照；查不到的詞句提示未收錄，不猜測。
+- 4 個主題：飲食與生活、自然與環境、地方與文化、校園與學習。
+- 互動翻卡、學生私人收藏、已熟悉／待複習自評、各腔答題次數與答對次數、清除個人詞卡紀錄。
+- 客語拼音辨義小測驗，內建答案提示及即時回饋，訪客和教師可試用；學生登入才記錄練習。
+- 教師可從日日學客指派自己班級的語言任務（既有任務表單預選日日學客）；教師核准作業才獲得小紅花，不因翻卡或測驗直接獎勵。
+- 逐詞官方辭典與原音入口；不使用合成華語假冒客語／臺語音讀。
 
-## 更新前與上傳（Windows）
+**本版為精確查詞 MVP，而非不限字數的 AI 翻譯器。** 尚無通用語句翻譯、語音合成、錄音辨識或完整辭典 API。擴充詞庫只需增加 `language_data.py` 中有正確來源的資料；正式教學建議另請母語教師校閱異讀及詞義。詳見 `docs/v3.4.md`。
 
-1. 先備份 GitHub 現有 main 與 Neon，確認 V3.2 網站正常。記下目前成功部署的 commit。
-2. 解壓縮本 ZIP，確認內層直接有 `app.py`、`database.py`、`classroom.py`、`library.py`、`library_catalog.py`、`library_media/`、`static/`、`templates/`、`tests/`、`docs/`。
+## GitHub 上傳（Windows）
+1. 備份現有 main 與 Neon；記下 V3.3 成功部署 commit。不必重設現有環境變數。
+2. 解壓縮 ZIP。確認內層直接包含 `app.py`、`language.py`、`language_data.py`、`library.py`、`library_media/`、`templates/`、`static/`、`tests/`、`docs/`。
 3. 開啟 https://github.com/3465903351/zaoqiao-community/upload/main
-4. 拖入全部**解壓縮後的內層檔案與資料夾**（不包含 ZIP 本身或外層資料夾）。保留檔案的相對路徑，特別是 library_media 內 10 張 WebP。
-5. Commit message 建議填 `V3.3 Add digital library and reading tasks`。
-6. 選 Commit directly to the main branch（若有分支保護，依規則建立 PR 合併），點 Commit changes。
-7. 本包故意不包含 render.yaml、.gitignore、.env、正式連線資訊或本機資料庫；原 GitHub 的 render.yaml、.gitignore 不要刪。
+4. 拖入全部解壓縮後的**內層檔案及資料夾**，不是 ZIP 或外層資料夾。檢查 10 張 WebP 均在 `library_media/` 內，尤其 `library_media/468508-cover.webp`。不要將此圖放在 repo 根目錄。
+5. Commit message：`V3.4 Add language lookup and flashcards`。
+6. 選 **Commit directly to the main branch**（若有分支保護，依規則建立 PR），點 Commit changes。
+7. 本包不包含 .env、實際連線資訊、.gitignore、render.yaml 或本機 DB。保留原 GitHub 的 render.yaml、.gitignore。
 
 ## Render
+維持原 Build `pip install -r requirements.txt`，Start `gunicorn --workers 1 app:app`，Health `/health`，環境變數 DATABASE_URL、SECRET_KEY、ADMIN_USER_ID 不變。
+- Render 部署：https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0
+- 看到新 commit 成功後：https://zaoqiao-community.onrender.com/health 應顯示 ok；首頁底部應顯示 V3.4。
+- 自動新增 `edu_language_cards` 資料表，只增加資料結構，不清空 V3.3 表或現有帳號、閱讀紀錄等。若失敗查 Logs，不要重建 DB。可 rollback 上個成功 commit，但新增表不會因此刪除。
+- 本封包未替你提交 GitHub、部署 Render 或連線正式 Neon。
 
-原本 Build Command、Start Command、Health Check 及環境設定維持不變：
-- Build: `pip install -r requirements.txt`
-- Start: `gunicorn --workers 1 app:app`
-- Health: `/health`
-- 保留既有 `DATABASE_URL`、`SECRET_KEY`、`ADMIN_USER_ID`。
+## 使用路徑
+- 日日學客：https://zaoqiao-community.onrender.com/info/hakka（也可 /language/）
+- 互動詞卡：/language/cards
+- 私人詞卡：/language/mine（學生登入）
+- 小測驗：/language/quiz
+- 教師：登入後前往日日學客，選自己的班級，填任務名稱、說明與獎勵 1–5 朵。學生由班級頁繳交教師指定的練習成果。
+- 數位圖書館、班級管理、角色登入、管理後台均保留。V3.3 測試見 docs/acceptance-v3.3.md，V3.4 見 docs/acceptance-v3.4.md。
+- AR、創作工作坊與文化遊樂園仍按既有開發計畫預留；本次不新增這些功能。
 
-開啟 https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0 查看最新 V3.3 commit 部署成功。若未自動部署，Manual Deploy → Deploy latest commit。
-前往 https://zaoqiao-community.onrender.com/health 應顯示 ok、首頁底部 V3.3。首次健康檢查以非破壞式新增 edu_books 與 edu_book_shelf、索引和一次性初始館藏資料，保留既有 V3.2 帳號／班級／小紅花。館藏編輯不會被網站重啟覆蓋。
-
-若部署失敗請看 Logs；不要為了更新而刪除正式 Neon 或重建 Render。可暫時回復以前成功的程式版本；回復不會撤銷新增資料表或資料。
-
-## 使用方式
-
-- 數位圖書館：https://zaoqiao-community.onrender.com/info/library （或 /library/）。
-- 學生登入 → 數位圖書館 → 書籍 → 加入收藏／讀後自行填閱讀進度與心得。我的書架：/library/mine。
-- 如需獎勵：教師登入 → 書籍介紹頁 → 指派班級閱讀任務 → 選自己的班級 → 確認相關教材已選書籍 → 填寫任務名稱、說明、獎勵 1～5 朵 → 發布。學生於班級頁繳交，教師核准後才獲獎。私人心得不會自動交作業，也不給獎勵。
-- 管理員登入：/admin/login → 管理後台 → 館藏管理（/library/admin）。可改書目、下架、再上架、新增官方網址與授權 PDF。新書以文字封面呈現，暫未實作圖片上傳、任意網站嵌入、檔案上傳。
-- 舊版 V3.2 使用規則見 docs/v3.2-readme.md；新功能驗收見 docs/acceptance-v3.3.md。
-
-## 館藏與授權邊界
-
-- 五本書的官方書目源自苗栗縣立圖書館 HyRead，不宣稱皆屬造橋鄉立圖書館自身採購館藏。保留造橋鄉立圖書館的獨立官方入口。
-- 你提供的封面、借閱 QR Code 原樣收錄為 WebP。正式公開部署前請確認封面公開展示與 QR 使用許可（本次未取得權利人證明）。管理員可關閉顯示，且下架後網站的媒體請求拒絕；若不宜公開，**先從封包移除 library_media 中該圖片再提交公開 GitHub**，不要把隱藏顯示當成檔案撤回或權利授權。書籍文字卡片仍可使用。
-- 沒有完整 PDF、沒有重製整本電子書、未儲存含 sid、vid 的試閱 URL。使用官方書目頁，讀者於官方網站或 HyRead APP 閱讀及借閱。
-- QR 已機器解碼確認為苗栗縣立圖書館 HyRead openReader.jsp；未實際用 HyRead APP 借書、未驗證借閱流程或者個人權限。
-- 若獲得確認授權且可公開直連的 PDF，管理後台可填寫指定官方政府網域下的 https://.../book.pdf （無查詢參數）、勾選授權確認，再顯示站內 iframe。不代理下載、不能繞過登入、DRM 或跨站嵌入限制。未設定 PDF 時僅顯示官方閱讀入口，並誠實提示。
-- 正式授權與來源的 iframe 技術相容性尚未驗證；並未承諾任意外站可嵌入。未取得內容異動或 API 授權，本版不自動同步官方館藏；以管理員人工維護為主。
-
-## 隱私與限制
-
-- 閱讀進度由學生自行回報，不會蒐集或同步 HyRead 借閱證、實際頁碼、閱讀時長等資訊。
-- 私人心得只供本人查閱、修改和刪除。教師只看自己的班級內已提交的作業；管理員僅管理館藏／帳號，不會讀取私人心得。學生刪除自己的教育帳號會連帶刪除私人書架與班級個人紀錄。
-- 刪除教師帳號仍沿用 V3.2 規則：連帶刪除其班級所有任務、繳交及相關獎勵。試用時不要刪除真實教師帳號。
-- 管理員只提供下架而非物理刪除館藏；最多 300 本。新增館藏無檔案上傳。
-- 本站為專題展示，非政府或學校官方網站。系統非正式校園資安或隱私稽核結果，勿填真實學生姓名、學號、住址、聯絡資訊。
-- 本次未上傳正式 GitHub、未部署正式 Render、未連線正式 Neon。
+## 來源及隱私
+客語讀音據哈客網路學院（客家委員會）整理的教育部臺灣客語辭典詞條；臺語據教育部臺灣台語常用詞辭典。每詞有來源連結。首批詞庫只使用獨立的詞目與語音標記，不整庫重新散布、不複製定義、例句、圖檔或音檔。調值數字不是調類序號；音讀可能有不同腔調或異讀。詳見 docs/v3.4.md。
+詞卡進度只供登入學生本人查看／清除，教師只能看班級主動繳交的作業。測驗屬自主練習非防作弊考試。請勿輸入姓名、學號、電話等個人資訊。
+V3.3 館藏封面與 QR 仍是使用者提供資料，公開 GitHub 之前請確認權利；如不適合公開，移除對應媒體檔而非只隱藏頁面。五本仍不含可嵌入的授權全文 PDF，借閱走官方平台。
 
 ## 本機測試（選用）
-
-Python 3.11+，解壓縮資料夾：
 ```powershell
 python -m pip install -r requirements.txt
 python app.py
 python -m unittest discover -s tests -v
 ```
-本機未設 DATABASE_URL 使用 SQLite；不要把真實帳密及 Neon 連線字串分享或上傳。測試可選擇專用可丟棄的 PostgreSQL `TEST_DATABASE_URL`，切勿使用正式庫。詳見 docs/v3.3-test-report.txt。
+本機未設定 DATABASE_URL 使用 SQLite。若以 TEST_DATABASE_URL 測 PostgreSQL，請僅使用可拋棄的測試庫，不要指向正式 Neon。

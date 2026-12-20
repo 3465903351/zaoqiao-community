@@ -1,0 +1,88 @@
+V3.4 Automated test report
+SQLite: final complete suite
+test_admin_existing_login_moderation_and_no_legacy_uid (test_app.TestV31.test_admin_existing_login_moderation_and_no_legacy_uid) ... ok
+test_admin_filter_and_sensitive_field_not_exposed (test_app.TestV31.test_admin_filter_and_sensitive_field_not_exposed) ... ok
+test_disable_revokes_sessions_and_enable_requires_login (test_app.TestV31.test_disable_revokes_sessions_and_enable_requires_login) ... ok
+test_health_fresh_sqlite (test_app.TestV31.test_health_fresh_sqlite) ... ok
+test_invalid_registration_csrf_and_duplicates (test_app.TestV31.test_invalid_registration_csrf_and_duplicates) ... ok
+test_legacy_preservation_and_retired_routes (test_app.TestV31.test_legacy_preservation_and_retired_routes) ... ok
+test_password_rotation_logout_and_bearer_revocation (test_app.TestV31.test_password_rotation_logout_and_bearer_revocation) ... ok
+test_public_pages_and_no_admin_entry (test_app.TestV31.test_public_pages_and_no_admin_entry) ... ok
+test_rate_limit_persistent_and_no_plaintext (test_app.TestV31.test_rate_limit_persistent_and_no_plaintext) ... ok
+test_restart_and_expired_session (test_app.TestV31.test_restart_and_expired_session) ... ok
+test_self_delete_requires_password_and_confirmation (test_app.TestV31.test_self_delete_requires_password_and_confirmation) ... ok
+test_student_registration_and_role_isolation (test_app.TestV31.test_student_registration_and_role_isolation) ... ok
+test_teacher_approval_and_rejection (test_app.TestV31.test_teacher_approval_and_rejection) ... ok
+test_concurrent_approval_exactly_once (test_classroom.TestClassroom.test_concurrent_approval_exactly_once) ... ok
+test_cross_role_cross_class_and_private_data (test_classroom.TestClassroom.test_cross_role_cross_class_and_private_data) ... ok
+test_full_workflow_and_idempotent_approval (test_classroom.TestClassroom.test_full_workflow_and_idempotent_approval) ... ok
+test_join_rotation_remove_restore_and_leave (test_classroom.TestClassroom.test_join_rotation_remove_restore_and_leave) ... ok
+test_manual_rewards_idempotence_and_revoke_only_manual (test_classroom.TestClassroom.test_manual_rewards_idempotence_and_revoke_only_manual) ... ok
+test_student_and_teacher_deletion_cascade (test_classroom.TestClassroom.test_student_and_teacher_deletion_cascade) ... ok
+test_teacher_review_return_reopen_and_archive (test_classroom.TestClassroom.test_teacher_review_return_reopen_and_archive) ... ok
+test_v31_upgrade_keeps_existing_accounts_and_sessions (test_classroom.TestClassroom.test_v31_upgrade_keeps_existing_accounts_and_sessions) ... ok
+test_validation_moderation_and_csrf (test_classroom.TestClassroom.test_validation_moderation_and_csrf) ... ok
+test_additive_v33_upgrade (test_language.TestLanguage.test_additive_v33_upgrade) ... ok
+test_language_assignment_existing_rewards (test_language.TestLanguage.test_language_assignment_existing_rewards) ... ok
+test_private_progress_role_csrf_and_cascade (test_language.TestLanguage.test_private_progress_role_csrf_and_cascade) ... ok
+test_public_routes_and_teacher_class_links (test_language.TestLanguage.test_public_routes_and_teacher_class_links) ... ok
+test_quiz_feedback_and_no_automatic_flowers (test_language.TestLanguage.test_quiz_feedback_and_no_automatic_flowers) ... ok
+test_verified_lexicon_and_direction (test_language.TestLanguage.test_verified_lexicon_and_direction) ... ok
+test_admin_only_and_validation (test_library.TestLibrary.test_admin_only_and_validation) ... ok
+test_classroom_reading_task_and_archive (test_library.TestLibrary.test_classroom_reading_task_and_archive) ... ok
+test_five_seed_books_search_and_media (test_library.TestLibrary.test_five_seed_books_search_and_media) ... ok
+test_private_favorite_journal_and_delete (test_library.TestLibrary.test_private_favorite_journal_and_delete) ... ok
+test_student_csrf_moderation_and_status (test_library.TestLibrary.test_student_csrf_moderation_and_status) ... ok
+test_v32_upgrade_seed_idempotent_and_retains_class (test_library.TestLibrary.test_v32_upgrade_seed_idempotent_and_retains_class) ... ok
+test_rules (test_moderation.ModerationTest.test_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 25.598s
+
+OK
+
+PostgreSQL: local temporary disposable test database
+/home/agent/.local/lib/python3.12/site-packages/platformdirs/api.py:443: RuntimeDirWarning: XDG_RUNTIME_DIR /home/agent/.local/run has mode 0755, not 0700, falling back to /tmp/runtime-1000
+  return Path(self.user_runtime_dir)
+test_admin_existing_login_moderation_and_no_legacy_uid (test_app.TestV31.test_admin_existing_login_moderation_and_no_legacy_uid) ... ok
+test_admin_filter_and_sensitive_field_not_exposed (test_app.TestV31.test_admin_filter_and_sensitive_field_not_exposed) ... ok
+test_disable_revokes_sessions_and_enable_requires_login (test_app.TestV31.test_disable_revokes_sessions_and_enable_requires_login) ... ok
+test_health_fresh_sqlite (test_app.TestV31.test_health_fresh_sqlite) ... ok
+test_invalid_registration_csrf_and_duplicates (test_app.TestV31.test_invalid_registration_csrf_and_duplicates) ... ok
+test_legacy_preservation_and_retired_routes (test_app.TestV31.test_legacy_preservation_and_retired_routes) ... ok
+test_password_rotation_logout_and_bearer_revocation (test_app.TestV31.test_password_rotation_logout_and_bearer_revocation) ... ok
+test_public_pages_and_no_admin_entry (test_app.TestV31.test_public_pages_and_no_admin_entry) ... ok
+test_rate_limit_persistent_and_no_plaintext (test_app.TestV31.test_rate_limit_persistent_and_no_plaintext) ... ok
+test_restart_and_expired_session (test_app.TestV31.test_restart_and_expired_session) ... ok
+test_self_delete_requires_password_and_confirmation (test_app.TestV31.test_self_delete_requires_password_and_confirmation) ... ok
+test_student_registration_and_role_isolation (test_app.TestV31.test_student_registration_and_role_isolation) ... ok
+test_teacher_approval_and_rejection (test_app.TestV31.test_teacher_approval_and_rejection) ... ok
+test_concurrent_approval_exactly_once (test_classroom.TestClassroom.test_concurrent_approval_exactly_once) ... ok
+test_cross_role_cross_class_and_private_data (test_classroom.TestClassroom.test_cross_role_cross_class_and_private_data) ... ok
+test_full_workflow_and_idempotent_approval (test_classroom.TestClassroom.test_full_workflow_and_idempotent_approval) ... ok
+test_join_rotation_remove_restore_and_leave (test_classroom.TestClassroom.test_join_rotation_remove_restore_and_leave) ... ok
+test_manual_rewards_idempotence_and_revoke_only_manual (test_classroom.TestClassroom.test_manual_rewards_idempotence_and_revoke_only_manual) ... ok
+test_student_and_teacher_deletion_cascade (test_classroom.TestClassroom.test_student_and_teacher_deletion_cascade) ... ok
+test_teacher_review_return_reopen_and_archive (test_classroom.TestClassroom.test_teacher_review_return_reopen_and_archive) ... ok
+test_v31_upgrade_keeps_existing_accounts_and_sessions (test_classroom.TestClassroom.test_v31_upgrade_keeps_existing_accounts_and_sessions) ... ok
+test_validation_moderation_and_csrf (test_classroom.TestClassroom.test_validation_moderation_and_csrf) ... ok
+test_additive_v33_upgrade (test_language.TestLanguage.test_additive_v33_upgrade) ... ok
+test_language_assignment_existing_rewards (test_language.TestLanguage.test_language_assignment_existing_rewards) ... ok
+test_private_progress_role_csrf_and_cascade (test_language.TestLanguage.test_private_progress_role_csrf_and_cascade) ... ok
+test_public_routes_and_teacher_class_links (test_language.TestLanguage.test_public_routes_and_teacher_class_links) ... ok
+test_quiz_feedback_and_no_automatic_flowers (test_language.TestLanguage.test_quiz_feedback_and_no_automatic_flowers) ... ok
+test_verified_lexicon_and_direction (test_language.TestLanguage.test_verified_lexicon_and_direction) ... ok
+test_admin_only_and_validation (test_library.TestLibrary.test_admin_only_and_validation) ... ok
+test_classroom_reading_task_and_archive (test_library.TestLibrary.test_classroom_reading_task_and_archive) ... ok
+test_five_seed_books_search_and_media (test_library.TestLibrary.test_five_seed_books_search_and_media) ... ok
+test_private_favorite_journal_and_delete (test_library.TestLibrary.test_private_favorite_journal_and_delete) ... ok
+test_student_csrf_moderation_and_status (test_library.TestLibrary.test_student_csrf_moderation_and_status) ... ok
+test_v32_upgrade_seed_idempotent_and_retains_class (test_library.TestLibrary.test_v32_upgrade_seed_idempotent_and_retains_class) ... ok
+test_rules (test_moderation.ModerationTest.test_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 30.498s
+
+OK
+
+Not verified: production Render/Neon, live HyRead borrowing, third-party audio playback, actual mobile or browser visual layout, teacher pedagogical validation.

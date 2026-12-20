@@ -1,4 +1,4 @@
-"""走近造橋 V3.3 — education classes and digital library."""
+"""走近造橋 V3.4 — education, library and language learning."""
 import os
 import secrets
 from datetime import timedelta
@@ -19,6 +19,7 @@ from content import CULTURE, MODULES, NAV, POLICIES, ROLES
 from moderation import matches, normalize
 from classroom import bp as classroom_bp
 from library import bp as library_bp, catalogue as library_catalogue
+from language import bp as language_bp, catalogue as language_catalogue
 
 
 def violations(value):
@@ -51,6 +52,7 @@ def create_app(test_config=None):
     configure_db(app)
     app.register_blueprint(classroom_bp)
     app.register_blueprint(library_bp)
+    app.register_blueprint(language_bp)
 
     @app.before_request
     def protect():
@@ -72,7 +74,7 @@ def create_app(test_config=None):
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         if request.endpoint == 'library.detail':
             response.headers['Content-Security-Policy'] = "frame-src https://lib.miaoli.gov.tw https://webws.miaoli.gov.tw https://webc.hakka.gov.tw https://hac.gov.taipei; object-src 'none'; base-uri 'self'"
-        if request.path.startswith(('/admin', '/login', '/register', '/learning', '/profile', '/account', '/logout', '/classroom', '/library', '/info/library')) or session.get('auth_token'):
+        if request.path.startswith(('/admin', '/login', '/register', '/learning', '/profile', '/account', '/logout', '/classroom', '/library', '/info/library', '/language', '/info/hakka')) or session.get('auth_token'):
             response.headers['Cache-Control'] = 'no-store'
             response.headers['X-Robots-Tag'] = 'noindex, nofollow'
         return response
@@ -80,7 +82,7 @@ def create_app(test_config=None):
     @app.context_processor
     def context():
         identity = load_user()
-        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.3',
+        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.4',
                     identity=identity, admin_active=bool(identity and identity['role'] == 'admin'),
                     role_labels=ROLE_LABELS, status_labels=STATUS_LABELS)
 
@@ -109,6 +111,8 @@ def create_app(test_config=None):
 
     @app.get('/info/<key>')
     def info(key):
+        if key == 'hakka':
+            return language_catalogue()
         if key == 'library':
             return library_catalogue()
         if key in POLICIES:
