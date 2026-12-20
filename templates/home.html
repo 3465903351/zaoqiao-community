@@ -1,1 +1,37 @@
-{% extends 'base.html' %}{% block body %}<section class="hero"><span>苗栗・造橋・地方共創</span><h1>走近地方，<br>讓改變有人同行。</h1><p>為社會工作者、文化工作者與返鄉青年打造的公益交流空間。</p><a class="btn" href="/forum">參與討論</a> <a class="btn alt" href="/info/resources">尋找資源</a></section><div class="layout"><aside class="card"><h2>討論板</h2>{% for c in cats %}<a class="row" href="/forum?cat={{c}}">{{c}}</a>{% endfor %}</aside><section><h2>最新社群討論</h2>{% include 'posts.html' %}<a href="/forum">查看所有討論 →</a></section><aside class="card"><h2>一起行動</h2><p>分享經驗前，請先去識別化。勿公開個案資訊。</p><a href="/info/guidelines">閱讀社群守則 →</a><hr><a href="/info/events">活動與志工交流 →</a></aside></div><h2>探索造橋</h2><div class="grid">{% for title,desc in [('木炭窯','地方產業記憶'),('竹掃帚','跨世代工藝'),('南瓜','里山食農'),('雙鐵道','山海文化')] %}<a class="card tile" href="/info/culture"><span>地方故事 / 0{{loop.index}}</span><h3>{{title}}</h3>{{desc}}</a>{% endfor %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% block body %}
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">苗栗・造橋鄉</p>
+    <h1>從家鄉出發，<br>發現文化的故事。</h1>
+    <p class="hero-sub">認識造橋的土地與技藝，學習客語；讓地方文化走進教室，也走進每一天。</p>
+    <a class="button" href="{{ url_for('culture') }}">開始探索造橋 <span aria-hidden="true">→</span></a>
+    <a class="button secondary" href="{{ url_for('login') }}">選擇學習身分</a>
+  </div>
+  <div class="hero-topics" aria-label="文化學習主題">
+    <div class="topic-tile tone-green"><span class="topic-mark" aria-hidden="true">炭</span><strong>傳統木炭窯</strong><small>傳承技藝</small></div>
+    <div class="topic-tile tone-gold"><span class="topic-mark" aria-hidden="true">茶</span><strong>客家酸柑茶</strong><small>生活文化</small></div>
+    <div class="topic-tile tone-peach"><span class="topic-mark" aria-hidden="true">客</span><strong>日日學客</strong><small>語言學習</small></div>
+    <div class="topic-tile tone-blue"><span class="topic-mark" aria-hidden="true">鐵</span><strong>山海雙鐵道</strong><small>地方歷史</small></div>
+  </div>
+</section>
+<section class="role-strip" aria-label="學習身分">
+  <a class="role-link" href="{{ url_for('learning', role='student') }}"><span class="role-icon student">學</span><div><strong>我是學生</strong><p>探索文化與自主學習</p></div><span class="arrow" aria-hidden="true">→</span></a>
+  <a class="role-link" href="{{ url_for('learning', role='teacher') }}"><span class="role-icon teacher">師</span><div><strong>我是老師</strong><p>鄉土教材與班級共學</p></div><span class="arrow" aria-hidden="true">→</span></a>
+</section>
+<section class="learning-section" aria-labelledby="modules">
+  <div class="section-head"><h2 id="modules">選擇學習主題</h2><p>部分功能為新版開發預留，依各頁標示逐步開放。</p></div>
+  <div class="module-grid">
+    <a class="module-card culture-card" href="{{ url_for('culture') }}">
+      <div class="card-top"><span class="card-symbol tone-green" aria-hidden="true">鄉</span><span class="chip live">可瀏覽</span></div>
+      <h3>認識造橋</h3><p>從地方產業、傳統工藝、鐵道與食農文化認識家鄉。</p><span class="card-link">探索文化 <span aria-hidden="true">→</span></span>
+    </a>
+    {% for key, item in modules.items() %}
+    <a class="module-card" href="{{ url_for('info', key=key) }}">
+      <div class="card-top"><span class="card-symbol tone-{{ item.tone }}" aria-hidden="true">{{ item.mark }}</span><span class="chip {% if item.links %}live{% endif %}">{% if item.links %}資源入口{% else %}開發預留{% endif %}</span></div>
+      <h3>{{ item.title }}</h3><p>{{ item.short }}</p><span class="card-link">查看內容 <span aria-hidden="true">→</span></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

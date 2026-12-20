@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ module.title }}｜走近造橋{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('home') }}">← 回到首頁</a>
+<section class="page-hero tone-{{ module.tone }}">
+  <div><p class="eyebrow">{{ module.label }}</p><h1>{{ module.title }}</h1><p>{{ module.intro }}</p></div>
+  <span class="page-mark" aria-hidden="true">{{ module.mark }}</span>
+</section>
+<div class="notice" role="status"><strong>{{ version }} 目前狀態</strong><p>{{ module.live }}</p></div>
+{% if module.links %}
+<section class="detail-section"><h2>目前可使用的外部資源</h2><div class="link-list">
+  {% for label, href in module.links %}<a class="external-link" href="{{ href }}" target="_blank" rel="noopener noreferrer">{{ label }} <span>↗</span><small>開啟官方網站（新分頁）</small></a>{% endfor %}
+</div></section>
+{% endif %}
+<section class="detail-section">
+  <div class="section-head"><h2>預計功能</h2><p>預計於 {{ module.next }} 開發</p></div>
+  <div class="detail-grid">
+    {% for title, description in module['items'] %}
+    <article class="detail-card"><span class="chip">未開放</span><h3>{{ title }}</h3><p>{{ description }}</p></article>
+    {% endfor %}
+  </div>
+</section>
+{% if key == 'walk' %}
+<section class="panorama-slot"><div><span aria-hidden="true">360°</span><h2>全景展示區</h2><p>等待實地拍攝與景點資料確認後上線。</p></div></section>
+{% endif %}
+{% endblock %}

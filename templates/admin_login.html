@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}管理員登入｜走近造橋{% endblock %}
+{% block body %}
+<section class="paper narrow">
+  <h1>管理員登入</h1>
+  <p>僅供既有且已設定管理員會員編號的帳號使用。學生與教師不使用此入口。</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>既有帳號暱稱<input name="name" required maxlength="40" autocomplete="username"></label>
+    <label>既有帳號密碼<input type="password" name="password" required maxlength="128" autocomplete="current-password"></label>
+    <button class="button" type="submit">登入後台</button>
+  </form>
+</section>
+{% endblock %}

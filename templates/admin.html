@@ -1,10 +1,26 @@
-{% extends 'base.html' %}{% block body %}
-{% macro operation(action,target,label,confirm=false) %}<form method="post" {% if confirm %}onsubmit="return confirm('確定永久刪除或結案？')"{% endif %}><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="action" value="{{action}}"><input type="hidden" name="target" value="{{target}}"><button>{{label}}</button></form>{% endmacro %}
-<h1>管理員後台</h1><p>會員 {{counts.users}} ｜文章 {{counts.posts}} ｜留言 {{counts.comments}} ｜待處理檢舉 {{counts.reports}}</p>
-<section><h2>敏感詞測試</h2><p>測試不會發布或儲存輸入文字。請勿輸入真實個案資料。</p><form method="post"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="action" value="test"><label>測試文字<textarea name="sample" maxlength="10000" required></textarea></label><button>開始測試</button></form>{% if result is not none %}<p role="status">{% if result %}阻擋：{{result|join('、')}}{% else %}通過目前規則{% endif %}</p>{% endif %}</section>
-<section><h2>敏感詞庫</h2><form method="post"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="action" value="add_word"><label>新增詞彙<input name="target" maxlength="80" required></label><button>新增</button></form>{% for w in words %}<div class="admin-row">{{w.word}}{{operation('delete_word',w.word,'移除')}}</div>{% endfor %}</section>
-<section><h2>文章管理（最新 100 筆）</h2>{% for p in articles %}<article class="admin-row"><div><a href="/post/{{p.id}}">{{p.title}}</a> · {{p.name}}<p>{{p.body}}</p></div>{{operation('delete_post',p.id,'永久刪除文章',true)}}</article>{% else %}<p>沒有文章</p>{% endfor %}</section>
-<section><h2>留言管理（最新 100 筆）</h2>{% for c in comments %}<article class="admin-row"><div><a href="/post/{{c.post}}">文章 #{{c.post}}</a> · {{c.name}}<p>{{c.body}}</p></div>{{operation('delete_comment',c.id,'永久刪除留言',true)}}</article>{% else %}<p>沒有留言</p>{% endfor %}</section>
-<section><h2>檢舉管理（最新 100 筆）</h2>{% for r in reports %}<article class="admin-row"><div><a href="/post/{{r.post}}">{{r.title}}</a><p>{{r.reason}}</p></div>{{operation('dismiss_report',r.id,'結案',true)}}{{operation('delete_post',r.post,'刪除違規文章',true)}}</article>{% else %}<p>沒有待處理檢舉</p>{% endfor %}</section>
-<section><h2>管理操作紀錄（最新 100 筆）</h2>{% for l in logs %}<p>{{l.created}} · 管理員 #{{l.actor}} · {{l.action}} · {{l.target}}</p>{% else %}<p>尚無紀錄</p>{% endfor %}</section>
+{% extends 'base.html' %}
+{% block title %}管理員後台｜走近造橋{% endblock %}
+{% block body %}
+<div class="section-head"><h1>管理員後台</h1><span class="chip live">已驗證管理權限</span></div>
+<div class="notice">教育平台改版中：既有帳號 {{ count }} 筆。舊論壇已停止公開，歷史資料保留；學生、教師、教材及班級管理將於後續版本開放。</div>
+<section class="paper detail-section">
+  <h2>敏感詞測試</h2><p>測試只顯示命中規則，不會發文或儲存測試文字。請勿輸入真實個人資料。</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="test">
+    <label>測試文字<textarea name="sample" maxlength="10000" rows="4" required></textarea></label><button class="button" type="submit">開始測試</button>
+  </form>
+  {% if result is not none %}<div class="notice" role="status">{% if result %}阻擋：{{ result|join('、') }}{% else %}通過目前規則（不代表內容一定適當）{% endif %}</div>{% endif %}
+</section>
+<section class="paper detail-section">
+  <h2>敏感詞庫</h2>
+  <form method="post" class="stack"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="add_word">
+    <label>新增詞彙<input name="target" maxlength="80" required></label><button class="button" type="submit">新增</button>
+  </form>
+  <ul class="word-list">{% for word in words %}
+    <li><span>{{ word.word }}</span><form method="post" data-confirm="確定從詞庫移除這個詞彙？"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete_word"><input type="hidden" name="target" value="{{ word.word }}"><button class="button compact secondary" type="submit">移除</button></form></li>
+  {% else %}<li>目前沒有詞彙。</li>{% endfor %}</ul>
+</section>
+<section class="paper detail-section"><h2>管理操作紀錄（最新 30 筆）</h2>
+<ul class="log-list">{% for log in logs %}<li>{{ log.created }} · 管理員 #{{ log.actor }} · {{ log.action }} · {{ log.target }}</li>{% else %}<li>尚無紀錄。</li>{% endfor %}</ul>
+</section>
 {% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ role.name }}｜走近造橋{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('login') }}">← 選擇身分</a>
+<section class="page-hero {% if role.mark == '學' %}tone-green{% else %}tone-peach{% endif %}">
+<div><h1>{{ role.name }}</h1><p>{{ role.description }}</p></div><span class="page-mark" aria-hidden="true">{{ role.mark }}</span>
+</section>
+<div class="notice"><strong>身分系統尚未開放</strong><p>此頁是新版學習中心的預留介面。V3.1 將加入教師與學生登入權限；V3.2 將加入班級任務，不需在本版填寫帳號或個人資料。</p></div>
+<section class="detail-section"><h2>未來可使用的功能</h2><div class="detail-grid">{% for task in role.tasks %}<article class="detail-card"><span class="chip">未開放</span><h3>{{ task }}</h3></article>{% endfor %}</div></section>
+<a class="button" href="{{ url_for('culture') }}">先瀏覽文化教材 →</a>
+{% endblock %}

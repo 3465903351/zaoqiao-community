@@ -1,1 +1,48 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>走近造橋｜公益共創</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}"><script defer src="{{url_for('static',filename='main.js')}}"></script></head><body><a class="skip" href="#main">跳至內容</a><header><a class="brand" href="/">走近造橋 <small>地方公益共創</small></a><nav><a href="/forum">交流論壇</a><a href="/info/resources">資源中心</a><a href="/info/culture">認識造橋</a><a href="/info/walk">地方走讀</a><a href="/info/events">活動</a><a href="/info/hakka">日日學客</a>{% if uid %}<a href="/profile">{{username}}</a><form action="/logout" method="post"><input type="hidden" name="csrf" value="{{csrf}}"><button>登出</button></form>{% else %}<a href="/login">登入</a><a href="/register">註冊</a>{% endif %}<button id="theme" type="button">深淺色</button><button id="font" type="button">字級</button></nav></header><main id="main">{% for m in get_flashed_messages() %}<p role="status" class="notice">{{m}}</p>{% endfor %}{% block body %}{% endblock %}</main><footer>走近造橋 · 學生公益專題，非政府官方網站　<a href="/info/guidelines">社群守則</a>　<a href="/info/privacy">隱私說明</a></footer></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="走近造橋｜國中小鄉土文化與客語學習平台">
+  <title>{% block title %}走近造橋｜鄉土文化數位教育平台{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.0">
+  <script defer src="{{ url_for('static', filename='main.js') }}?v=3.0"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至主要內容</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="走近造橋首頁">
+      <span class="brand-mark" aria-hidden="true">造</span>
+      <span><strong>走近造橋</strong><small>鄉土文化數位教育平台</small></span>
+    </a>
+    <div class="header-actions">
+      <button class="utility" id="font" type="button" aria-label="切換放大字級" aria-pressed="false">大字</button>
+      <button class="utility" id="theme" type="button" aria-label="切換深色模式" aria-pressed="false">深色</button>
+      {% if admin_active %}
+      <a class="button compact secondary" href="{{ url_for('admin') }}">管理後台</a>
+      <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="button compact" type="submit">登出</button>
+      </form>
+      {% else %}
+      <a class="button compact" href="{{ url_for('login') }}">學習身分入口</a>
+      {% endif %}
+    </div>
+  </div>
+  <nav class="site-nav" aria-label="主要導航">
+    <a href="/" {% if request.path == '/' %}aria-current="page"{% endif %}>首頁</a>
+    {% for name, href in nav %}<a href="{{ href }}" {% if request.path == href %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
+    <a href="{{ url_for('info', key='classroom') }}" {% if request.path == '/info/classroom' %}aria-current="page"{% endif %}>班級與小紅花</a>
+  </nav>
+</header>
+<main id="main" class="container">
+  {% for message in get_flashed_messages() %}<div role="status" class="notice">{{ message }}</div>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="footer-inner"><div><strong>走近造橋</strong><p>學生公益專題 · 非政府或學校官方網站</p></div>
+    <div class="footer-links"><a href="/info/guidelines">學習守則</a><a href="/info/privacy">隱私說明</a><span>{{ version }}</span></div>
+  </div>
+</footer>
+</body>
+</html>
