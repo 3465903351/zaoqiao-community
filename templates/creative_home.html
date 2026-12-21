@@ -5,6 +5,7 @@
 <div class="creative-start-grid detail-section">
   <article class="paper creative-start"><span class="creative-type-mark tone-lilac" aria-hidden="true">文</span><div><h2>客語故事</h2><p>從人物、場景與事件想起，寫下開頭、經過與結尾，再逐步加入客語。</p></div>{% if identity and identity.role=='student' %}<a class="button" href="{{ url_for('creative.new',kind='story') }}">開始寫故事 →</a>{% endif %}</article>
   <article class="paper creative-start"><span class="creative-type-mark tone-gold" aria-hidden="true">歌</span><div><h2>客語歌謠</h2><p>用短句、重複詞語和節奏描寫家鄉。先寫自己的歌詞，再請老師協助指導讀音。</p></div>{% if identity and identity.role=='student' %}<a class="button" href="{{ url_for('creative.new',kind='song') }}">開始寫歌謠 →</a>{% endif %}</article>
+<article class="paper creative-start"><span class="creative-type-mark tone-green" aria-hidden="true">♫</span><div><h2>音樂創作工作坊</h2><p>選擇主題、情緒與樂器，生成純音樂、試聽並下載 WAV 或 MIDI，搭配自編歌詞。</p></div><a class="button" href="{{ url_for('music.studio') }}">開始作曲 →</a></article>
 </div>
 {% if not identity %}<section class="paper"><h2>登入後儲存作品</h2><p>學生可以儲存私人草稿、匯出文字以及繳交班級任務；教師可以指派題目和批閱。</p><a class="button" href="{{ url_for('login') }}">選擇登入身分 →</a></section>{% endif %}
 {% if identity and identity.role=='student' %}
@@ -24,5 +25,5 @@
 <section class="detail-section"><div class="section-head"><h2>尋找創作靈感</h2></div><div class="creative-topic-grid">
 {% for key,t in topics.items() %}<article class="paper"><h3>{{ t[0] }}</h3><p><strong>{{ t[1] }}</strong></p><p class="muted">{{ t[2] }}</p>{% if identity and identity.role=='student' %}<a href="{{ url_for('creative.new',kind='story',topic=key) }}">以此主題寫故事 →</a>{% endif %}</article>{% endfor %}</div></section>
 {% if identity and identity.role=='student' and classes %}<section class="paper detail-section"><h2>班級作品展</h2><p>只展示經學生同意並由老師核准展出的作品，僅限該班有效成員。</p>{% for c in classes %}<a class="button secondary compact" href="{{ url_for('creative.gallery',class_id=c.id) }}">{{ c.name }} →</a> {% endfor %}</section>{% endif %}
-<p class="muted">本站支援文字創作及查詞練習，不會自動生成客語翻譯、音樂或錄音。使用課堂學習詞彙及自行創作的原文，請勿放入真實姓名、學校、電話、地址、外部連結或他人的作品。</p>
+<p class="muted">本站支援文字創作及查詞練習，音樂工作坊支援規則式音樂生成，但不會自動生成客語翻譯或錄音。使用課堂學習詞彙及自行創作的原文，請勿放入真實姓名、學校、電話、地址、外部連結或他人的作品。</p>
 {% endblock %}

@@ -1,4 +1,4 @@
-"""走近造橋 V3.5.1 — creative studio, language, library and classroom learning."""
+"""走近造橋 V3.5.4 — creative studio, language, library and classroom learning."""
 import os
 import secrets
 from datetime import timedelta
@@ -21,6 +21,7 @@ from classroom import bp as classroom_bp
 from library import bp as library_bp, catalogue as library_catalogue
 from language import bp as language_bp, catalogue as language_catalogue
 from creative import bp as creative_bp, studio as creative_studio
+from music import bp as music_bp
 
 
 def violations(value):
@@ -55,6 +56,7 @@ def create_app(test_config=None):
     app.register_blueprint(library_bp)
     app.register_blueprint(language_bp)
     app.register_blueprint(creative_bp)
+    app.register_blueprint(music_bp)
 
     @app.before_request
     def protect():
@@ -84,7 +86,7 @@ def create_app(test_config=None):
     @app.context_processor
     def context():
         identity = load_user()
-        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.5.1',
+        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.5.4',
                     identity=identity, admin_active=bool(identity and identity['role'] == 'admin'),
                     role_labels=ROLE_LABELS, status_labels=STATUS_LABELS)
 

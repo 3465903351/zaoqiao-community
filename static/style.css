@@ -394,3 +394,30 @@ select:focus-visible { outline: 3px solid #b66c32; outline-offset: 3px; }
 .audio-error { font-size:.85rem; }
 .cards-filter { grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); align-items:end; }
 .lang-pagination { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-items:center; }
+
+/* V3.5.4 music studio */
+.music-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:1rem;align-items:start;margin-top:1rem}
+.music-layout h2{margin-bottom:1.1rem}
+.music-field{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem;font-weight:650;min-width:0}
+.music-field input,.music-field select,.music-field textarea{width:100%;padding:.65rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-weight:400}
+.music-field textarea{resize:vertical}
+.music-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .8rem}
+.music-fieldset{margin:0 0 1rem;padding:.75rem;border:1px solid var(--line);border-radius:10px;min-width:0}
+.music-fieldset legend{font-weight:700;padding:0 .3rem}
+.music-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.music-checks label{display:flex;gap:.4rem;align-items:center;min-height:40px}
+.music-checks input{accent-color:#285f41;width:1.1rem;height:1.1rem}
+.music-generate{width:100%}
+.music-lyrics .button{margin-bottom:.8rem}
+.music-result{grid-column:1/-1}
+.music-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin:1rem 0}
+.music-metrics div{padding:.75rem;border-radius:10px;background:var(--notice)}
+.music-metrics small,.music-metrics strong{display:block}
+.music-result audio{width:100%;margin-bottom:.8rem}
+.music-details{margin:1rem 0}
+.music-details summary{cursor:pointer;font-weight:700}
+.music-chords{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem}
+.music-chords span{padding:.2rem .55rem;border-radius:6px;border:1px solid var(--line)}
+.music-downloads{display:flex;gap:.55rem;flex-wrap:wrap;margin:1rem 0}
+.music-downloads button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:760px){.music-layout{grid-template-columns:1fr}.music-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

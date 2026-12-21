@@ -1,0 +1,15 @@
+V3.5.4 local test report — 2026-12-21
+SQLite: 53 tests passed (47 prior regression + 6 new).
+PostgreSQL: 53 tests passed (isolated temporary DB; NOT production Neon).
+Python tests include all 5 styles × 6 moods × 2 edge tempos (60/160),
+determinism, bounds, variation, instrument selection, lyric length, CSRF,
+invalid form/sensitive data, visitor/teacher/student access, private draft isolation,
+30-draft quota and prior version regression.
+JavaScript syntax: static/main.js and static/music.js passed node --check.
+Node synthesis: 28.8-s score -> 28.92-s 16-bit mono 22.05-kHz PCM WAV,
+1275416 bytes, amplitude peak 12226; 1577-byte SMF format 0 MIDI.
+90-s score -> 90.12-s PCM WAV, 3974336 bytes, peak 13903;
+9775-byte SMF format 0 MIDI. RIFF size, PCM headers, nonzero sample peak,
+MIDI header, track length and end-of-track verified.
+No actual browser audible playback or GUI verification; Render and production
+Neon not accessed. Follow acceptance-v3.5.4.md after manual deployment.

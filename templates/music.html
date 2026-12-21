@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}音樂創作工作坊｜走近造橋{% endblock %}
+{% block body %}
+<a href="{{ url_for('creative.studio') }}">← 返回創作工作坊</a>
+<section class="page-hero tone-lilac detail-section"><div><p class="eyebrow">音樂創作工作坊</p><h1>把家鄉唱成一首歌。</h1><p>選擇風格、情緒、樂器與節奏，製作自己的旋律，並練習寫出客語歌詞。</p></div><span class="page-mark" aria-hidden="true">♫</span></section>
+{% if error %}<div class="notice" role="alert">{{ error }}</div>{% endif %}
+<form method="post" id="music-form" class="music-layout">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<section class="paper music-settings">
+<h2>音樂設定</h2>
+<label class="music-field">歌曲名稱／主題<input name="title" required maxlength="60" value="{{ settings.title }}" placeholder="例如：造橋的風"></label>
+<label class="music-field">創作元素（用頓號或逗號分隔）<input name="keywords" maxlength="120" value="{{ settings.keywords }}" placeholder="車站、酸柑茶、山林"></label>
+<div class="music-row">
+<label class="music-field">音樂風格<select name="style">{% for k,v in styles.items() %}<option value="{{ k }}" {{ 'selected' if settings.style==k }}>{{ v }}</option>{% endfor %}</select></label>
+<label class="music-field">情緒<select name="mood">{% for k,v in moods.items() %}<option value="{{ k }}" {{ 'selected' if settings.mood==k }}>{{ v }}</option>{% endfor %}</select></label>
+<label class="music-field">速度（BPM）<input type="number" name="bpm" min="60" max="160" required value="{{ settings.bpm }}"></label>
+<label class="music-field">歌曲約略長度<select name="duration">{% for n in [30,60,90] %}<option value="{{ n }}" {{ 'selected' if settings.duration==n }}>{{ n }} 秒</option>{% endfor %}</select></label>
+</div>
+<fieldset class="music-fieldset"><legend>樂器音色（至少選一項）</legend><div class="music-checks">
+{% for k,v in instruments.items() %}<label><input type="checkbox" name="instruments" value="{{ k }}" {{ 'checked' if k in settings.instruments }}> {{ v }}</label>{% endfor %}
+<label><input type="checkbox" name="percussion" value="1" {{ 'checked' if settings.percussion }}> 打擊伴奏</label>
+</div></fieldset>
+<p class="muted">旋律由小型機率模型及音樂規則產生，並於瀏覽器合成樂器音色；每次生成會有新變化。</p>
+<button type="submit" name="action" value="generate" class="button music-generate">♫ 生成旋律與伴奏</button>
+</section>
+<section class="paper music-lyrics">
+<h2>歌詞創作</h2>
+<div class="music-row"><label class="music-field">課堂主題<select name="topic">{% for k,v in topics.items() %}<option value="{{ k }}" {{ 'selected' if k==settings.topic }}>{{ v[0] }}</option>{% endfor %}</select></label>
+<label class="music-field">客語腔調<select name="dialect">{% for k,v in dialects.items() %}<option value="{{ k }}" {{ 'selected' if k==settings.dialect }}>{{ v }}</option>{% endfor %}</select></label></div>
+<label class="music-field">華語歌詞（可編輯）<textarea name="zh_text" rows="8" maxlength="500" placeholder="可以自行創作，或生成歌詞靈感。">{{ settings.zh_text }}</textarea></label>
+<button class="button secondary compact" name="action" value="lyrics" type="submit" id="music-lyrics-btn">重新產生華語歌詞靈感</button>
+<label class="music-field">客語歌詞（自行填寫）<textarea name="hak_text" rows="5" maxlength="700" placeholder="使用課堂詞彙，請老師協助校正。">{{ settings.hak_text }}</textarea></label>
+<p class="muted">歌詞靈感是華語句型組合，不會自動翻譯或演唱。<a href="{{ url_for('language.cards',dialect=settings.dialect) }}" target="_blank" rel="noopener">前往六腔詞卡查詞</a></p>
+{% if identity and identity.role=='student' %}<button class="button secondary" name="action" value="save" type="submit">將歌詞儲存為私人歌謠草稿</button><p class="muted">僅儲存文字，可循原流程繳交老師，音樂檔請自行下載。</p>{% elif not identity %}<p><a href="{{ url_for('login') }}">學生登入</a>後可儲存歌詞到私人草稿。</p>{% else %}<p class="muted">教師可試用音樂生成；學生可將歌詞儲存供班級任務使用。</p>{% endif %}
+</section>
+{% if score %}
+<section class="paper music-result" id="music-result" tabindex="-1">
+<div class="section-head"><div><p class="eyebrow">生成結果</p><h2>{{ settings.title }}</h2></div><span class="chip live">純音樂</span></div>
+<div class="music-metrics"><div><small>速度</small><strong>{{ score.bpm }} BPM</strong></div><div><small>長度</small><strong>{{ score.seconds }} 秒</strong></div><div><small>調性</small><strong>{{ score.key }}</strong></div><div><small>小節</small><strong>{{ score.bars }}</strong></div></div>
+<p id="music-status" role="status">正在準備合成音樂…</p>
+<audio id="music-audio" controls preload="metadata" aria-label="試聽生成的音樂"></audio>
+<noscript><p>請啟用 JavaScript 才能合成、試聽及匯出音樂。</p></noscript>
+<details class="music-details"><summary>查看和弦進行（每小節）</summary><div class="music-chords">{% for c in score.chords %}<span>{{ loop.index }} · {{ c }}</span>{% endfor %}</div></details>
+<div class="music-downloads">
+<button class="button" id="music-wav" type="button" disabled>下載 WAV 音樂</button>
+<button class="button secondary" id="music-midi" type="button" disabled>下載 MIDI 樂譜資料</button>
+<button class="button secondary" id="music-text" type="button" disabled>下載歌詞與和弦 TXT</button>
+</div>
+<p class="muted">這是此次生成的純音樂，修改設定後需再次生成才會更新。歌詞文字可直接編輯並匯出，未與旋律逐字對齊。</p>
+</section>
+<script id="music-score" type="application/json">{{ score|tojson }}</script>
+{% endif %}
+</form>
+<section class="paper detail-section"><h2>使用說明</h2><p>不需 API、不上傳音樂或錄音。合成音色不是真實樂器錄音；五聲音階只是音樂練習，不代表傳統客家曲調。歌詞及腔調用語請由老師確認。請勿輸入姓名、地址、聯絡資料等個人資訊。</p></section>
+<script defer src="{{ url_for('static',filename='music.js') }}?v=3.5.4"></script>
+{% endblock %}
