@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}我是小廚神｜走近造橋{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('static',filename='restaurant-pixel.css') }}?v=3.7.3">
+<div class="rest-page">
+  <div class="rest-top"><a href="{{ url_for('games.catalogue') }}">← 文化遊樂園</a><a href="{{ url_for('games.play',key='cooking',classic=1) }}">舊版料理測驗 →</a></div>
+  <header class="rest-heading"><div><h1>我是小廚神</h1><p>客庄 × 臺灣小吃餐館</p></div><div class="rest-actions"><button id="rest-sound" type="button" class="r-btn" aria-pressed="false">音效：關</button><button id="rest-reset" type="button" class="r-btn">重新開始</button></div></header>
+  <noscript><div class="notice">啟用 JavaScript 才能遊玩像素餐館。也可以前往<a href="{{ url_for('games.play',key='cooking',classic=1) }}">舊版料理測驗</a>。</div></noscript>
+  <section id="rest-game" class="rest-game" aria-label="我是小廚神餐廳遊戲">
+    <div class="rest-hud"><div class="rest-modes" aria-label="遊戲模式"><button type="button" class="r-mode is-active" data-mode="learn" aria-pressed="true">練習模式</button><button type="button" class="r-mode" data-mode="rush" aria-pressed="false">尖峰挑戰</button></div><div class="rest-stat"><span>已出餐</span><strong id="rest-count">0 / 4</strong></div><div class="rest-stat"><span>得分</span><strong id="rest-score">0</strong></div><div class="rest-stat"><span>連續出餐</span><strong id="rest-combo">0</strong></div><div class="rest-stat"><span>顧客耐心</span><strong id="rest-timer">不限時</strong></div></div>
+    <section class="rest-queue"><div class="rest-section-title"><h2>顧客隊伍</h2><span id="rest-queue-count">準備接單</span></div><div class="rest-customers" id="rest-customers"></div></section>
+    <div class="rest-main">
+      <section class="rest-scene-panel" aria-label="餐廳場景">
+        <div class="rest-section-title"><h2>餐廳工作檯</h2><span id="rest-phase">備料</span></div>
+        <div class="rest-scene" id="rest-scene">
+          <canvas id="rest-canvas" width="320" height="160" aria-hidden="true"></canvas>
+          <button type="button" class="rest-zone rest-serve-zone" id="rest-serve-zone" aria-label="出餐口"><span>出餐口</span></button>
+          <button type="button" class="rest-zone rest-prep-zone" id="rest-prep-zone" aria-label="備料與烹調區"><span>備料／烹調區</span></button>
+          <div class="rest-scene-label"><span id="rest-selected">尚未選取道具</span><span>拖曳或點選使用</span></div>
+          <div class="rest-result" id="rest-result" hidden><canvas id="rest-result-art" width="32" height="32" aria-hidden="true"></canvas><h2 id="rest-result-title" tabindex="-1">今日營業結束</h2><p id="rest-result-text"></p><div class="rest-result-buttons"><button type="button" class="r-btn r-primary" id="rest-repeat">再營業一次</button><a class="r-btn" href="{{ url_for('games.catalogue') }}">返回遊樂園</a></div></div>
+        </div>
+        <p id="rest-feedback" role="status" aria-live="polite" class="rest-feedback">請先查看第一位顧客的訂單。</p>
+      </section>
+      <aside class="rest-ticket" id="rest-ticket" aria-label="目前顧客訂單">
+        <div class="rest-section-title"><h2>目前訂單</h2><span id="rest-order-num">#01</span></div>
+        <div class="rest-order-head"><canvas id="rest-dish-art" width="32" height="32" aria-hidden="true"></canvas><div><span id="rest-cuisine" class="rest-cuisine">客家料理</span><h3 id="rest-dish-name">準備接單</h3><p id="rest-customer-line"></p></div></div>
+        <div class="rest-patience" id="rest-patience" hidden><span>剩餘等待時間</span><progress id="rest-patience-bar" max="50" value="50"></progress></div>
+        <h4>所需食材 <span id="rest-ingredient-count">0 / 0</span></h4><ul id="rest-checklist" class="rest-checklist"></ul>
+        <div class="rest-ticket-bottom"><p id="rest-tool">備料後選擇烹調工具。</p><button id="rest-hint" type="button" class="r-btn">給我提示</button></div>
+        <p class="rest-culture" id="rest-culture"></p>
+      </aside>
+    </div>
+    <section class="rest-inventory"><div class="rest-section-title"><h2>食材原料</h2><span>選對食材放進備料區</span></div><div class="rest-food-grid" id="rest-foods"></div><div class="rest-section-title rest-tools-title"><h2>烹調工具與成品</h2><span>備齊食材後烹調，完成後送至出餐口</span></div><div class="rest-tool-grid" id="rest-tools"></div></section>
+  </section>
+  <section class="rest-menu"><h2>今日菜單</h2><p>四款料理以代表性作法呈現，並不是唯一食譜；客家與閩南風味在臺灣日常飲食中互相交流。</p><div class="rest-menu-grid" id="rest-menu"></div></section>
+  <details class="rest-info"><summary>文化來源及遊戲說明</summary><p>遊戲內的備料、烹調及出餐皆為簡化的教育性模擬，並非完整實作食譜；真實烹飪應由成人指導，注意食材過敏。練習模式不限時；尖峰挑戰為六張訂單，每位顧客有 50 秒等待時間，超時會離開。計分與遊戲進度僅存在本頁，不自動發小紅花。</p>
+    <ul><li><a href="https://cloud.hakka.gov.tw/Details?p=8710&amp;pid=78415" target="_blank" rel="noopener noreferrer">客家雲｜艾草粄</a></li><li><a href="https://webc.hakka.gov.tw/findhakkafood/rice_inside2_cht.html" target="_blank" rel="noopener noreferrer">客家委員會｜粄條</a></li><li><a href="https://fae.moa.gov.tw/theme_data.php?id=4376&amp;sub_theme=knowledge&amp;theme=topics" target="_blank" rel="noopener noreferrer">農業部｜滷肉飯</a></li><li><a href="https://fae.moa.gov.tw/map/food_item.php?id=177&amp;type=AS08" target="_blank" rel="noopener noreferrer">農業部｜蚵與地方飲食</a></li></ul>
+  </details>
+</div>
+<script defer src="{{ url_for('static',filename='restaurant-pixel.js') }}?v=3.7.3"></script>
+{% endblock %}

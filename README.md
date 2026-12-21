@@ -1,25 +1,26 @@
-# 走近造橋 V3.7.2｜木炭窯小職人 · 2D 像素工坊
+# 走近造橋 V3.7.3｜我是小廚神 · 2D 像素餐館
 
-**這是 V3.7.1 的增量更新，不是全新安裝包。** 需先部署 V3.7.1（酸柑茶小師傅）。本版保留原有帳號、班級、數位圖書館、詞卡、創作系統及其他三款遊戲，僅更新木炭窯小職人與文化遊樂園入口資訊。
+**此 ZIP 是 V3.7.2 的增量更新包，不是新安裝包。** 已部署 V3.7.2 後方可直接更新。不移除原有帳號、班級、圖書館、詞卡、創作、地方走讀與其他三款遊戲。
 
 ## GitHub / Render 更新流程
 
-1. 確認現行版本為 V3.7.1，備份或記錄 GitHub main 最新成功部署的 commit。
-2. 下載並解壓縮本 ZIP 至資料夾，確認共 15 個檔案。
-3. 開啟 https://github.com/3465903351/zaoqiao-community/upload/main ，上傳解壓縮後的全部檔案和目錄內容，保留 static、templates、tests、docs 原有結構。不要上傳 ZIP 本身、外層資料夾，或刪除原本的程式／設定。
-4. Commit message： `V3.7.2 Rebuild pixel charcoal workshop`。選擇 Commit directly to the main branch（若有分支保護，按其規定建立 PR），按 Commit changes。
-5. 到 https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0 確認自動部署成功，首頁底部顯示 V3.7.2。
-6. 開啟 https://zaoqiao-community.onrender.com/games/charcoal 進行測試；若仍出現舊畫面，可按 Ctrl+F5 重新整理。
+1. 確認上一版是 V3.7.2，記錄 GitHub main 最新成功部署的 commit。
+2. 解壓縮本 ZIP，確認共 16 個檔案。上傳全部檔案與資料夾內容，保留 docs、static、templates、tests 結構，不要上傳 ZIP 本身或額外的外層資料夾。
+3. 開啟 https://github.com/3465903351/zaoqiao-community/upload/main
+4. Commit message：`V3.7.3 Rebuild pixel restaurant game`。選擇 Commit directly to the main branch（若有分支保護，依規定建立 PR），按 Commit changes。
+5. 到 https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0 檢查自動部署成功。
+6. 進入 https://zaoqiao-community.onrender.com/games/cooking 測試，首頁頁尾應顯示 V3.7.3。必要時按 Ctrl+F5 重整。
 
-本次不需要 API 金鑰、新套件、資料庫欄位或 Render 環境變數調整。
+本版不需 API 金鑰、不需新增依賴、不需調整資料庫欄位或 Render 環境變數。
 
-## 功能
-- 原創 2D 像素山林炭窯，六道簡化工序、10 次互動操作。
-- 滑鼠／觸控拖曳道具，亦可先點選道具再點窯場，或用鍵盤操作。
-- 道具解鎖、提示、錯誤回饋、工序進度、動畫、音效開關及重新開始。
-- 完成後可重玩，或進入保留的五題文化複習測驗：`/games/charcoal?classic=1`。
-- 遊戲是職人技藝的概念示意，非實際燒窯指南。學習進度不會永久保存，不自動發小紅花。
-- 詳細驗收方式請參閱 `docs/v3.7.2.md`。
+## 遊戲玩法
+- 顧客排隊，每次顯示一張當前訂單，另預覽兩位等待顧客。
+- 客家草粿（艾草粄）、炒粄條、閩南風味滷肉飯及蚵仔煎，16 種食材，4 種烹調工具。
+- 拖曳食材至備料區，依訂單選擇工具，觀看烹調動畫，將料理拖至出餐口。可用手機觸控、先選食材再點區域或鍵盤操作。
+- 練習模式 4 張訂單、不限時；尖峰挑戰 6 張隨機排列訂單、每位等待 50 秒（動畫期間與頁面隱藏時暫停）。
+- 正確出餐、連續出餐、時間獎勵；錯誤提示不消耗食材；顧客超時離開。
+- 保留舊版配料與測驗：`/games/cooking?classic=1`。
+- 原創像素圖形；料理流程是教育性模擬，非完整食譜。不同飲食文化也有交融。
+- 成績存於本頁，重整或重玩即重置；不會自動發小紅花或儲存排行榜。
 
-## 上一版
-酸柑茶像素工坊仍在 `/games/tea`，其說明見 `docs/v3.7.1.md`。
+完整功能及驗收方式：`docs/v3.7.3.md`。

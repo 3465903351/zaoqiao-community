@@ -534,3 +534,4 @@ select:focus-visible { outline: 3px solid #b66c32; outline-offset: 3px; }
 /* V3.7.1 — actual pixel workshop preview for the tea game only. */
 .game-art-tea .game-pixel-preview{display:block;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
 .game-art-charcoal .game-pixel-preview{display:block;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
+.game-art-cooking .game-pixel-preview{display:block;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}

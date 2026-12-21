@@ -23,7 +23,7 @@ RESOURCE_LINKS = {
     'games': ('文化遊樂園', '/info/games'),
     'game:tea': ('遊戲：酸柑茶小師傅', '/games/tea'),
     'game:charcoal': ('遊戲：木炭窯小職人', '/games/charcoal'),
-    'game:cooking': ('遊戲：客家小廚神', '/games/cooking'),
+    'game:cooking': ('遊戲：我是小廚神', '/games/cooking'),
     'game:hakka': ('遊戲：客語配對王', '/games/hakka'),
     'walk': ('地方走讀（全景預留）', '/info/walk'),
 }

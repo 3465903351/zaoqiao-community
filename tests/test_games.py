@@ -1,4 +1,4 @@
-"""V3.7.2 game grading, form boundaries, and classroom integration."""
+"""V3.7.3 game grading, form boundaries, and classroom integration."""
 import unittest
 from werkzeug.datastructures import MultiDict
 from database import db,q
@@ -46,16 +46,33 @@ class TestGameRoutes(unittest.TestCase):
             r=self.client.get(path)
             self.assertEqual(r.status_code,200)
             self.assertEqual(r.headers.get('Cache-Control'),'no-store')
-            self.assertIn('V3.7.2',r.get_data(as_text=True))
+            self.assertIn('V3.7.3',r.get_data(as_text=True))
         html=self.client.get('/info/games').get_data(as_text=True)
         self.assertIn('href="/games/tea"',html)
         self.assertIn('/static/tea-pixel-preview.png',html)
         self.assertIn('href="/games/charcoal"',html)
         self.assertIn('href="/games/cooking"',html)
         self.assertIn('href="/games/hakka"',html)
-        self.assertNotIn('V3.7.2 預留',html)
+        self.assertNotIn('V3.7.3 預留',html)
         self.assertEqual(self.client.get('/games/unknown').status_code,404)
         self.assertEqual(self.client.get('/info/walk').status_code,200)
+
+    def test_pixel_restaurant_routes_and_assets(self):
+        for c in (self.client,self.s1,self.t1):
+            response=c.get('/games/cooking')
+            self.assertEqual(response.status_code,200)
+            page=response.get_data(as_text=True)
+            for name in ('我是小廚神','顧客隊伍','目前訂單','食材原料','rest-canvas','rest-prep-zone','rest-serve-zone','restaurant-pixel.js','restaurant-pixel.css'):
+                self.assertIn(name,page)
+            self.assertIn('/games/cooking?classic=1',page)
+            legacy=c.get('/games/cooking?classic=1')
+            self.assertEqual(legacy.status_code,200)
+            self.assertNotIn('id="rest-canvas"',legacy.get_data(as_text=True))
+        for asset in ('restaurant-pixel.js','restaurant-pixel.css','restaurant-pixel-preview.png'):
+            response=self.client.get('/static/'+asset)
+            self.assertEqual(response.status_code,200)
+            response.close()
+        self.assertIn('/static/restaurant-pixel-preview.png',self.client.get('/games/').get_data(as_text=True))
 
     def test_pixel_tea_routes_and_assets(self):
         for c in (self.client,self.s1,self.t1):
