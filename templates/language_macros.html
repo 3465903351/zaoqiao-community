@@ -3,19 +3,31 @@
 {% if show_theme %}<label>主題<select name="theme"><option value="">全部主題</option>{% for name in themes %}<option {% if theme==name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}
 {% endmacro %}
 {% macro sources(term) %}
-<div class="word-sources"><a href="{{ term.hak_url }}" target="_blank" rel="noopener noreferrer">客語原詞／官方發音 ↗</a><a href="{{ term.tai_url }}" target="_blank" rel="noopener noreferrer">臺語原詞／官方發音 ↗</a></div>
+<div class="word-sources"><a href="{{ term.hak_url }}" target="_blank" rel="noopener noreferrer">客語原詞／官方發音 ↗</a>{% if term.tai_url %}<a href="{{ term.tai_url }}" target="_blank" rel="noopener noreferrer">臺語原詞／官方發音 ↗</a>{% else %}<a href="https://elearning.hakka.gov.tw/hakka/download-files?c=2" target="_blank" rel="noopener noreferrer">認證基礎級教材（{{ term.source_code }}） ↗</a>{% endif %}</div>
 {% endmacro %}
 {% macro reading(term,dialect,dialects) %}
-<div class="word-reading"><span>{{ dialects[dialect] }}</span><strong lang="hak">{{ term.hak[dialect].word }}</strong><p class="roman" lang="hak-Latn">{{ term.hak[dialect].roman }}</p></div>
+{% set r=term.hak.get(dialect) %}
+<div class="word-reading"><span>{{ dialects[dialect] }}</span>
+{% if r %}
+<strong lang="hak">{{ r.word }}</strong><p class="roman" lang="hak-Latn">{{ r.roman }} <small class="muted">{{ r.notation }}</small></p>
+{% if r.audio %}
+<div class="audio-word">
+  <audio controls preload="none" src="{{ audio_base }}{{ r.audio }}" aria-label="{{ dialects[dialect] }} {{ r.word }} 官方發音"></audio>
+  <p class="muted audio-source">音源：<a href="https://hakkadict.moe.edu.tw/" target="_blank" rel="noopener noreferrer">教育部臺灣客語辭典</a> · <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener noreferrer">CC BY-ND 3.0 臺灣</a></p>
+  <p class="muted audio-error" role="status" hidden>目前無法播放，請稍後再試，或前往<a href="https://hakkadict.moe.edu.tw/" target="_blank" rel="noopener noreferrer">官方辭典</a>搜尋「{{ r.word }}」。</p>
+</div>
+{% else %}<p class="muted audio-source">此詞尚無已對應的站內音源。請到<a href="https://hakkadict.moe.edu.tw/" target="_blank" rel="noopener noreferrer">官方辭典</a>查找。</p>{% endif %}
+{% else %}<p class="muted">尚未核對此腔調，不提供推測讀音。</p>{% endif %}
+</div>
 {% endmacro %}
-{% macro controls(term,dialect,progress,csrf,view,theme='') %}
+{% macro controls(term,dialect,progress,csrf,view,theme='',query_args={},page=1) %}
 {% set p=progress.get((term.id,dialect),{}) %}
 <div class="word-actions">
-<form method="post" action="{{ url_for('language.save',term_id=term.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dialect" value="{{ dialect }}"><input type="hidden" name="theme" value="{{ theme }}"><input type="hidden" name="view" value="{{ view }}"><button class="button compact {{ 'secondary' if p.get('favorite') else '' }}" name="action" value="{{ 'unsave' if p.get('favorite') else 'save' }}">{{ '★ 移除收藏' if p.get('favorite') else '☆ 收藏' }}</button></form>
-<form method="post" action="{{ url_for('language.save',term_id=term.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dialect" value="{{ dialect }}"><input type="hidden" name="theme" value="{{ theme }}"><input type="hidden" name="view" value="{{ view }}"><button class="button compact secondary" name="action" value="known">已熟悉</button> <button class="button compact secondary" name="action" value="review">待複習</button>{% if view=='mine' %} <button class="button compact secondary" name="action" value="clear" data-confirm="確定清除這張詞卡的個人紀錄？">清除紀錄</button>{% endif %}</form>
+<form method="post" action="{{ url_for('language.save',term_id=term.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dialect" value="{{ dialect }}"><input type="hidden" name="theme" value="{{ theme }}"><input type="hidden" name="view" value="{{ view }}">{% for key in ('collection','q','audio','status') %}<input type="hidden" name="{{ key }}" value="{{ query_args.get(key,'') }}">{% endfor %}<input type="hidden" name="page" value="{{ page }}"><button class="button compact {{ 'secondary' if p.get('favorite') else '' }}" name="action" value="{{ 'unsave' if p.get('favorite') else 'save' }}">{{ '★ 移除收藏' if p.get('favorite') else '☆ 收藏' }}</button></form>
+<form method="post" action="{{ url_for('language.save',term_id=term.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dialect" value="{{ dialect }}"><input type="hidden" name="theme" value="{{ theme }}"><input type="hidden" name="view" value="{{ view }}">{% for key in ('collection','q','audio','status') %}<input type="hidden" name="{{ key }}" value="{{ query_args.get(key,'') }}">{% endfor %}<input type="hidden" name="page" value="{{ page }}"><button class="button compact secondary" name="action" value="known">已熟悉</button> <button class="button compact secondary" name="action" value="review">待複習</button>{% if view=='mine' %} <button class="button compact secondary" name="action" value="clear" data-confirm="確定清除這張詞卡的個人紀錄？">清除紀錄</button>{% endif %}</form>
 </div>
 <p class="muted word-status">{{ {'new':'尚未標記','known':'已熟悉（自評）','review':'待複習'}.get(p.get('learning_state','new')) }} · 測驗 {{ p.get('correct_count',0) }} / {{ p.get('attempts',0) }} 答對</p>
 {% endmacro %}
 {% macro lang_nav(dialect,theme='',mine=false) %}
-<div class="class-nav lang-nav"><a href="{{ url_for('language.catalogue',dialect=dialect) }}">三語查詞</a><a href="{{ url_for('language.cards',dialect=dialect,theme=theme) }}">互動詞卡</a><a href="{{ url_for('language.quiz',dialect=dialect,theme=theme) }}">小測驗</a>{% if identity and identity.role=='student' %}<a href="{{ url_for('language.mine',dialect=dialect,theme=theme) }}">我的詞卡</a>{% endif %}</div>
+<div class="class-nav lang-nav"><a href="{{ url_for('language.catalogue',dialect=dialect) }}">三語查詞</a><a href="{{ url_for('language.cards',dialect=dialect,theme=theme) }}">互動詞卡</a><a href="{{ url_for('language.quiz',dialect=dialect,theme=theme,collection=collection|default('')) }}">小測驗</a>{% if identity and identity.role=='student' %}<a href="{{ url_for('language.mine',dialect=dialect,theme=theme) }}">我的詞卡</a>{% endif %}</div>
 {% endmacro %}

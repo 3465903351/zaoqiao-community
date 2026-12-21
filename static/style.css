@@ -386,3 +386,11 @@ select:focus-visible { outline: 3px solid #b66c32; outline-offset: 3px; }
 .creative-select-list + .check-label { display:flex; flex-direction:row; align-items:flex-start; gap:.6rem; font-weight:650; padding:.65rem 0; }
 .creative-select-list + .check-label input { width:auto; flex:0 0 auto; margin:.35rem 0 0; }
 .creative-form-row label { display:flex; flex-direction:column; gap:.25rem; }
+
+/* V3.5.1 official audio and responsive deck controls. */
+.audio-word { width:100%; min-width:0; }
+.audio-word audio { width:100%; max-width:100%; display:block; height:42px; margin:.55rem 0 .25rem; }
+.audio-source { font-size:.82rem; margin:.3rem 0; overflow-wrap:anywhere; }
+.audio-error { font-size:.85rem; }
+.cards-filter { grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); align-items:end; }
+.lang-pagination { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-items:center; }

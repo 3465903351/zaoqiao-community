@@ -4,18 +4,28 @@
 {% block body %}
 <section class="page-hero tone-peach"><div><p class="eyebrow">日日學客</p><h1>{{ '我的詞卡' if mine else '互動詞卡' }}</h1><p>{{ '查看收藏與每個腔調的個人練習紀錄。' if mine else '先看華語詞，想一想家鄉話怎麼說，翻開卡片確認答案。' }}</p></div><span class="page-mark" aria-hidden="true">詞</span></section>
 {{ lang_nav(dialect,theme,mine) }}
-<section class="paper"><form method="get" class="lang-filters cards-filter" action="{{ url_for('language.mine' if mine else 'language.cards') }}">{{ selector(dialects,dialect,themes,theme) }}<button class="button" type="submit">套用</button></form>
-<p class="muted">{{ items|length }} 張詞卡 · {{ dialects[dialect] }}{% if not identity %} · 訪客可翻卡，登入學生帳號才會保存紀錄。{% endif %}</p></section>
+<section class="paper"><form method="get" class="lang-filters cards-filter" action="{{ url_for('language.mine' if mine else 'language.cards') }}">{{ selector(dialects,dialect,themes,theme) }}<label>詞庫<select name="collection">{% for key,label in collections.items() %}<option value="{{ key }}" {% if key==collection %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>搜尋詞卡<input name="q" value="{{ search }}" maxlength="100" placeholder="華語、客語或拼音"></label>
+<label>播放篩選<select name="audio"><option value="">全部音源狀態</option><option value="1" {% if audio=='1' %}selected{% endif %}>只看有官方音源</option></select></label>
+{% if identity and identity.role=='student' %}<label>學習狀態<select name="status"><option value="">全部</option>{% for key,label in [('favorite','已收藏'),('known','已熟悉'),('review','待複習')] %}<option value="{{ key }}" {% if status==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+<button class="button" type="submit">套用</button></form>
+<p class="muted">{{ total }} 張符合條件 · 第 {{ page }} / {{ pages }} 頁 · {{ dialects[dialect] }}{% if not identity %} · 訪客可翻卡，登入學生帳號才會保存紀錄。{% endif %}</p><p class="muted">本腔共有 {{ coverage[dialect] }} 張詞卡，其中 {{ audio_coverage[dialect] }} 張有官方音源。認證擴充詞卡只提供華語與客語，沒有核對過的臺語不會自動猜測。播放為外部官方音檔，需網路。</p></section>
 <div class="flashcard-grid detail-section">
 {% for t in items %}
 <article class="paper flashcard" id="word-{{ t.id }}">
-  <div class="section-head"><span class="muted">{{ t.theme }}</span>{% if progress.get((t.id,dialect),{}).get('favorite') %}<span class="chip live">★ 已收藏</span>{% endif %}</div>
+  <div class="section-head"><span class="muted">{{ t.theme }} · {{ t.level }}</span>{% if progress.get((t.id,dialect),{}).get('favorite') %}<span class="chip live">★ 已收藏</span>{% endif %}</div>
   <details class="flip-card">
     <summary><span class="muted">華語</span><strong>{{ t.zh }}</strong><span class="flip-prompt">翻開答案 ↻</span></summary>
-    <div class="flip-answer">{{ reading(t,dialect,dialects) }}<div class="word-reading"><span>臺語</span><strong lang="nan">{{ t.nan }}</strong><p class="roman" lang="nan-Latn">{{ t.tailo }}</p></div>{{ sources(t) }}</div>
+    <div class="flip-answer">{{ reading(t,dialect,dialects) }}{% if t.nan %}<div class="word-reading"><span>臺語</span><strong lang="nan">{{ t.nan }}</strong><p class="roman" lang="nan-Latn">{{ t.tailo }}</p></div>{% endif %}{{ sources(t) }}</div>
   </details>
-  {% if identity and identity.role=='student' %}{{ controls(t,dialect,progress,csrf,'mine' if mine else 'cards',theme) }}{% endif %}
+  {% if identity and identity.role=='student' %}{{ controls(t,dialect,progress,csrf,'mine' if mine else 'cards',theme,query_args,page) }}{% endif %}
 </article>
 {% else %}<section class="paper"><h3>目前沒有符合條件的詞卡</h3><p>請切換腔調、主題，或先收藏並練習一張詞卡。</p><a class="button" href="{{ url_for('language.cards',dialect=dialect) }}">瀏覽詞卡 →</a></section>{% endfor %}
 </div>
+{% if pages>1 %}
+<nav class="lang-pagination detail-section" aria-label="詞卡分頁">
+{% if page>1 %}<a class="button secondary" href="{{ url_for('language.mine' if mine else 'language.cards',page=page-1,**query_args) }}">← 上一頁</a>{% endif %}
+<span>第 {{ page }} / {{ pages }} 頁</span>
+{% if page<pages %}<a class="button secondary" href="{{ url_for('language.mine' if mine else 'language.cards',page=page+1,**query_args) }}">下一頁 →</a>{% endif %}
+</nav>{% endif %}
 {% endblock %}

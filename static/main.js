@@ -92,3 +92,21 @@
   });
   refresh();
 })();
+
+(() => {
+  // Browser fetches the selected official file only on demand. No microphone or proxy.
+  const players = [...document.querySelectorAll('.audio-word audio')];
+  players.forEach(player => {
+    const message = player.closest('.audio-word').querySelector('.audio-error');
+    player.addEventListener('error', () => { if (message) message.hidden = false; });
+    player.addEventListener('play', () => {
+      if (message) message.hidden = true;
+      players.forEach(other => { if (other !== player && !other.paused) other.pause(); });
+    });
+  });
+  document.querySelectorAll('.flip-card').forEach(card => {
+    card.addEventListener('toggle', () => {
+      if (!card.open) card.querySelectorAll('audio').forEach(player => player.pause());
+    });
+  });
+})();

@@ -40,11 +40,11 @@ class TestLanguage(unittest.TestCase):
         self.assertGreaterEqual(len(TERMS),23)
         for t in TERMS.values():
             self.assertEqual(set(t['hak']),set(DIALECTS))
-            self.assertIn(t,lookup(t['zh'],'zh','sixian'))
-            self.assertIn(t,lookup(t['nan'],'nan','sixian'))
-            self.assertIn(t,lookup(t['tailo'],'nan','sixian'))
+            self.assertIn(t['id'],[x['id'] for x in lookup(t['zh'],'zh','sixian')])
+            self.assertIn(t['id'],[x['id'] for x in lookup(t['nan'],'nan','sixian')])
+            self.assertIn(t['id'],[x['id'] for x in lookup(t['tailo'],'nan','sixian')])
             for d in DIALECTS:
-                self.assertIn(t,lookup(t['hak'][d]['roman'],'hak',d))
+                self.assertIn(t['id'],[x['id'] for x in lookup(t['hak'][d]['roman'],'hak',d)])
             self.assertTrue(t['hak_url'].startswith('https://elearning.hakka.gov.tw/'))
             self.assertTrue(t['tai_url'].startswith('https://sutian.moe.edu.tw/'))
         self.assertEqual(TERMS['eat']['hak']['sixian']['roman'],'siid5 fan55')

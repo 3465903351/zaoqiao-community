@@ -99,7 +99,7 @@ class TestV31(unittest.TestCase):
                 with self.client.get(route) as response:
                     self.assertEqual(response.status_code, 200)
         home = self.client.get('/').get_data(as_text=True)
-        for phrase in ('走近造橋', '我是學生', '我是老師', '數位圖書館', '文化遊樂園', 'V3.5'):
+        for phrase in ('走近造橋', '我是學生', '我是老師', '數位圖書館', '文化遊樂園', 'V3.5.1'):
             self.assertIn(phrase, home)
         for forbidden in ('href="/forum"', 'href="/info/resources"', 'href="/info/events"',
                           'href="/admin"', 'href="/admin/login"', 'legacy-private-post'):

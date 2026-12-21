@@ -77,3 +77,25 @@ def _make(row):
                 tai_url=tai_url or TAI_SOURCE+'tshiau/?'+urlencode({'lui':'tai_su','tsha':nan}))
 
 TERMS = {row[0]:_make(row) for row in _ROWS}
+
+# V3.5.1: additive educational deck; keep original 23 IDs and three-language
+# lexical facts intact so saved progress and the original creative tool survive.
+import json
+from pathlib import Path
+from copy import deepcopy
+
+AUDIO_BASE = 'https://hakkadict.moe.edu.tw/static/audio/'
+MOE_DICT = 'https://hakkadict.moe.edu.tw/'
+MOE_SOURCE = 'https://hakkadict.moe.edu.tw/resource_download/'
+BASIC_SOURCE = 'https://elearning.hakka.gov.tw/hakka/download-files?c=2'
+BASIC_DATA = json.loads(Path(__file__).with_name('hakka_deck.json').read_text(encoding='utf-8'))
+CARD_TERMS = deepcopy(TERMS)
+for key, t in CARD_TERMS.items():
+    t.update(collection='legacy', level='三語入門')
+    for d, r in t['hak'].items():
+        r.update(notation='調值', audio=BASIC_DATA['legacy_audio'].get(key,{}).get(d,''), source='legacy')
+for t in BASIC_DATA['basic']:
+    t.update(aliases=(), nan='', tailo='', tai_url='', hak_url=MOE_DICT)
+    CARD_TERMS[t['id']] = t
+CARD_THEMES = tuple(dict.fromkeys((*THEMES, *(t['theme'] for t in CARD_TERMS.values()))))
+COLLECTIONS = {'':'全部詞卡', 'legacy':'三語入門', 'basic':'認證基礎級'}

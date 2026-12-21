@@ -5,13 +5,13 @@
 <section class="page-hero tone-peach"><div><p class="eyebrow">日日學客</p><h1>一句家鄉話，<br>一種文化的記憶。</h1><p>華語・客語六腔・臺語，從熟悉的生活詞彙開始。</p></div><span class="page-mark" aria-hidden="true">語</span></section>
 {{ lang_nav(dialect) }}
 <section class="paper detail-section">
-  <div class="section-head"><h2>三語詞彙轉換</h2><span class="muted">{{ count }} 組入門詞彙</span></div>
+  <div class="section-head"><h2>華客詞彙查詢／三語對照</h2><span class="muted">{{ count }} 張詞卡（其中 {{ legacy_count }} 組三語入門）</span></div>
   <form method="get" action="{{ url_for('language.catalogue') }}" class="stack">
     <div class="lang-filters"><label>輸入語言<select name="source">{% for key,label in languages.items() %}<option value="{{ key }}" {% if key==source %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
     <label>顯示語言<select name="target"><option value="all" {% if target=='all' %}selected{% endif %}>三語對照</option>{% for key,label in languages.items() %}<option value="{{ key }}" {% if key==target %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
     {{ selector(dialects,dialect,themes,show_theme=false) }}</div>
     <div class="lang-search-row"><label for="query" class="lang-input-label">輸入詞彙或拼音<input id="query" name="q" value="{{ search }}" maxlength="100" placeholder="例如：吃飯、茶、火車" required autocomplete="off"></label><button class="button" type="submit">查詢詞彙</button></div>
-    <p class="muted">精確查詢已收錄詞彙，客語可輸入腔調對應拼音（數字為調值），臺語可輸入臺羅。不是自由句子機器翻譯。</p>
+    <p class="muted">精確查詢已收錄的華語、客語詞彙及原三語詞庫。新增認證詞卡未含臺語對照；客語拼音可能使用調值或調型。不是自由句子機器翻譯。</p>
   </form>
   <div class="lang-chips"><span class="muted">試試：</span>{% for t in examples %}<a href="{{ url_for('language.catalogue',source='zh',target=target,dialect=dialect,q=t.zh) }}">{{ t.zh }}</a>{% endfor %}</div>
 </section>
@@ -24,14 +24,14 @@
     <div class="lang-result-grid">
       {% if target in ('all','zh') %}<div class="word-reading"><span>華語</span><strong>{{ t.zh }}</strong></div>{% endif %}
       {% if target in ('all','hak') %}{{ reading(t,dialect,dialects) }}{% endif %}
-      {% if target in ('all','nan') %}<div class="word-reading"><span>臺語</span><strong lang="nan">{{ t.nan }}</strong><p class="roman" lang="nan-Latn">{{ t.tailo }}</p></div>{% endif %}
+      {% if target in ('all','nan') and t.nan %}<div class="word-reading"><span>臺語</span><strong lang="nan">{{ t.nan }}</strong><p class="roman" lang="nan-Latn">{{ t.tailo }}</p></div>{% elif target in ('all','nan') %}<p class="muted">此詞尚未收錄臺語對照。</p>{% endif %}
     </div>
     {% if target in ('all','hak') %}<details class="dialect-comparison"><summary>比較客語六腔</summary><div class="six-dialects">{% for d in dialects %}{{ reading(t,d,dialects) }}{% endfor %}</div></details>{% endif %}
     {{ sources(t) }}
-    <a class="button compact secondary" href="{{ url_for('language.cards',dialect=dialect,theme=t.theme) }}#word-{{ t.id }}">前往詞卡練習</a>
+    <a class="button compact secondary" href="{{ url_for('language.cards',dialect=dialect,theme=t.theme,focus=t.id) }}#word-{{ t.id }}">前往詞卡練習</a>
   </article>
   {% else %}
-  <article class="paper"><h3>目前詞庫尚未收錄「{{ search }}」</h3><p>試試上方入門詞，或到下方官方辭典查詢。系統不會自動猜測翻譯或產生不確定的腔調讀音。</p></article>
+  <article class="paper"><h3>目前詞庫尚未收錄此腔調的「{{ search }}」</h3><p>試試上方入門詞，或到下方官方辭典查詢。系統不會自動猜測翻譯或產生不確定的腔調讀音。</p></article>
   {% endfor %}
 </section>
 {% endif %}
@@ -41,10 +41,12 @@
 </div>
 {% if identity and identity.role=='teacher' %}<section class="paper detail-section"><h2>指派語言學習任務</h2><p>建議學生比較四縣、海陸兩種腔調，選三個詞並寫下發現。老師審核後可給小紅花。</p>
 {% for c in classes %}<a class="button secondary" href="{{ url_for('classroom.teacher_class',class_id=c.id,language=1) }}#tasks">{{ c.name }} →</a>{% else %}<a class="button secondary" href="{{ url_for('classroom.dashboard') }}">先建立班級 →</a>{% endfor %}</section>{% endif %}
-<section class="paper detail-section"><h2>延伸查詞與聆聽</h2><p>站內詞卡使用調值數字（例如 24 表示音高由 2 到 4），不是聲調編號；臺語用臺羅拼音。實際發音請聆聽官方資源；個別詞條可能沒有音檔。不同地區可能有異讀，詞卡僅列已核對的一種讀音。</p><div class="link-list">
+<section class="paper detail-section"><h2>延伸查詞與聆聽</h2><p>入門詞卡保留調值；擴充詞卡依來源標明調值或調型，臺語用臺羅。音源使用教育部辭典提供的原始音檔，以瀏覽器直接播放，不需 API。各腔詞卡及音源數量不同；沒有核對的讀音不推測。請由教師確認地方用詞及異讀。</p><div class="link-list">
 <a class="external-link" href="https://elearning.hakka.gov.tw/hakka/dictionary" target="_blank" rel="noopener noreferrer">哈客網路學院詞彙查詢 ↗<small>客語能力認證及教育部客語辭典</small></a>
 <a class="external-link" href="https://hakkadict.moe.edu.tw/" target="_blank" rel="noopener noreferrer">教育部臺灣客語辭典 ↗<small>客語六腔查詢及音讀</small></a>
 <a class="external-link" href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener noreferrer">教育部臺灣台語常用詞辭典 ↗<small>臺語詞彙及語音</small></a>
+<a class="external-link" href="https://hakkadict.moe.edu.tw/resource_download/" target="_blank" rel="noopener noreferrer">教育部六腔辭典資料下載 ↗<small>原始詞目與音檔授權說明：CC BY-ND 3.0 臺灣</small></a>
+<a class="external-link" href="https://elearning.hakka.gov.tw/hakka/download-files?c=2" target="_blank" rel="noopener noreferrer">115 年度客語能力認證基礎級教材 ↗<small>擴充詞卡以詞目、基本詞義與原始標音整理，未複製例句或題庫。</small></a>
 <a class="external-link" href="https://elearning.hakka.gov.tw/" target="_blank" rel="noopener noreferrer">客語數位學習教材 ↗<small>客家委員會資源</small></a>
 </div></section>
 {% endblock %}
