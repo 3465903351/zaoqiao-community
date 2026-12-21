@@ -1,0 +1,19 @@
+/* V3.7.2: same accessible pixel workshop layout, earth & forest palette. */
+.kiln-pixel-page .pixel-game{background:#d4c7ac;border-color:#55493a;box-shadow:0 0 0 2px #cabc96,0 6px 0 #8b795a}
+.kiln-pixel-page .pixel-process{background:#e8e5ce;border-color:#8d8e6e}
+.kiln-pixel-page .pixel-steps li{background:#dddcc6;border-color:#aaa88a;box-shadow:inset 0 -3px #c8c6aa}
+.kiln-pixel-page .pixel-steps li.is-active{background:#ead299;border-color:#997441;box-shadow:inset 0 -4px #c2ac73,0 0 0 1px #e9cf8d}
+.kiln-pixel-page .pixel-steps li.is-completed{background:#c6d9b1;border-color:#78925f;box-shadow:inset 0 -4px #a7bf8e}
+.kiln-pixel-page .pixel-workshop{background:#d4c7ac}
+.kiln-pixel-page .pixel-inventory{background:#e9e4d1;border-color:#91876a}
+.kiln-pixel-page .pixel-item{background:#f3eddb;border-color:#8c8065;box-shadow:inset 0 -4px #cfbea0}
+.kiln-pixel-page .pixel-item.is-selected{background:#f3d48a;border-color:#997441;box-shadow:inset 0 -4px #c6ab68,0 0 0 2px #e6ca84}
+.kiln-pixel-page .pixel-item.is-suggested{background:#e1e9ca;border-color:#6a8b5e;box-shadow:inset 0 -4px #c5d5a5,0 0 0 2px #94bd72}
+.kiln-pixel-page .pixel-item:disabled{background:#d7d2bf}
+.kiln-pixel-page #kiln-total{font-family:ui-monospace,"Noto Sans TC",monospace;font-size:.9rem;color:#53684b}
+.kiln-pixel-page #kiln-stage-progress{font-size:.78rem;font-weight:750;color:#6b5030}
+.kiln-pixel-page .pixel-materials{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kiln-pixel-page .pixel-inventory-layout{grid-template-columns:3fr 7fr}
+.kiln-pixel-page .pixel-dropzone{left:30%;width:43%;top:24%;height:65%}
+.kiln-pixel-page .pixel-complete{background:#342f25e8}
+@media(max-width:880px){.kiln-pixel-page .pixel-inventory-layout{grid-template-columns:1fr}}

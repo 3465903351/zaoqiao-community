@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+const {actions,createModel}=require('../static/kiln-pixel.js');
+const m=createModel();
+assert.equal(actions.length,10);
+assert.equal(new Set(actions.map(a=>a.stage)).size,6);
+assert.equal(m.locked('bundle'),true);assert.equal(m.locked('charcoal'),true);
+assert.equal(m.attempt('charcoal'),'wrong');assert.equal(m.attempt('observe'),'wrong');
+assert.equal(m.attempt('missing'),'wrong');assert.equal(m.finish(),false);
+actions.forEach((a,i)=>{
+  assert.equal(m.current.id,a.id);
+  assert.equal(m.locked('bundle'),i<2);
+  assert.equal(m.locked('charcoal'),i<8);
+  assert.equal(m.attempt(a.id),'started');assert.equal(m.attempt(a.id),'inactive');
+  assert.equal(m.index,i);assert.equal(m.finish(),true);assert.equal(m.finish(),false);
+  assert.equal(m.index,i+1);
+});
+assert.equal(m.done,true);assert.equal(m.attempt('log'),'inactive');
+m.reset();assert.equal(m.index,0);assert.equal(m.attempt('log'),'started');m.reset();
+assert.equal(m.finish(),false);assert.equal(m.done,false);
+console.log('PASS: 10 actions, six stages, locked materials, wrong input, duplicate prevention, restart');

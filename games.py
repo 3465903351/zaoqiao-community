@@ -1,4 +1,4 @@
-"""V3.7.1 original HTML5 culture games. Stateless rounds; grading is server-side.
+"""V3.7.2 original HTML5 culture games. Stateless rounds; grading is server-side.
 No new DB tables, account writes, automatic flowers, or external game services.
 """
 import secrets
@@ -77,7 +77,7 @@ GAMES={
     'tea':dict(title='酸柑茶小師傅',tag='2D 像素製茶',tone='gold',description='在像素製茶工坊拖曳原料與工具，親手完成六道虛擬製茶工序。',duration='約 5 分鐘',icon='🍊',questions=TEA_QUESTIONS,
        sources=[('客家委員會｜食食客客：酸柑茶','https://webc.hakka.gov.tw/findhakkafood/tea_inside3_cht.html'),
                 ('國家文化記憶庫｜酸柑茶製作','https://tcmb.culture.tw/zh-tw/detail?id=276083&indexCode=Culture_Event')]),
-    'charcoal':dict(title='木炭窯小職人',tag='情境探險',tone='green',description='穿越山林、古炭窯與職人場景，用五道挑戰認識造橋炭業。',duration='約 3–5 分鐘',icon='🧱',questions=KILN_QUESTIONS,
+    'charcoal':dict(title='木炭窯小職人',tag='2D 像素炭窯',tone='green',description='走進山林炭窯，拖曳木料與觀察道具，體驗六道簡化製炭工序。',duration='約 5 分鐘',icon='🧱',questions=KILN_QUESTIONS,
        sources=[('國家文化記憶庫｜木炭窯','https://tcmb.culture.tw/zh-tw/detail?id=202948&indexCode=Culture_Object'),
                 ('國家文化記憶庫｜造橋炭窯','https://tcmb.culture.tw/zh-tw/detail?id=332384&indexCode=Culture_Place')]),
     'cooking':dict(title='客家小廚神',tag='食材採買',tone='peach',description='接下三張客家料理訂單，選對代表性食材，完成飲食文化挑戰。',duration='約 4–6 分鐘',icon='🍳',questions=RECIPES,
@@ -282,8 +282,8 @@ def play(key):
     if game is None: abort(404)
     if key=='hakka':return pair_page()
     if key=='cooking':return cooking_page()
-    if key=='tea' and request.method=='GET' and request.args.get('classic')!='1':
-        return render_template('tea_pixel.html',game=game)
+    if key in ('tea','charcoal') and request.method=='GET' and request.args.get('classic')!='1':
+        return render_template('tea_pixel.html' if key=='tea' else 'kiln_pixel.html',game=game)
     steps=[]; answers=['']*len(game['questions']); score=None; error=None; status=200
     if request.method=='POST':
         steps=request.form.getlist('step') if key=='tea' else []

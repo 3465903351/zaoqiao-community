@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}木炭窯小職人｜走近造橋{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('static',filename='tea-pixel.css') }}?v=3.7.2">
+<link rel="stylesheet" href="{{ url_for('static',filename='kiln-pixel.css') }}?v=3.7.2">
+<div class="tea-pixel-page kiln-pixel-page">
+  <div class="pixel-topbar">
+    <a class="pixel-back" href="{{ url_for('games.catalogue') }}">← 文化遊樂園</a>
+    <a class="pixel-back pixel-review" href="{{ url_for('games.play',key='charcoal',classic=1) }}">文化複習與測驗 →</a>
+  </div>
+  <div class="pixel-game-heading">
+    <div><h1>木炭窯小職人</h1><p>造橋山林炭窯</p></div>
+    <div class="pixel-heading-actions">
+      <button class="px-btn px-small" type="button" id="kiln-sound" aria-pressed="false">音效：關</button>
+      <button class="px-btn px-small" type="button" id="kiln-restart">重新開始</button>
+    </div>
+  </div>
+  <noscript><div class="notice">像素遊戲需要啟用 JavaScript。你仍可以<a href="{{ url_for('games.play',key='charcoal',classic=1) }}">進入文化複習與測驗</a>。</div></noscript>
+  <section id="kiln-pixel-game" class="pixel-game" aria-label="造橋像素炭窯工作室">
+    <header class="pixel-process">
+      <div class="pixel-process-head"><h2>製炭工序</h2><strong id="kiln-total">0 / 10 操作</strong></div>
+      <ol class="pixel-steps" aria-label="六道製炭工序">
+        {% for label,item in [('選材運送','log'),('木料入窯','bundle'),('窯口整理','door'),('炭化觀察','observe'),('冷卻確認','cool'),('收炭運送','basket')] %}
+        <li data-pixel-stage="{{ loop.index0 }}" class="{{ 'is-active' if loop.first else '' }}" {% if loop.first %}aria-current="step"{% endif %}><canvas width="32" height="32" data-sprite="{{ item }}" aria-hidden="true"></canvas><span><small>0{{ loop.index }}.</small><strong>{{ label }}</strong></span><span class="px-step-mark" aria-hidden="true">{{ '▶' if loop.first else '○' }}</span></li>
+        {% endfor %}
+      </ol>
+    </header>
+    <section class="pixel-workshop" aria-label="像素炭窯工坊">
+      <div class="pixel-task-row">
+        <div class="pixel-task">
+          <span id="kiln-stage-caption" class="pixel-task-caption">第 1 道工序</span>
+          <h2 id="kiln-task-title">認識相思木</h2>
+          <p id="kiln-instruction">將下方的相思木拖曳到窯場。</p>
+        </div>
+        <div class="pixel-task-right"><span id="kiln-stage-progress">第 1 / 6 道</span><button type="button" class="px-btn px-small" id="kiln-hint">提示</button></div>
+      </div>
+      <div class="pixel-scene-holder" id="kiln-scene-holder">
+        <canvas class="pixel-scene" id="kiln-scene" width="320" height="160" aria-hidden="true"></canvas>
+        <div class="pixel-location" aria-hidden="true"><span class="px-indicator"></span> 山林炭窯</div>
+        <button type="button" id="kiln-dropzone" class="pixel-dropzone" aria-label="窯場，選取原料或工具後點擊使用"><span id="kiln-drop-label">將道具拖曳至此處</span></button>
+        <div id="kiln-complete-overlay" class="pixel-complete" hidden>
+          <canvas width="32" height="32" data-sprite="basket-full" aria-hidden="true"></canvas>
+          <h2 tabindex="-1" id="kiln-completion-heading">木炭製作完成！</h2>
+          <p>你完成了所有六道工序。</p>
+          <div class="pixel-result-stat"><strong>6 / 6</strong> 工序　　<strong>10 / 10</strong> 操作</div>
+          <div class="pixel-result-actions"><button class="px-btn px-primary" type="button" id="kiln-play-again">再玩一次</button><a class="px-btn" href="{{ url_for('games.play',key='charcoal',classic=1) }}">複習與測驗</a></div>
+          {% if identity and identity.role in ('student','teacher') %}<a class="pixel-class-link" href="{{ url_for('classroom.dashboard') }}">前往班級學習任務 →</a>{% endif %}
+        </div>
+        <div class="pixel-scene-footer"><span id="kiln-selected">尚未選取道具</span><span id="kiln-zoom-label">拖曳／點選使用</span></div>
+      </div>
+      <p id="kiln-feedback" class="pixel-feedback" role="status" aria-live="polite">從下方原物料選擇相思木，拖曳至窯場即可開始。</p>
+    </section>
+    <section class="pixel-inventory" aria-label="原物料與工具">
+      <div class="pixel-inventory-head"><h2>原物料與工具</h2><span>滑鼠／觸控拖曳，或先點選道具再點窯場</span></div>
+      <div class="pixel-inventory-layout">
+        <div class="pixel-itemgroup">
+          <h3>原物料</h3>
+          <div class="pixel-inventory-grid pixel-materials">
+            {% for id,label in [('log','相思木'),('bundle','整備木料'),('charcoal','木炭')] %}
+            <button class="pixel-item" type="button" data-item="{{ id }}" aria-label="{{ label }}" aria-pressed="false" {% if id in ('bundle','charcoal') %}disabled{% endif %}><canvas width="32" height="32" data-sprite="{{ id }}" aria-hidden="true"></canvas><strong>{{ label }}</strong><small class="pixel-item-note">{{ '待製作' if id in ('bundle','charcoal') else '原料' }}</small></button>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="pixel-itemgroup">
+          <h3>工具與觀察卡</h3>
+          <div class="pixel-inventory-grid pixel-tools">
+            {% for id,label in [('transport','木料推車'),('door','窯門圖卡'),('observe','炭化觀察卡'),('time','時間卡'),('cool','冷卻卡'),('check','師傅確認牌'),('basket','竹炭籠')] %}
+            <button class="pixel-item" type="button" data-item="{{ id }}" aria-label="{{ label }}" aria-pressed="false"><canvas width="32" height="32" data-sprite="{{ id }}" aria-hidden="true"></canvas><strong>{{ label }}</strong><small class="pixel-item-note">工具</small></button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+  <details class="pixel-learning">
+    <summary>製炭文化與操作說明</summary>
+    <p>造橋的相思木資源與傳統炭窯曾支持地方生計。本遊戲以山林、磚造炭窯、木料及竹炭籠介紹選材、裝窯、炭化、冷卻與收炭等文化概念。炭化與時間流逝以示意動畫呈現，並非真實燒窯教學：不提供點火、燃燒條件或開窯操作。真實窯場涉及高溫與有害氣體，請勿自行操作或進入窯體。</p><p>珍惜山林、尊重職人，了解地方產業的變遷與文化傳承。</p>
+    <p>遊戲進度僅在本頁顯示，重新整理會重置。不保存分數，不自動發放小紅花。</p>
+    <ul>{% for title,url in game.sources %}<li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }} ↗</a></li>{% endfor %}</ul>
+  </details>
+</div>
+<script defer src="{{ url_for('static',filename='kiln-pixel.js') }}?v=3.7.2"></script>
+{% endblock %}
