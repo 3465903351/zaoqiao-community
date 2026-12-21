@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}{{ game.title if game else '文化遊樂園' }}｜走近造橋{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('games.catalogue') if game else url_for('home') }}">← {{ '回到文化遊樂園' if game else '回到首頁' }}</a>
+{% if not game %}
+<section class="page-hero tone-green">
+  <div><p class="eyebrow">文化遊樂園</p><h1>走進造橋，<br>成為文化小職人。</h1><p>用排序、情境探索和小挑戰，認識家鄉技藝。手機、平板與電腦皆可玩。</p></div>
+  <span class="page-mark" aria-hidden="true">玩</span>
+</section>
+<section class="detail-section">
+  <div class="section-head"><h2>選擇遊戲</h2><p>不限時 · 可重複挑戰</p></div>
+  <div class="game-library">
+  {% for slug,item in games.items() %}
+    <article class="paper game-tile">
+      <div class="game-art game-art-{{ slug }}" aria-hidden="true"><div class="game-landscape"></div><span class="game-art-icon">{{ item.icon }}</span>{% if slug=='tea' %}<span class="game-art-small">🍃</span>{% else %}<span class="game-art-small">🌳</span>{% endif %}</div>
+      <div class="game-tile-body"><div class="game-tag">{{ item.tag }} · {{ item.duration }}</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p><a class="button" href="{{ url_for('games.play',key=slug) }}">開始挑戰 →</a></div>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+<section class="paper detail-section"><h2>課堂共學</h2><p>老師可把遊戲指定為班級教材，學生遊玩後繳交心得；由老師審核發放小紅花。遊戲分數本身不會自動發放獎勵。</p>{% if identity and identity.role in ('teacher','student') %}<a class="button secondary" href="{{ url_for('classroom.dashboard') }}">前往班級 →</a>{% elif not identity %}<a class="button secondary" href="{{ url_for('login') }}">登入學習身分 →</a>{% endif %}</section>
+<section class="detail-section"><h2>下一批遊戲</h2><div class="detail-grid"><article class="paper"><h3>客家小廚神</h3><p>V3.7 預留：客家料理與地方農產。</p></article><article class="paper"><h3>客語配對王</h3><p>V3.7 預留：詞彙與語音配對。</p></article></div></section>
+{% else %}
+<section class="page-hero tone-{{ game.tone }} game-hero">
+  <div><p class="eyebrow">{{ game.tag }} · {{ game.duration }}</p><h1>{{ game.title }}</h1><p>{{ game.description }}</p></div>
+  <div class="game-hero-icon" aria-hidden="true">{{ game.icon }}</div>
+</section>
+{% if error %}<div class="notice" role="alert">{{ error }}</div>{% endif %}
+{% if score %}
+<section class="paper detail-section game-score" id="game-result">
+  <div class="game-score-main"><span class="game-score-icon" aria-hidden="true">{{ '🏆' if score.complete else '🌱' }}</span><div><h2>{{ '恭喜全對！' if score.complete else '完成挑戰！' }}</h2><p>{{ '你已掌握這次挑戰的文化知識。' if score.complete else '看看回饋，學習後再挑戰一次。' }}</p></div><strong class="game-score-number">{{ score.hits }} / {{ score.total }}<small>{{ score.percent }} 分</small></strong></div>
+  <progress max="{{ score.total }}" value="{{ score.hits }}" aria-label="答對項目"></progress>
+  {% if score.steps %}
+    <h3>工序順序回饋</h3><ol class="game-review-list">
+    {% for item in score.steps %}<li class="{{ 'game-correct' if item.ok else 'game-incorrect' }}"><strong>{{ '答對' if item.ok else '再複習' }}｜{{ item.selected }}</strong>{% if not item.ok %}<p>這一格應為：{{ item.correct }}</p>{% endif %}</li>{% endfor %}
+    </ol>
+  {% endif %}
+  <h3>文化知識回饋</h3><div class="game-review-list">
+    {% for item in score.details %}<article class="{{ 'game-correct' if item.ok else 'game-incorrect' }}"><strong>{{ '答對' if item.ok else '再複習' }}｜{{ item.title }}</strong><p>你的選擇：{{ item.selected }}{% if not item.ok %}<br>正確答案：{{ item.correct }}{% endif %}</p><p>{{ item.explanation }}</p></article>{% endfor %}
+  </div>
+  <div class="game-reflection"><h3>學習心得</h3><p>說說這次學到的工藝、文化或安全知識。可把分數與心得一起寫入老師指定的班級任務。</p><p class="game-result-summary">本次挑戰：{{ game.title }}，答對 {{ score.hits }}/{{ score.total }}，{{ score.percent }} 分。</p><p class="muted">分數只代表此次學習結果，不會存檔或自動換取小紅花。</p></div>
+  <div class="game-actions"><a class="button" href="{{ url_for('games.play',key=key) }}">再玩一次</a><a class="button secondary" href="{{ url_for('games.catalogue') }}">其他遊戲</a>{% if identity and identity.role in ('student','teacher') %}<a class="button secondary" href="{{ url_for('classroom.dashboard') }}">前往班級任務</a>{% endif %}</div>
+</section>
+{% else %}
+<form method="post" action="{{ url_for('games.play',key=key) }}" id="culture-game" data-game="{{ key }}" class="detail-section">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if key=='tea' %}
+  <section class="paper game-order">
+    <div class="section-head"><h2>① 排出製茶工序</h2><span id="tea-count" class="muted">六張工序卡</span></div>
+    <p>依照傳統工藝的先後順序，將每張卡放入一個位置。點擊選擇，選錯可以移除或重排。</p>
+    <div id="tea-enhanced" hidden>
+      <div class="game-card-bank" id="tea-bank">{% for id,icon,label,desc in cards %}<button type="button" class="tea-step" data-step="{{ id }}" data-label="{{ label }}"><span class="tea-step-icon" aria-hidden="true">{{ icon }}</span><strong>{{ label }}</strong><span>{{ desc }}</span></button>{% endfor %}</div>
+      <h3>我的製茶順序</h3><ol class="tea-slots" id="tea-slots">{% for n in range(6) %}<li><button type="button" data-slot="{{ n }}" disabled><span>{{ n+1 }}</span><strong>等待放入</strong></button></li>{% endfor %}</ol>
+      <button class="button secondary compact" type="button" id="tea-undo">移除最後一張</button> <button class="button secondary compact" type="button" id="tea-clear">清空重排</button>
+      <p class="muted" role="status" id="tea-status">請選擇第一張工序卡。</p>
+    </div>
+    <div id="tea-fallback" class="tea-selects">
+      {% for n in range(6) %}<label>第 {{ n+1 }} 步<select name="step" required><option value="">請選擇工序</option>{% for id,icon,label,desc in cards %}<option value="{{ id }}" {% if n<steps|length and steps[n]==id %}selected{% endif %}>{{ label }}｜{{ desc }}</option>{% endfor %}</select></label>{% endfor %}
+    </div>
+    <p class="muted">此為簡化文化流程，非實作食譜；真正的加工方法請由成人與專業製茶師指導。</p>
+  </section>
+  {% endif %}
+  <section class="paper detail-section game-trail">
+    <div class="section-head"><h2>{{ '② 文化小測驗' if key=='tea' else '五站職人探險' }}</h2><span class="muted" id="game-progress">{{ questions|length }} 題</span></div>
+    {% if key=='charcoal' %}<progress id="trail-progress" max="{{ questions|length }}" value="1" aria-label="探險進度"></progress><p>沿著五個學習站點，探索造橋的傳統產業。只進行文化概念模擬，絕不實際點火或操作窯具。</p>{% endif %}
+    {% for question in questions %}
+    {% set qindex=loop.index0 %}
+    <fieldset class="game-question {{ 'trail-question' if key=='charcoal' else '' }}" data-question="{{ qindex }}">
+      <legend>{{ loop.index }}. {{ question.title }}</legend>
+      {% if key=='charcoal' %}<div class="game-scene scene-{{ qindex }}"><span aria-hidden="true">{{ question.icon }}</span><p>{{ question.scene }}</p></div><h3>{{ question.prompt }}</h3>{% else %}<p>{{ question.scene }}</p>{% endif %}
+      <div class="game-options">{% for id,label in question.options %}<label class="game-option"><input type="radio" name="q{{ qindex }}" value="{{ id }}" required {% if answers[qindex]==id %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
+    </fieldset>
+    {% endfor %}
+    {% if key=='charcoal' %}<div id="trail-nav" class="game-actions" hidden><button type="button" class="button secondary" id="trail-back">← 上一站</button><button type="button" class="button" id="trail-next">下一站 →</button><p id="trail-status" role="status" class="muted"></p></div>{% endif %}
+    <div id="game-submit-box" class="game-actions"><button type="submit" class="button">完成挑戰，查看成果 →</button><a class="button secondary" href="{{ url_for('games.catalogue') }}">離開遊戲</a></div>
+  </section>
+</form>
+{% endif %}
+<section class="paper detail-section"><h2>認識真實文化</h2><p>本遊戲採簡化教學情境，工法因時代、家庭及師傅而異。來源：</p><ul>{% for label,link in game.sources %}<li><a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a></li>{% endfor %}</ul>{% if key=='charcoal' %}<p>實地觀察須遵守場地規定。勿接觸運作中炭窯、煙氣或自行燒炭。</p>{% endif %}</section>
+{% endif %}
+{% endblock %}

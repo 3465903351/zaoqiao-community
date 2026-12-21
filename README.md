@@ -1,28 +1,32 @@
-# 走近造橋 V3.5.4｜音樂創作工作坊
+# 走近造橋 V3.6｜文化遊樂園
 
-在 V3.5.1 完整系統上新增不需 API 的音樂創作實驗版。保留所有舊資料、506 張詞卡、六腔官方音源、電子圖書館、角色登入、班級、小紅花和文字作品流程。V3.5.2、V3.5.3 暫緩。
+以 V3.5.4 完整系統為基礎，開放兩款不需 Flash 外掛、不需 API 的 HTML5 文化遊戲。保留學生、教師、管理員、班級與小紅花、電子圖書館、506 張詞卡、官方音源、創作工作坊與音樂生成。
 
-## 新功能
-- 主題、關鍵詞、5 種風格、6 種情緒、60–160 BPM、30／60／90 秒長度。
-- 最多五種合成樂器音色及打擊伴奏；原創的短音階級進片段訓練小型一階 Markov 轉移模型，搭配調性、節奏、和弦規則逐次產生旋律。
-- 瀏覽器生成 WAV 並試聽；匯出 WAV、標準 MIDI 和歌詞／和弦 TXT。不需要外網音樂服務。
-- 根據創作元素組合華語歌詞靈感，可修改並自行填入客語歌詞；不是語言模型翻譯。
-- 學生可明確儲存歌詞到原私人歌謠草稿（30 份上限），依原流程繳交老師。訪客與教師可試用音樂生成；音樂檔只下載至裝置，不上傳或保存於資料庫。
+## 本版新功能
 
-## 安裝（GitHub + Render）
-1. 先備份 GitHub main 及 Neon，記下 V3.5.1 的成功部署 commit。完成先前版本驗收。
-2. 解壓縮本 ZIP，選取內部全部文件及子資料夾（不是 ZIP 或外層資料夾）。
-3. 開啟 https://github.com/3465903351/zaoqiao-community/upload/main ，上傳全部，檢查 app.py、music.py、music_engine.py、static/music.js、templates/music.html、hakka_deck.json 和既有 library_media/ 等。
-4. Commit message：`V3.5.4 Add music creation studio`。Commit directly to main（有分支保護時依其規則建立 PR） → Commit changes。
-5. 不含 .gitignore、render.yaml、.env、密鑰、本機資料庫；原設定請保留。既有公開圖書館素材如未獲展示授權，請先確認。
-6. Render 保留原 build `pip install -r requirements.txt`、start `gunicorn --workers 1 app:app`、Health Check Path `/health` 及既有環境變數 DATABASE_URL、SECRET_KEY、ADMIN_USER_ID 等。不需要新增變數或申請 API。
-7. 在 Render dashboard 看到最新 commit 綠色成功後，開啟 /health，檢查首頁底部 V3.5.4。必要時 Ctrl+F5。
-8. 進入 https://zaoqiao-community.onrender.com/creative/music/ （部署成功後才會存在），依 docs/acceptance-v3.5.4.md 驗收。
+| 遊戲 | 玩法 | 成果 |
+|---|---|---|
+| 酸柑茶小師傅 | 六張打亂的工序卡點擊排序，可移除、重排、重新挑戰；另有三題文化小測驗 | 9 個評分項目，回傳答對數、百分比分數與逐項解說 |
+| 木炭窯小職人 | 五站情境探險，選擇答案、上一站／下一站，認識相思木、傳統炭窯、炭化、職人安全及文化保存 | 5 個評分項目，回傳解說與重玩 |
+| 班級教材 | 教師建立一般文字學習任務時可以選文化遊樂園、個別遊戲 | 學生遊玩後繳交心得；教師審核發花 |
 
-## 使用流程
-首頁 → 創作工作坊 → 音樂創作工作坊。輸入「造橋的茶香」，元素「酸柑茶、車站、山林」，選風格、情緒、速度及樂器，按生成旋律與伴奏。結果出現在表單下方，可播放、下載 WAV、MIDI 或 TXT。再次生成會取得新旋律，已輸入歌詞不會被替換；明確按重新產生華語歌詞靈感時會詢問是否替換。學生可將歌詞儲存至私人草稿，音樂檔仍須自行下載。按重新產生歌詞或儲存草稿前先下載希望保留的音樂。
+- 可訪客遊玩。登入學生及教師均能遊玩。無玩家公開排行榜、分數紀錄或自動小紅花。
+- 伺服器驗證提交的答案並評分；不接受偽造選項、重複工序或缺漏答案。
+- 桌面、手機皆以 HTML 表單運作；JavaScript 加強點擊排序和分站導覽。未啟用 JavaScript 時可用原生選單／單選題完成遊戲。
+- 以簡化教學情境呈現，遊戲不是食品製作配方或實際操作炭窯的指導，不能模仿火源及高溫操作。關卡底部附文化來源連結。
 
-## 限制
-沒有商用 AI 音樂模型、人聲演唱、自動編唱、客語完整句子翻譯或發音評分；不是傳統客家音樂資料集。歌詞未逐字和旋律對齊。WAV 為單聲道 22.05 kHz 16-bit 合成音色；MIDI 播放音色依播放器而異。長度依完整 4/4 小節四捨五入。瀏覽器需 JavaScript、足夠記憶體及 WAV 播放支援；不支援可匯出 MIDI。音樂設定與歌詞不會連到第三方 AI，但生成時會傳至本站 Flask，請勿輸入個資。音樂及和弦不會存入舊歌謠草稿，教師仍審閱文字副本。未在真實 Render 或瀏覽器進行部署、播放驗收。
+## GitHub、Render 上傳方式
 
-舊版本說明位於 docs/；V3.5.1 原 README 見 docs/v3.5.1-readme.md。
+1. 備份 GitHub main 與 Neon，記下 V3.5.4 成功部署 commit。
+2. 解壓此 ZIP，選取**內層全部檔案與資料夾**，不是 ZIP 或最外層資料夾。共有 100 個檔案；為符合單次 GitHub 網頁上傳限制，未重新包含 4 個 V3.0–V3.3 舊測試報告（舊 repo 如有會保留）；原有程式、媒體及其他文件完整。
+3. 開啟 https://github.com/3465903351/zaoqiao-community/upload/main ，上傳全部。檢查 games.py、templates/games.html、static/main.js、static/style.css、app.py、classroom.py、hakka_deck.json、library_media/ 等。
+4. Commit message：`V3.6 Add culture learning games`。Commit directly to main → Commit changes。若分支受保護依其規則建立 PR。
+5. 保留既有 .gitignore、render.yaml、資料庫及環境變數。維持 Render build `pip install -r requirements.txt`、start `gunicorn --workers 1 app:app`、Health Check Path `/health`、DATABASE_URL、SECRET_KEY、ADMIN_USER_ID 等。本版不須新增設定、依賴或資料表。
+6. Render dashboard https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0 最新 commit 綠色成功後，開啟 /health，首頁底部應顯示 V3.6。必要時 Ctrl+F5。
+7. 進入 https://zaoqiao-community.onrender.com/info/games （正式部署完成後才會顯示新版），選擇遊戲驗收。
+
+## 後續版本
+
+V3.7：客家小廚神、客語配對王。V3.8：取得實地環景照片後製作 360° 地方走讀。V3.5.2 及 V3.5.3 的全文翻譯、語音評測維持暫緩。遊戲內容、動畫及美術可待所有基礎模組完成後整體精進。本版沒有真實現場影像，圖示及背景為教學示意。
+
+完整驗收與技術說明見 docs/v3.6.md。V3.5.4 音樂創作原說明見 docs/v3.5.4-readme.md。

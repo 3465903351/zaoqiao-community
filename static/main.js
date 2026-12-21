@@ -110,3 +110,108 @@
     });
   });
 })();
+
+/* V3.6: keyboard/touch friendly culture games. Basic forms also work without JS. */
+(() => {
+  const form = document.getElementById('culture-game');
+  if (!form) return;
+  const questions = Array.from(form.querySelectorAll('[data-question]'));
+  let showStation = null;
+  const isTea = form.dataset.game === 'tea';
+  if (isTea) {
+    const fallback = document.getElementById('tea-fallback');
+    const enhanced = document.getElementById('tea-enhanced');
+    const selects = Array.from(fallback.querySelectorAll('select[name=step]'));
+    const bank = Array.from(document.querySelectorAll('#tea-bank [data-step]'));
+    const slots = Array.from(document.querySelectorAll('#tea-slots [data-slot]'));
+    const labels = new Map(bank.map(b => [b.dataset.step, b.dataset.label]));
+    const status = document.getElementById('tea-status');
+    const count = document.getElementById('tea-count');
+    let selected = [];
+    for (const s of selects) if (labels.has(s.value) && !selected.includes(s.value)) selected.push(s.value);
+    function refresh() {
+      selects.forEach((s,i) => s.value = selected[i] || '');
+      bank.forEach(b => {
+        b.disabled = selected.includes(b.dataset.step);
+        b.setAttribute('aria-pressed', String(b.disabled));
+      });
+      slots.forEach((b,i) => {
+        const id = selected[i];
+        b.disabled = !id;
+        b.querySelector('strong').textContent = id ? labels.get(id) : '等待放入';
+        b.setAttribute('aria-label', id ? '移除第 ' + (i+1) + ' 步：' + labels.get(id) : '第 ' + (i+1) + ' 步尚未放入');
+      });
+      document.getElementById('tea-undo').disabled = selected.length===0;
+      document.getElementById('tea-clear').disabled = selected.length===0;
+      count.textContent = selected.length+' / '+slots.length+' 張';
+      status.textContent = selected.length===slots.length ? '六張卡已排好，接著完成文化小測驗。' : '已選 '+selected.length+' 張，請放入下一張工序卡。';
+    }
+    bank.forEach(b => b.addEventListener('click', () => {
+      if (!selected.includes(b.dataset.step) && selected.length < slots.length) {
+        selected.push(b.dataset.step);refresh();
+        const next=bank.find(btn=>!btn.disabled);
+        if(next)next.focus();else document.getElementById('tea-undo').focus();
+      }
+    }));
+    slots.forEach((b,i) => b.addEventListener('click', () => {
+      const id=selected[i];selected.splice(i,1);refresh();bank.find(btn=>btn.dataset.step===id)?.focus();
+    }));
+    document.getElementById('tea-undo').addEventListener('click', () => {const id=selected.pop();refresh();bank.find(btn=>btn.dataset.step===id)?.focus();});
+    document.getElementById('tea-clear').addEventListener('click', () => {selected=[];refresh();bank[0]?.focus();});
+    fallback.hidden=true;enhanced.hidden=false;
+    selects.forEach(s => s.required=false);
+    form.addEventListener('submit',event => {
+      if (selected.length !== slots.length) {
+        event.preventDefault();status.textContent='請先排好全部六張工序卡。';
+        bank.find(b=>!b.disabled)?.focus();
+      }
+    });
+    refresh();
+  } else {
+    const nav=document.getElementById('trail-nav');
+    const submit=document.getElementById('game-submit-box');
+    const next=document.getElementById('trail-next');
+    const back=document.getElementById('trail-back');
+    const status=document.getElementById('trail-status');
+    const meter=document.getElementById('trail-progress');
+    let station=0;
+    showStation=(i,focus=false)=>{
+      station=Math.min(questions.length-1,Math.max(0,i));
+      questions.forEach((q,j)=>q.hidden=j!==station);
+      back.disabled=station===0;
+      next.hidden=station===questions.length-1;
+      submit.hidden=station!==questions.length-1;
+      meter.value=station+1;
+      document.getElementById('game-progress').textContent='第 '+(station+1)+' / '+questions.length+' 站';
+      status.textContent='';
+      if(focus)questions[station].querySelector('input')?.focus();
+    };
+    next.addEventListener('click',()=>{
+      if(!questions[station].querySelector('input:checked')){
+        status.textContent='請先選擇這一站的答案。';
+        questions[station].querySelector('input')?.focus();return;
+      }
+      showStation(station+1,true);
+    });
+    back.addEventListener('click',()=>showStation(station-1,true));
+    nav.hidden=false;
+    const firstMissing=questions.findIndex(q=>!q.querySelector('input:checked'));
+    showStation(firstMissing<0?0:firstMissing);
+  }
+  // Enhanced forms validate hidden sections ourselves so an unanswered radio
+  // never triggers "invalid control is not focusable" on a hidden fieldset.
+  form.noValidate=true;
+  form.addEventListener('submit',event=>{
+    if (event.defaultPrevented) return;
+    const missing=questions.findIndex(q=>!q.querySelector('input:checked'));
+    if(missing>=0){
+      event.preventDefault();
+      if(showStation)showStation(missing,true);
+      const input=questions[missing].querySelector('input');
+      input?.focus();
+      input?.setCustomValidity('請先選擇答案。');
+      input?.reportValidity();
+      input?.setCustomValidity('');
+    }
+  });
+})();

@@ -20,6 +20,9 @@ RESOURCE_LINKS = {
     'hakka': ('日日學客', '/info/hakka'),
     'library': ('數位圖書館', '/info/library'),
     'creative': ('創作工作坊', '/info/creative'),
+    'games': ('文化遊樂園', '/info/games'),
+    'game:tea': ('遊戲：酸柑茶小師傅', '/games/tea'),
+    'game:charcoal': ('遊戲：木炭窯小職人', '/games/charcoal'),
     'walk': ('地方走讀（全景預留）', '/info/walk'),
 }
 def resource_links():

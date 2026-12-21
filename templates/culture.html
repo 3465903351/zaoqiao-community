@@ -3,7 +3,7 @@
 {% block body %}
 <a class="back" href="{{ url_for('home') }}">← 回到首頁</a>
 <section class="page-hero tone-green"><div><p class="eyebrow">鄉土文化</p><h1>認識造橋</h1><p>從鐵道、手工藝與客家飲食，看見造橋的生活故事。</p></div><span class="page-mark" aria-hidden="true">鄉</span></section>
-<div class="notice"><strong>教材說明</strong><p>以下是第一版文化主題與課堂提問，整理自原專題簡報及企劃。完整圖文、授權圖片、影片與地方技藝流程將在 V3.3 補充及查證。</p></div>
+<div class="notice"><strong>教材說明</strong><p>以下是第一版文化主題與課堂提問，整理自原專題簡報及企劃。完整圖文與授權圖片、影片仍待補充及查證；酸柑茶與炭窯已提供文化遊戲。</p></div>
 <section class="detail-section">
   <div class="section-head"><h2>六大文化主題</h2><p>閱讀主題，和同學分享你的想法。</p></div>
   <div class="culture-grid">
@@ -11,6 +11,7 @@
     <article class="culture-topic">
       <div class="topic-head"><span aria-hidden="true">{{ t.icon }}</span><div><small>{{ t.tag }}</small><h3>{{ t.title }}</h3></div></div>
       <p>{{ t.body }}</p><div class="question"><strong>想一想</strong><p>{{ t.question }}</p></div>
+      {% if t.icon=='茶' %}<a class="button compact secondary" href="{{ url_for('games.play', key='tea') }}">玩酸柑茶小師傅 →</a>{% elif t.icon=='炭' %}<a class="button compact secondary" href="{{ url_for('games.play', key='charcoal') }}">玩木炭窯小職人 →</a>{% endif %}
     </article>
     {% endfor %}
   </div>
