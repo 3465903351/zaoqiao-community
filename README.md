@@ -1,32 +1,23 @@
-# 走近造橋 V3.7｜四款文化遊戲
+# 走近造橋 V3.7.1｜酸柑茶小師傅 · 2D 像素工坊
 
-以 V3.6 完整系統為基礎新增「客家小廚神」與「客語配對王」，保留既有酸柑茶、木炭窯、角色登入、班級與小紅花、電子圖書館、506 張既有詞卡、客語官方音檔、創作工作坊及音樂生成。無全新 AI API、資料庫、依賴套件或 Render 環境變數。
+**這是 V3.7 的增量更新，不是全新安裝包。** 保留上一版所有既有檔案、資料庫、帳號、班級、數位圖書館、詞卡及音樂創作系統。本次只重製文化遊樂園的酸柑茶小師傅，其餘三款遊戲維持原樣。
 
-## 本次新功能
+## 更新方式（GitHub + Render）
+1. 備份現有 GitHub main 的 commit，確認 V3.7 已正常部署。
+2. 解壓縮 `zaoqiao-v3.7.1-pixel-tea-update.zip`，進入內層的 `zaoqiao-v3.7.1-pixel-tea-update` 資料夾。
+3. 在 https://github.com/3465903351/zaoqiao-community/upload/main 選取內層全部檔案和資料夾並上傳。保留原目錄結構；不要刪除其他程式、資源或原有設定，也不要上傳 ZIP 本身。
+4. Commit message: `V3.7.1 Rebuild pixel tea workshop`。選擇 Commit directly to main，按 Commit changes。若有分支保護，依規則建立 PR。
+5. 在 https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0 確認新 commit 自動部署成功；首頁底部顯示 V3.7.1。
+6. 開啟 https://zaoqiao-community.onrender.com/games/tea 開始遊戲。如保留舊快取，按 Ctrl+F5。
 
-| 遊戲 | 內容 | 評分 |
-|---|---|---|
-| 客家小廚神 | 客家小炒、豬籠粄（菜包）及粄條三道料理訂單，從市場選食材後回答文化題，可返回修改、重玩 | 8 項食材選擇與 3 題文化問答，共 11 項 |
-| 客語配對王 | 六種腔調、15 個詞卡主題或全部主題、4／6／8 組難度、文字或聽音模式，隨機不重複配卡、可解除與重配 | 一張華語卡對應一張客語卡，依正確配對數計分 |
-| 教師班級教材 | 可選「遊戲：客家小廚神」「遊戲：客語配對王」及原有遊戲 | 教師批閱學生心得後發放小紅花；不會自動發花 |
+不需要任何新 API 金鑰、Python 套件、資料庫變更或 Render 設定。保留原來的 DATABASE_URL、SECRET_KEY 與 ADMIN_USER_ID、build/start command。
 
-音檔沿用既有 V3.5.1 教育部客語辭典已對應的音檔網址，按使用者選擇播放，非自動錄音或評測。遇到外部音檔播放失敗可查看文字提示或改文字模式。部分腔調或單一主題可用詞彙數不足時提示變更設定，不混用不同腔調或猜測詞音。詞彙來源連結保留，無新詞庫杜撰。
+## 遊戲內容
+- HTML5 Canvas 原創像素工坊，11 個可操作原料與工具，六道工序。
+- 電腦滑鼠與手機／平板觸控拖曳；也可點選道具後點工作檯或鍵盤操作。
+- 選果、果蓋分離、取肉、加果肉與茶葉、攪拌、回填、綁繩、蒸製、壓製、乾燥。
+- 工序進度、工具解鎖、友善錯誤提示、可重玩、可切換簡易音效。
+- 舊版工序排序及知識問答仍在 `/games/tea?classic=1`。
+- 動畫為教育示意，並非實作食譜；遊戲操作不會存檔、評測真人技能或自動發小紅花。
 
-## GitHub、Render 部署
-
-1. 備份目前 GitHub main 與 Neon，記錄成功部署的 commit。
-2. 解壓 ZIP，選取**內層**全部檔案、子資料夾，保留結構，勿上傳 ZIP 或外層資料夾。完整運作所需檔案共 100 個；未重複收錄 V3.0–V3.5 舊測試報告共 6 份，它們不影響網站執行，已存在 GitHub 的檔案會保持原狀。
-3. 前往 https://github.com/3465903351/zaoqiao-community/upload/main ；上傳後確認 games.py、app.py、classroom.py、templates/games.html、static/main.js、static/style.css、hakka_deck.json 及 library_media/ 等。
-4. Commit message：`V3.7 Add Hakka food and matching games`。選 Commit directly to main，按 Commit changes；若有分支保護依其規則建立 PR。
-5. 保留 .gitignore、render.yaml、原有 DATABASE_URL、SECRET_KEY、ADMIN_USER_ID 等設定。本次不增加資料庫結構或外部套件。原 Render build `pip install -r requirements.txt`，start `gunicorn --workers 1 app:app`、Health Check Path `/health`。
-6. 在 https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0 確認最新 commit 部署成功，/health 正常、首頁底部 V3.7。必要時 Ctrl+F5。
-7. 進入 https://zaoqiao-community.onrender.com/info/games 選新版遊戲。
-   - 新遊戲：https://zaoqiao-community.onrender.com/games/cooking
-   - 新遊戲：https://zaoqiao-community.onrender.com/games/hakka
-
-## 注意事項
-- 料理遊戲是代表性飲食文化與食材選擇的模擬，不是完整食譜；不同家庭的作法有差異，不指導學生實際操作刀具或火源。
-- 聽音配對只檢查選擇正確性，提供文字提示，並非發音測驗；分數不會存檔、寫入排行榜或自動交換獎勵。
-- 四款遊戲均使用 HTML5；訪客、教師、學生可試用。新遊戲即使停用 JavaScript 仍可用原生 HTML 表單完成。
-- V3.8 360°/AR 等待實景素材；V3.5.2 AI 全文翻譯及 V3.5.3 AI 發音評測仍暫緩。後續 V4.0 集中深化功能、美術、教育評估。
-- 尚未實際部署至正式 Render 或真實學校驗收。完整測試、文化資料來源與驗收步驟見 docs/v3.7.md；V3.6 原 README 見 docs/v3.6-readme.md。
+完整驗收清單：`docs/v3.7.1.md`。上版完整功能說明見 GitHub 原有的 `docs/v3.7.md`。

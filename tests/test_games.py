@@ -1,4 +1,4 @@
-"""V3.7 game grading, form boundaries, and classroom integration."""
+"""V3.7.1 game grading, form boundaries, and classroom integration."""
 import unittest
 from werkzeug.datastructures import MultiDict
 from database import db,q
@@ -46,15 +46,34 @@ class TestGameRoutes(unittest.TestCase):
             r=self.client.get(path)
             self.assertEqual(r.status_code,200)
             self.assertEqual(r.headers.get('Cache-Control'),'no-store')
-            self.assertIn('V3.7',r.get_data(as_text=True))
+            self.assertIn('V3.7.1',r.get_data(as_text=True))
         html=self.client.get('/info/games').get_data(as_text=True)
         self.assertIn('href="/games/tea"',html)
+        self.assertIn('/static/tea-pixel-preview.png',html)
         self.assertIn('href="/games/charcoal"',html)
         self.assertIn('href="/games/cooking"',html)
         self.assertIn('href="/games/hakka"',html)
-        self.assertNotIn('V3.7 預留',html)
+        self.assertNotIn('V3.7.1 預留',html)
         self.assertEqual(self.client.get('/games/unknown').status_code,404)
         self.assertEqual(self.client.get('/info/walk').status_code,200)
+
+    def test_pixel_tea_routes_and_assets(self):
+        for c in (self.client,self.s1,self.t1):
+            response=c.get('/games/tea')
+            self.assertEqual(response.status_code,200)
+            page=response.get_data(as_text=True)
+            self.assertIn('id="tea-scene"',page)
+            self.assertEqual(page.count('data-pixel-stage='),6)
+            self.assertEqual(page.count('data-item='),11)
+            self.assertIn('/games/tea?classic=1',page)
+            classic=c.get('/games/tea?classic=1').get_data(as_text=True)
+            self.assertIn('id="culture-game"',classic)
+        for path in ('/static/tea-pixel.js','/static/tea-pixel.css'):
+            response=self.client.get(path)
+            self.assertEqual(response.status_code,200)
+            self.assertGreater(len(response.data),1000)
+            response.close()
+        self.assertEqual(self.flowers(),0)
 
     def test_tea_complete_and_incorrect(self):
         for c in (self.client,self.s1,self.t1):

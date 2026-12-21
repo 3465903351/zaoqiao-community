@@ -530,3 +530,6 @@ select:focus-visible { outline: 3px solid #b66c32; outline-offset: 3px; }
 .pair-result-audio{max-width:260px}
 @media(max-width:680px){.ingredient-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pair-board{gap:.5rem}.pair-left-card,.pair-right-card{padding:.45rem}.pair-id,.pair-letter{min-width:1.4rem;height:1.4rem}.pair-assigned{width:100%;margin:0}.pair-left{gap:.25rem;padding:.35rem}.pair-right-head{gap:.35rem;align-items:flex-start}.pair-right-head strong{font-size:1rem}.pair-settings-grid{gap:.5rem}}
 @media(max-width:360px){.pair-board{grid-template-columns:1fr}.pair-settings-grid{grid-template-columns:1fr}}
+
+/* V3.7.1 — actual pixel workshop preview for the tea game only. */
+.game-art-tea .game-pixel-preview{display:block;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}

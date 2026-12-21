@@ -4,7 +4,7 @@
 <a class="back" href="{{ url_for('games.catalogue') if game else url_for('home') }}">← {{ '回到文化遊樂園' if game else '回到首頁' }}</a>
 {% if not game %}
 <section class="page-hero tone-green">
-  <div><p class="eyebrow">文化遊樂園</p><h1>走進造橋，<br>成為文化小職人。</h1><p>用排序、情境探索和小挑戰，認識家鄉技藝。手機、平板與電腦皆可玩。</p></div>
+  <div><p class="eyebrow">文化遊樂園</p><h1>走進造橋，<br>成為文化小職人。</h1><p>用像素工坊、情境探索和小挑戰，認識家鄉技藝。手機、平板與電腦皆可玩。</p></div>
   <span class="page-mark" aria-hidden="true">玩</span>
 </section>
 <section class="detail-section">
@@ -12,7 +12,7 @@
   <div class="game-library">
   {% for slug,item in games.items() %}
     <article class="paper game-tile">
-      <div class="game-art game-art-{{ slug }}" aria-hidden="true"><div class="game-landscape"></div><span class="game-art-icon">{{ item.icon }}</span>{% if slug=='tea' %}<span class="game-art-small">🍃</span>{% elif slug=='charcoal' %}<span class="game-art-small">🌳</span>{% elif slug=='cooking' %}<span class="game-art-small">🥟</span>{% else %}<span class="game-art-small">🎧</span>{% endif %}</div>
+      <div class="game-art game-art-{{ slug }}" aria-hidden="true">{% if slug=='tea' %}<img class="game-pixel-preview" src="{{ url_for('static', filename='tea-pixel-preview.png') }}" alt="" width="320" height="160">{% else %}<div class="game-landscape"></div><span class="game-art-icon">{{ item.icon }}</span>{% if slug=='charcoal' %}<span class="game-art-small">🌳</span>{% elif slug=='cooking' %}<span class="game-art-small">🥟</span>{% else %}<span class="game-art-small">🎧</span>{% endif %}{% endif %}</div>
       <div class="game-tile-body"><div class="game-tag">{{ item.tag }} · {{ item.duration }}</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p><a class="button" href="{{ url_for('games.play',key=slug) }}">開始挑戰 →</a></div>
     </article>
   {% endfor %}
@@ -22,7 +22,7 @@
 
 {% else %}
 <section class="page-hero tone-{{ game.tone }} game-hero">
-  <div><p class="eyebrow">{{ game.tag }} · {{ game.duration }}</p><h1>{{ game.title }}</h1><p>{{ game.description }}</p></div>
+  <div><p class="eyebrow">{{ game.tag }} · {{ game.duration }}</p><h1>{{ game.title }}</h1><p>{{ '排列製茶工序卡並完成知識小測驗。' if key=='tea' else game.description }}</p></div>
   <div class="game-hero-icon" aria-hidden="true">{{ game.icon }}</div>
 </section>
 {% if error %}<div class="notice" role="alert">{{ error }}</div>{% endif %}
@@ -54,7 +54,7 @@
     {% for item in score.details %}<article class="{{ 'game-correct' if item.ok else 'game-incorrect' }}"><strong>{{ '答對' if item.ok else '再複習' }}｜{{ item.title }}</strong><p>你的選擇：{{ item.selected }}{% if not item.ok %}<br>正確答案：{{ item.correct }}{% endif %}</p><p>{{ item.explanation }}</p>{% if key=='hakka' %}{% if item.reading.audio %}<div class="audio-word pair-result-audio"><audio controls preload="none" src="{{ audio_base }}{{ item.reading.audio }}" aria-label="{{ item.reading.word }} 官方發音"></audio><p class="muted audio-error" hidden>目前無法播放，請前往官方辭典。</p></div>{% endif %}<a href="{{ url_for('language.cards',dialect=config.dialect,focus=item.term.id) }}#word-{{ item.term.id }}">複習這張詞卡 →</a>{% endif %}</article>{% endfor %}
   </div>
   <div class="game-reflection"><h3>學習心得</h3><p>{{ '說說剛學到的客語詞彙、讀音或配對心得。' if key=='hakka' else '說說這次學到的工藝、文化或安全知識。' }}可把分數與心得一起寫入老師指定的班級任務。</p><p class="game-result-summary">本次挑戰：{{ game.title }}，答對 {{ score.hits }}/{{ score.total }}，{{ score.percent }} 分。</p><p class="muted">分數只代表此次學習結果，不會存檔或自動換取小紅花。</p></div>
-  <div class="game-actions"><a class="button" href="{{ url_for('games.play',key=key,dialect=config.dialect,mode=config.mode,theme=config.theme,size=config.size) if key=='hakka' else url_for('games.play',key=key) }}">再玩一次</a><a class="button secondary" href="{{ url_for('games.catalogue') }}">其他遊戲</a>{% if identity and identity.role in ('student','teacher') %}<a class="button secondary" href="{{ url_for('classroom.dashboard') }}">前往班級任務</a>{% endif %}</div>
+  <div class="game-actions"><a class="button" href="{{ url_for('games.play',key=key,dialect=config.dialect,mode=config.mode,theme=config.theme,size=config.size) if key=='hakka' else url_for('games.play',key=key,classic=1) if key=='tea' else url_for('games.play',key=key) }}">再玩一次</a><a class="button secondary" href="{{ url_for('games.catalogue') }}">其他遊戲</a>{% if identity and identity.role in ('student','teacher') %}<a class="button secondary" href="{{ url_for('classroom.dashboard') }}">前往班級任務</a>{% endif %}</div>
 </section>
 {% elif key=='hakka' %}
 {% if token %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}酸柑茶小師傅｜走近造橋{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('static',filename='tea-pixel.css') }}?v=3.7.1">
+<div class="tea-pixel-page">
+  <div class="pixel-topbar">
+    <a class="pixel-back" href="{{ url_for('games.catalogue') }}">← 文化遊樂園</a>
+    <a class="pixel-back pixel-review" href="{{ url_for('games.play',key='tea',classic=1) }}">工序複習與測驗 →</a>
+  </div>
+  <div class="pixel-game-heading">
+    <div><h1>酸柑茶小師傅</h1><p>客庄製茶工坊</p></div>
+    <div class="pixel-heading-actions">
+      <button class="px-btn px-small" type="button" id="tea-sound" aria-pressed="false">音效：關</button>
+      <button class="px-btn px-small" type="button" id="tea-restart">重新開始</button>
+    </div>
+  </div>
+  <noscript><div class="notice">像素遊戲需要啟用 JavaScript。你仍可以<a href="{{ url_for('games.play',key='tea',classic=1) }}">進入工序複習與測驗</a>。</div></noscript>
+  <section id="tea-pixel-game" class="pixel-game" aria-label="酸柑茶像素製茶工作室">
+    <header class="pixel-process">
+      <div class="pixel-process-head"><h2>製茶工序</h2><strong id="tea-total">0 / 11 操作</strong></div>
+      <ol class="pixel-steps" aria-label="六道製茶工序">
+        {% for label,item in [('挑選酸柑','fruit'),('分離果肉','knife'),('果茶混合','tea'),('填回果殼','filling'),('綁繩整形','twine'),('蒸壓乾燥','rack')] %}
+        <li data-pixel-stage="{{ loop.index0 }}" class="{{ 'is-active' if loop.first else '' }}" {% if loop.first %}aria-current="step"{% endif %}><canvas width="32" height="32" data-sprite="{{ item }}" aria-hidden="true"></canvas><span><small>0{{ loop.index }}.</small><strong>{{ label }}</strong></span><span class="px-step-mark" aria-hidden="true">{{ '▶' if loop.first else '○' }}</span></li>
+        {% endfor %}
+      </ol>
+    </header>
+    <section class="pixel-workshop" aria-label="像素工作檯">
+      <div class="pixel-task-row">
+        <div class="pixel-task">
+          <span id="tea-stage-caption" class="pixel-task-caption">第 1 道工序</span>
+          <h2 id="tea-task-title">挑選酸柑</h2>
+          <p id="tea-instruction">將下方的酸柑拖曳到工作檯。</p>
+        </div>
+        <div class="pixel-task-right"><span id="tea-stage-progress">第 1 / 6 道</span><button type="button" class="px-btn px-small" id="tea-hint">提示</button></div>
+      </div>
+      <div class="pixel-scene-holder" id="tea-scene-holder">
+        <canvas class="pixel-scene" id="tea-scene" width="320" height="160" aria-hidden="true"></canvas>
+        <div class="pixel-location" aria-hidden="true"><span class="px-indicator"></span> 製茶工坊</div>
+        <button type="button" id="tea-dropzone" class="pixel-dropzone" aria-label="工作檯，選取原料或工具後點擊使用"><span id="tea-drop-label">將道具拖曳至此處</span></button>
+        <div id="tea-complete-overlay" class="pixel-complete" hidden>
+          <canvas width="32" height="32" data-sprite="finished" aria-hidden="true"></canvas>
+          <h2 tabindex="-1" id="tea-completion-heading">酸柑茶完成！</h2>
+          <p>你完成了所有六道工序。</p>
+          <div class="pixel-result-stat"><strong>6 / 6</strong> 工序　　<strong>11 / 11</strong> 操作</div>
+          <div class="pixel-result-actions"><button class="px-btn px-primary" type="button" id="tea-play-again">再做一顆</button><a class="px-btn" href="{{ url_for('games.play',key='tea',classic=1) }}">複習與測驗</a></div>
+          {% if identity and identity.role in ('student','teacher') %}<a class="pixel-class-link" href="{{ url_for('classroom.dashboard') }}">前往班級學習任務 →</a>{% endif %}
+        </div>
+        <div class="pixel-scene-footer"><span id="tea-selected">尚未選取道具</span><span id="tea-zoom-label">拖曳／點選使用</span></div>
+      </div>
+      <p id="tea-feedback" class="pixel-feedback" role="status" aria-live="polite">從下方原物料選擇酸柑，拖曳至工作檯即可開始。</p>
+    </section>
+    <section class="pixel-inventory" aria-label="原物料與工具">
+      <div class="pixel-inventory-head"><h2>原物料與工具</h2><span>滑鼠／觸控拖曳，或先點選道具再點工作檯</span></div>
+      <div class="pixel-inventory-layout">
+        <div class="pixel-itemgroup">
+          <h3>原物料</h3>
+          <div class="pixel-inventory-grid pixel-materials">
+            {% for id,label in [('fruit','酸柑'),('pulp','果肉'),('tea','茶葉'),('filling','茶果混合料')] %}
+            <button class="pixel-item" type="button" data-item="{{ id }}" aria-label="{{ label }}" aria-pressed="false" {% if id in ('pulp','filling') %}disabled{% endif %}><canvas width="32" height="32" data-sprite="{{ id }}" aria-hidden="true"></canvas><strong>{{ label }}</strong><small class="pixel-item-note">{{ '待製作' if id in ('pulp','filling') else '原料' }}</small></button>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="pixel-itemgroup">
+          <h3>製茶工具</h3>
+          <div class="pixel-inventory-grid pixel-tools">
+            {% for id,label in [('knife','分果刀'),('spoon','取肉匙'),('stir','攪拌匙'),('twine','綁繩'),('steamer','蒸籠'),('press','壓板'),('rack','曬茶架')] %}
+            <button class="pixel-item" type="button" data-item="{{ id }}" aria-label="{{ label }}" aria-pressed="false"><canvas width="32" height="32" data-sprite="{{ id }}" aria-hidden="true"></canvas><strong>{{ label }}</strong><small class="pixel-item-note">工具</small></button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+  <details class="pixel-learning">
+    <summary>製茶文化與操作說明</summary>
+    <p>此遊戲以六道簡化工序介紹客家酸柑茶製作、果殼再利用及職人的耐心；蒸、壓與乾燥在遊戲中以短動畫模擬，真實工法會因家庭與師傅而異。這不是實作食譜，請勿自行使用刀具、爐火或加熱設備。</p>
+    <p>遊戲進度僅在本頁顯示，重新整理會重置。不保存分數，不自動發放小紅花。</p>
+    <ul>{% for title,url in game.sources %}<li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }} ↗</a></li>{% endfor %}</ul>
+  </details>
+</div>
+<script defer src="{{ url_for('static',filename='tea-pixel.js') }}?v=3.7.1"></script>
+{% endblock %}
