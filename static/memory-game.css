@@ -1,0 +1,103 @@
+/* V3.7.4 original Hakka memory game */
+.memory-page{max-width:1100px;margin:0 auto;color:#2f483b;--mem-ink:#2e493e;--mem-tan:#e7d2a1;--mem-paper:#fff9e9;--mem-green:#356657;--mem-orange:#9d6037}
+.memory-nav{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;font-weight:650;margin:0 0 14px}
+.memory-nav a{color:var(--mem-green)}
+.memory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+.memory-heading h1{font-size:clamp(1.9rem,4vw,3rem);line-height:1.15;letter-spacing:.035em;margin:0 0 7px}
+.memory-heading p{margin:0;color:#596b58;font-weight:600;font-size:1rem}
+.memory-emblem{width:70px;height:70px;line-height:1.15;flex-shrink:0;display:grid;place-content:center;text-align:center;color:#f9e7b9;background:#315b50;border:3px double #d4ba82;border-radius:11px;transform:rotate(6deg);font-weight:900;font-size:1.4rem;box-shadow:0 3px 0 #1d4038}
+.memory-emblem span{font-size:.95rem}
+.memory-settings{background:#fdfbf3;border:1px solid #d2d8c4;border-radius:14px;padding:17px 20px;margin-bottom:18px}
+.memory-settings fieldset{border:0;margin:0;padding:0;min-width:0}
+.memory-settings legend{font-size:1rem;font-weight:800;margin-bottom:10px;padding:0}
+.memory-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.memory-level{position:relative;display:block;cursor:pointer;min-width:0}
+.memory-level input{position:absolute;width:1px;height:1px;opacity:0}
+.memory-level span{display:flex;flex-direction:column;gap:3px;border:1.5px solid #c5d2ba;background:#f4f6e9;border-radius:8px;padding:10px 12px;text-align:center;color:#355344}
+.memory-level strong{font-size:1rem}.memory-level small{font-size:.78rem;white-space:nowrap}
+.memory-level input:checked+span{background:#d5e6cb;border-color:#47795d;box-shadow:inset 0 -3px #47795d;font-weight:700}
+.memory-level input:focus-visible+span{outline:3px solid #ba8249;outline-offset:2px}
+.memory-selects{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px;margin-top:14px}
+.memory-selects label{font-size:.85rem;font-weight:700;display:grid;gap:5px;min-width:0}
+.memory-selects select{border:1px solid #a5b89e;background:#fffdf6;border-radius:7px;min-width:0;width:100%;color:#294839;padding:9px 10px;font-size:.95rem;min-height:42px}
+.memory-primary,.memory-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:7px;font:inherit;font-size:.9rem;font-weight:700;padding:9px 15px;cursor:pointer;text-decoration:none;border:1px solid #315e4d}
+.memory-primary{background:#315e4d;color:#fff8e8;box-shadow:0 3px #183f34}
+.memory-primary:hover{background:#254e40;color:white}
+.memory-secondary{background:#f3f2e3;color:#315e4d;border-color:#becab0}
+.memory-secondary:hover{background:#e4ebd7}
+.memory-secondary:disabled{opacity:.56;cursor:not-allowed}
+.memory-primary:focus-visible,.memory-secondary:focus-visible{outline:3px solid #b97d3c;outline-offset:3px}
+.memory-arena{overflow:hidden;border:2px solid #416857;border-radius:16px;background:#f7f2df;box-shadow:0 5px 0 #56766333}
+.memory-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#284c43;color:#fff7df;padding:12px 20px;gap:8px;text-align:center}
+.memory-bar>div{display:grid;gap:3px}.memory-bar span{font-size:.77rem;color:#e0dcbd}.memory-bar strong{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.memory-arena progress{display:block;width:100%;height:7px;border:0;appearance:none;background:#cbd2ae;border-radius:0;margin:0}
+.memory-arena progress::-webkit-progress-bar{background:#cbd2ae}.memory-arena progress::-webkit-progress-value{background:#d3a04e}.memory-arena progress::-moz-progress-bar{background:#d3a04e}
+.memory-tabletop{padding:20px 24px 18px;background:radial-gradient(ellipse at 50% 5%,#e9edcf 0,#c6d6b5 75%);border-bottom:1px solid #9eb398}
+.memory-board-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.memory-board-heading h2{font-size:1rem;line-height:1.4;margin:0;color:#355443}
+.memory-legend{display:flex;gap:6px;flex-shrink:0;font-size:.72rem}
+.memory-legend span{background:#f8fbeb;border:1px solid #8eae90;border-radius:4px;padding:3px 6px;color:#315e4d;font-weight:700}
+.memory-legend span+span{background:#fff4d8;border-color:#ca9858;color:#815323}
+.memory-board{display:grid;gap:12px;margin:0 auto;grid-template-columns:repeat(3,minmax(0,1fr));max-width:610px}
+.memory-board.cards-12,.memory-board.cards-18,.memory-board.cards-24{grid-template-columns:repeat(6,minmax(0,1fr));max-width:100%}
+.mem-card{border:0;background:transparent;position:relative;padding:0;aspect-ratio:1.1;min-width:0;display:block;width:100%;perspective:800px;cursor:pointer;border-radius:11px;color:inherit;font:inherit;touch-action:manipulation}
+.cards-6 .mem-card{aspect-ratio:1.16}
+.mem-card:focus-visible{outline:3px solid #a26831;outline-offset:4px}
+.mem-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .32s ease}
+.mem-card.is-open .mem-inner,.mem-card.is-matched .mem-inner{transform:rotateY(180deg)}
+.mem-back,.mem-front{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}
+.mem-back{color:#ead4a4;border:3px solid #d9c392;
+background:repeating-linear-gradient(45deg,#ffffff0b 0,#ffffff0b 2px,transparent 2px,transparent 14px),repeating-linear-gradient(-45deg,#ffffff0b 0,#ffffff0b 2px,transparent 2px,transparent 14px),#365f52;box-shadow:0 4px 0 #27483d, inset 0 0 0 3px #365f52,inset 0 0 0 4px #98a583}
+.mem-back:before,.mem-back:after{content:'';position:absolute;width:12px;height:12px;border:1px solid #cdb986;transform:rotate(45deg);top:10px;left:10px}.mem-back:after{top:auto;left:auto;right:10px;bottom:10px}
+.mem-motif{font-size:clamp(1.55rem,4vw,2.8rem);line-height:1.05;text-shadow:0 2px #243e35}
+.mem-back-text{font-size:clamp(.61rem,1.45vw,.83rem);font-weight:850;letter-spacing:.07em;margin-top:4px}
+.mem-card:hover:not(.is-open):not(.is-matched) .mem-back{background-color:#477965}
+.mem-front{transform:rotateY(180deg);padding:8px 7px;background:#f6faeb;border:3px solid #91b19a;box-shadow:0 4px #7e977baa;gap:5px;color:#2f5b48}
+.mem-front.hak{background:#fff4d9;color:#795027;border-color:#d0a66a;box-shadow:0 4px #bb8b58aa}
+.mem-front .mem-lang{font-weight:800;font-size:clamp(.7rem,1.5vw,.86rem);line-height:1.2}
+.mem-front .mem-word{font-weight:900;font-size:clamp(1rem,2.4vw,1.5rem);line-height:1.15;word-break:break-word;overflow-wrap:anywhere}
+.cards-6 .mem-word{font-size:clamp(1.25rem,3.6vw,2rem)}
+.mem-front .mem-roman{font-size:clamp(.63rem,1.35vw,.84rem);line-height:1.24;color:#553b21;overflow-wrap:anywhere}
+.mem-front .mem-match{font-size:.7rem;font-weight:850;display:none;color:#fff;background:#3c7554;padding:2px 7px;border-radius:4px;line-height:1.2}
+.mem-card.is-matched .mem-front{border-color:#467955;box-shadow:0 3px #467955aa;background:#e6f1da;color:#2c5a42}
+.mem-card.is-matched .mem-match{display:block}
+.mem-card.is-wrong .mem-front{border-color:#b86446;box-shadow:0 4px #b86446aa}
+.mem-card:disabled{cursor:default}
+.memory-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px;min-height:46px}
+.mem-status{margin:0;flex:1 1 280px;color:#284c43;font-weight:800;font-size:.94rem}
+.mem-status.error{color:#933d32}
+.memory-instruction{font-size:.8rem;color:#486451;margin:9px 0 0}
+.memory-result{background:#fff9e9;padding:24px;border-top:3px double #9eb398;scroll-margin:24px}
+.memory-result[hidden]{display:none}
+.memory-result h2{font-size:1.6rem;margin:0 0 8px;color:#315e4d}
+.memory-result h3{margin:20px 0 12px}
+.memory-result p{margin:0 0 10px}
+.memory-result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.mem-review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mem-review-card{padding:13px;background:#f5f4e6;border:1px solid #cfdbc2;border-radius:8px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.mem-review-card strong{color:#3c624d;font-size:1rem;overflow-wrap:anywhere}
+.mem-review-card small{color:#76522e;overflow-wrap:anywhere}
+.mem-review-card audio{width:100%;height:34px}
+.mem-review-card a{font-size:.8rem;color:#356657}
+.memory-source{margin-top:18px;border:1px solid #c8d3be;background:#f9f9ee;padding:13px 16px;border-radius:9px;font-size:.88rem;line-height:1.65;color:#3b5a4a}.memory-source summary{cursor:pointer;font-weight:700}.memory-source a{color:#2d684f}
+@media(max-width:800px){.memory-board.cards-12,.memory-board.cards-18,.memory-board.cards-24{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.memory-tabletop{padding:16px}.mem-card{aspect-ratio:.95}.memory-level span{padding:8px 4px}}
+@media(max-width:480px){.memory-heading p{font-size:.9rem}.memory-emblem{width:55px;height:55px;font-size:1.15rem}.memory-settings{padding:12px}.memory-levels{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.memory-selects{grid-template-columns:1fr 1fr;gap:8px}.memory-selects button{grid-column:1/-1}.memory-bar{padding:12px 6px;gap:4px}.memory-bar span{font-size:.68rem}.memory-bar strong{font-size:1.02rem}.memory-tabletop{padding:12px 10px 14px}.memory-board-heading{align-items:flex-start}.memory-board-heading h2{font-size:.84rem}.memory-board{gap:9px}.memory-board.cards-12,.memory-board.cards-18,.memory-board.cards-24{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.mem-card,.cards-6 .mem-card{aspect-ratio:.82}.mem-back:before,.mem-back:after{width:6px;height:6px;top:7px;left:7px}.mem-back:after{top:auto;left:auto;right:7px;bottom:7px}.mem-front{padding:5px 3px;gap:4px}.mem-front .mem-word{font-size:clamp(1rem,4.15vw,1.35rem)}.mem-front .mem-roman{font-size:.64rem}.mem-card.is-matched .mem-match{font-size:.61rem;padding:1px 4px}.memory-controls{gap:6px;margin-top:17px}.memory-controls .memory-secondary{flex:1;padding:7px}.mem-status{font-size:.86rem;flex-basis:100%}.memory-instruction{font-size:.77rem}.memory-result{padding:16px 12px}.mem-review{grid-template-columns:1fr}.memory-nav{font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.mem-inner{transition:none}}
+@media(prefers-reduced-motion:reduce){.mem-back,.mem-front{transform:none;backface-visibility:visible}.mem-inner,.mem-card.is-open .mem-inner,.mem-card.is-matched .mem-inner{transform:none}.mem-front{display:none}.mem-card.is-open .mem-front,.mem-card.is-matched .mem-front{display:flex}.mem-card.is-open .mem-back,.mem-card.is-matched .mem-back{display:none}}
+/* More compact higher difficulties on phones; keep word meanings readable. */
+.mem-front .mem-word.is-long{font-size:clamp(.83rem,1.7vw,1.16rem);line-height:1.2}
+@media(max-width:480px){
+ .memory-board.cards-12,.memory-board.cards-18,.memory-board.cards-24{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .memory-board:not(.cards-6) .mem-card{aspect-ratio:.72}
+ .memory-board:not(.cards-6) .mem-front{padding:4px 2px;gap:3px;border-width:2px}
+ .memory-board:not(.cards-6) .mem-word{font-size:clamp(.95rem,3.8vw,1.15rem)}
+ .memory-board:not(.cards-6) .mem-word.is-long{font-size:.79rem}
+ .memory-board:not(.cards-6) .mem-roman{font-size:.61rem}
+ .memory-board:not(.cards-6) .mem-back-text{font-size:.56rem;letter-spacing:0}
+}
+/* Keep the brightly lit tabletop while honoring the site's dark reading mode. */
+:root.dark .memory-heading h1{color:#f0f3e9}
+:root.dark .memory-heading p,:root.dark .memory-nav a{color:#c9e2c6}
+:root.dark .memory-settings{color:#2f483b}
+:root.dark .memory-selects select{color-scheme:light}
+:root.dark .memory-result a.memory-secondary,:root.dark .memory-source a{color:#285b48}

@@ -1,8 +1,8 @@
-"""V3.7.3 original HTML5 culture games. Stateless rounds; grading is server-side.
+"""V3.7.4 original HTML5 culture games. Stateless rounds; grading is server-side.
 No new DB tables, account writes, automatic flowers, or external game services.
 """
 import secrets
-from flask import Blueprint, abort, current_app, render_template, request
+from flask import Blueprint, abort, current_app, render_template, request, url_for
 from itsdangerous import URLSafeTimedSerializer, BadData
 from language_data import CARD_TERMS, CARD_THEMES, DIALECTS, AUDIO_BASE
 from language import normalized
@@ -84,7 +84,7 @@ GAMES={
        sources=[('客家委員會｜客庄好食：客家小炒','https://romantichakka.hakka.gov.tw/zh-TW/explore/articles?a=67'),
                 ('客家委員會｜食食客客：菜包','https://webc.hakka.gov.tw/findhakkafood/rice_inside4_cht.html'),
                 ('客家委員會｜食食客客：粄條','https://webc.hakka.gov.tw/findhakkafood/rice_inside2_cht.html')]),
-    'hakka':dict(title='客語配對王',tag='文字與聽音配對',tone='blue',description='選擇客語六腔與挑戰難度，將華語卡與客語文字或官方讀音連成一對。',duration='約 2–5 分鐘',icon='🗣️',questions=[],
+    'hakka':dict(title='客語配對王',tag='記憶翻牌配對',tone='blue',description='蓋牌挑戰記憶力，翻出華語與客語相同詞義的兩張牌。四種難度、六種腔調任你選。',duration='約 2–5 分鐘',icon='🗣️',questions=[],
        sources=[('教育部｜臺灣客語辭典','https://hakkadict.moe.edu.tw/'),
                 ('客家委員會｜認證基礎級教材','https://elearning.hakka.gov.tw/hakka/download-files?c=2')]),
 }
@@ -250,6 +250,43 @@ def pair_page():
         config=config,dialects=DIALECTS,themes=CARD_THEMES,sizes=PAIR_SIZES,left=left,right=right,token=token,
         answers=answers,score=score,error=error,audio_base=AUDIO_BASE),status
 
+MEMORY_DIFFICULTIES = {6:'入門',12:'初級',18:'進階',24:'高手'}
+
+def memory_config(mapping):
+    dialect=mapping.get('dialect','sixian')
+    theme=mapping.get('theme','')
+    size=str(mapping.get('cards','6'))
+    if dialect not in DIALECTS or theme not in ('',*CARD_THEMES) or size not in tuple(map(str,MEMORY_DIFFICULTIES)):
+        raise ValueError('請選擇有效的腔調、主題與牌數。')
+    return dict(dialect=dialect,theme=theme,cards=int(size))
+
+def memory_round(config):
+    dialect=config['dialect']
+    terms=distinct_cards(pair_pool(dialect,'text',config['theme']),dialect,'text',config['cards']//2)
+    if len(terms)!=config['cards']//2:
+        raise ValueError('這個腔調與主題的不同詞彙不足以組成所選牌數。請減少牌數或選全部主題。')
+    cards=[];review=[]
+    for i,t in enumerate(terms):
+        r=t['hak'][dialect]
+        audio=AUDIO_BASE+r['audio'] if r.get('audio') else ''
+        cards.extend((dict(pair=i,lang='zh',word=t['zh']),
+                      dict(pair=i,lang='hak',word=r['word'],roman=r['roman'],notation=r['notation'],audio=audio)))
+        review.append(dict(zh=t['zh'],word=r['word'],roman=r['roman'],notation=r['notation'],audio=audio,
+            url=url_for('language.cards',dialect=dialect,focus=t['id'],_anchor='word-'+t['id'])))
+    RNG.shuffle(cards)
+    # Every pair is one Mandarin card and one Hakka card. All positions are shuffled.
+    return dict(cards=cards,review=review)
+
+def memory_page():
+    config=memory_config({});data=None;message=None;status=200
+    try:
+        config=memory_config(request.args)
+        data=memory_round(config)
+    except ValueError as exc:
+        message=str(exc);status=400
+    return render_template('memory_game.html',game=GAMES['hakka'],config=config,
+        dialects=DIALECTS,themes=CARD_THEMES,difficulties=MEMORY_DIFFICULTIES,data=data,message=message),status
+
 def cooking_page():
     selections=[[] for _ in RECIPES];answers=['']*len(RECIPES)
     score=None;error=None;status=200
@@ -280,7 +317,9 @@ def catalogue():
 def play(key):
     game=GAMES.get(key)
     if game is None: abort(404)
-    if key=='hakka':return pair_page()
+    if key=='hakka':
+        if request.method=='POST' or request.args.get('classic')=='1':return pair_page()
+        return memory_page()
     if key=='cooking':
         if request.method=='GET' and request.args.get('classic')!='1':
             return render_template('restaurant_pixel.html',game=game)

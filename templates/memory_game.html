@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}客語配對王｜走近造橋{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('static',filename='memory-game.css') }}?v=3.7.4">
+<div class="memory-page">
+  <nav class="memory-nav"><a href="{{ url_for('games.catalogue') }}">← 文化遊樂園</a><a href="{{ url_for('games.play',key='hakka',classic=1) }}">舊版文字／聽音配對 →</a></nav>
+  <header class="memory-heading"><div><h1>客語配對王</h1><p>翻開兩張牌，找出意思相同的華語和客語。</p></div><span class="memory-emblem" aria-hidden="true">客<span>語</span></span></header>
+  <form method="get" class="memory-settings" action="{{ url_for('games.play',key='hakka') }}">
+    <fieldset><legend>選擇難度</legend><div class="memory-levels">
+      {% for count,name in difficulties.items() %}<label class="memory-level"><input type="radio" name="cards" value="{{ count }}" {% if config.cards==count %}checked{% endif %}><span><strong>{{ name }}</strong><small>{{ count }} 張 · {{ count//2 }} 對</small></span></label>{% endfor %}
+    </div></fieldset>
+    <div class="memory-selects"><label>客語腔調<select name="dialect">{% for d,label in dialects.items() %}<option value="{{ d }}" {% if config.dialect==d %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label>詞彙主題<select name="theme"><option value="">全部主題</option>{% for theme in themes %}<option value="{{ theme }}" {% if config.theme==theme %}selected{% endif %}>{{ theme }}</option>{% endfor %}</select></label>
+      <button type="submit" class="memory-primary">開始新局</button>
+    </div>
+  </form>
+  {% if message %}<p class="notice" role="alert">{{ message }}</p>{% endif %}
+  {% if data %}
+  <section id="memory-game" class="memory-arena" aria-label="客語翻牌">
+    <div class="memory-bar"><div><span>已配對</span><strong id="mem-count">0 / {{ config.cards//2 }}</strong></div><div><span>翻牌回合</span><strong id="mem-moves">0</strong></div><div><span>正確率</span><strong id="mem-accuracy">—</strong></div><div><span>用時</span><strong id="mem-time">00:00</strong></div></div>
+    <progress id="mem-progress" max="{{ config.cards//2 }}" value="0" aria-label="已配對進度"></progress>
+    <div class="memory-tabletop">
+      <div class="memory-board-heading"><h2>{{ difficulties[config.cards] }} · {{ dialects[config.dialect] }} · {{ config.cards }} 張牌</h2><div class="memory-legend"><span>華語</span><span>客語</span></div></div>
+      <div class="memory-board cards-{{ config.cards }}" id="mem-board" aria-label="{{ config.cards }} 張記憶卡牌">
+        {% for card in data.cards %}<button type="button" class="mem-card" data-card="{{ loop.index0 }}" aria-label="第 {{ loop.index }} 張，蓋牌" aria-pressed="false"><span class="mem-inner"><span class="mem-back" aria-hidden="true"><span class="mem-motif">✦</span><span class="mem-back-text">客語配對王</span></span><span class="mem-front" aria-hidden="true"></span></span></button>{% endfor %}
+      </div>
+      <div class="memory-controls"><p class="mem-status" id="mem-status" role="status" aria-live="polite">選擇任意一張牌，開始配對。</p><button type="button" id="mem-speak" class="memory-secondary" disabled>播放客語發音</button><button type="button" id="mem-reset" class="memory-secondary">重新洗牌</button></div>
+      <p class="memory-instruction">配對成功的卡牌會保持翻開；配錯則自動蓋回。不限時，慢慢記住詞彙的位置。</p>
+    </div>
+    <div id="mem-result" class="memory-result" hidden><h2 tabindex="-1" id="mem-result-title">全部配對成功！</h2><p id="mem-result-text"></p><div class="memory-result-actions"><a class="memory-primary" href="{{ url_for('games.play',key='hakka',dialect=config.dialect,theme=config.theme,cards=config.cards) }}">再挑戰一局</a><a class="memory-secondary" href="{{ url_for('games.catalogue') }}">回遊樂園</a></div><h3>本輪詞彙複習</h3><div id="mem-review" class="mem-review"></div></div>
+  </section>
+  <noscript><p class="notice">翻牌遊戲需要啟用 JavaScript。也可使用<a href="{{ url_for('games.play',key='hakka',classic=1) }}">舊版文字配對</a>。</p></noscript>
+  <script id="mem-data" type="application/json">{{ data|tojson }}</script>
+  <script defer src="{{ url_for('static',filename='memory-game.js') }}?v=3.7.4"></script>
+  {% endif %}
+  <details class="memory-source"><summary>學習資料和使用說明</summary><p>沿用本站既有客語詞卡資料。客語牌展示客語文字及拼音；符合官方音檔的詞彙可聆聽發音。音檔若無法載入，仍可正常翻牌配對。遊戲分數及用時只記錄於本頁，不會自動發放小紅花或評測發音。</p><ul>{% for label,url in game.sources %}<li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}<li>教育部臺灣客語辭典音源：<a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener noreferrer">CC BY-ND 3.0 臺灣</a></li></ul></details>
+</div>
+{% endblock %}

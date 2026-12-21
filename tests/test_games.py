@@ -1,9 +1,9 @@
-"""V3.7.3 game grading, form boundaries, and classroom integration."""
+"""V3.7.4 game grading, form boundaries, and classroom integration."""
 import unittest
 from werkzeug.datastructures import MultiDict
 from database import db,q
 from games import (STEP_IDS,TEA_QUESTIONS,KILN_QUESTIONS,RECIPES,evaluate,grade_cooking,
-                   new_round,grade_pairs,load_round,serializer,pair_config,LETTERS)
+                   new_round,grade_pairs,load_round,serializer,pair_config,LETTERS,memory_config,memory_round)
 from language_data import CARD_TERMS,DIALECTS
 from language import normalized
 import re,html
@@ -46,14 +46,14 @@ class TestGameRoutes(unittest.TestCase):
             r=self.client.get(path)
             self.assertEqual(r.status_code,200)
             self.assertEqual(r.headers.get('Cache-Control'),'no-store')
-            self.assertIn('V3.7.3',r.get_data(as_text=True))
+            self.assertIn('V3.7.4',r.get_data(as_text=True))
         html=self.client.get('/info/games').get_data(as_text=True)
         self.assertIn('href="/games/tea"',html)
         self.assertIn('/static/tea-pixel-preview.png',html)
         self.assertIn('href="/games/charcoal"',html)
         self.assertIn('href="/games/cooking"',html)
         self.assertIn('href="/games/hakka"',html)
-        self.assertNotIn('V3.7.3 預留',html)
+        self.assertNotIn('V3.7.4 預留',html)
         self.assertEqual(self.client.get('/games/unknown').status_code,404)
         self.assertEqual(self.client.get('/info/walk').status_code,200)
 
@@ -242,9 +242,44 @@ class TestV37Routes(unittest.TestCase):
             self.assertNotIn('<script>x</script>',r.get_data(as_text=True))
         self.assertEqual(self.flowers(),0)
     
+    def test_memory_routes_and_difficulty(self):
+        import json
+        for c in (self.client,self.t1,self.s1):
+            r=c.get('/games/hakka')
+            self.assertEqual(r.status_code,200)
+            page=r.get_data(as_text=True)
+            self.assertEqual(page.count('data-card='),6)
+            self.assertIn('記憶',page)
+            self.assertIn('memory-game.js',page)
+            self.assertIn('/games/hakka?classic=1',page)
+        for d in DIALECTS:
+            for n in (6,12,18,24):
+                r=self.client.get(f'/games/hakka?dialect={d}&cards={n}')
+                self.assertEqual(r.status_code,200)
+                page=r.get_data(as_text=True)
+                self.assertEqual(page.count('data-card='),n)
+                data=json.loads(re.search(r'<script id="mem-data" type="application/json">(.*?)</script>',page,re.S).group(1))
+                self.assertEqual(len(data['cards']),n)
+                self.assertEqual(len(data['review']),n//2)
+                for pair in range(n//2):
+                    self.assertEqual({x['lang'] for x in data['cards'] if x['pair']==pair},{'zh','hak'})
+                self.assertEqual(len({x['word'] for x in data['cards'] if x['lang']=='zh'}),n//2)
+                self.assertEqual(len({x['word'] for x in data['cards'] if x['lang']=='hak'}),n//2)
+                self.assertTrue(all(x.get('roman') for x in data['cards'] if x['lang']=='hak'))
+        for query in ('cards=1','cards=999','dialect=bad','theme=bad'):
+            self.assertEqual(self.client.get('/games/hakka?'+query).status_code,400)
+        r=self.client.get('/games/hakka?dialect=zhaoan&theme=地方與文化&cards=24')
+        self.assertIn(r.status_code,(200,400))
+        if r.status_code==400:self.assertIn('詞彙不足',r.get_data(as_text=True))
+        for file in ('memory-game.css','memory-game.js'):
+            r=self.client.get('/static/'+file)
+            self.assertEqual(r.status_code,200)
+            r.close()
+        self.assertEqual(self.flowers(),0)
+
     def test_hakka_text_audio_and_scoring(self):
         for mode in ('text','audio'):
-            token,data,page=self.token_for(self.s1,f'/games/hakka?dialect=hailu&mode={mode}&size=6')
+            token,data,page=self.token_for(self.s1,f'/games/hakka?classic=1&dialect=hailu&mode={mode}&size=6')
             self.assertEqual(data['mode'],mode)
             self.assertEqual(data['size'],6)
             self.assertIn('海陸腔',page)
@@ -261,7 +296,7 @@ class TestV37Routes(unittest.TestCase):
         self.assertEqual(self.flowers(),0)
 
     def test_hakka_signed_round_and_strict_forms(self):
-        token,data,page=self.token_for(self.client,'/games/hakka')
+        token,data,page=self.token_for(self.client,'/games/hakka?classic=1')
         good={f'p{i}':LETTERS[data['right'].index(x)] for i,x in enumerate(data['left'])}
         for bad in ['invalid','',token[:-3]+'xxx']:
             self.assertEqual(self.post(self.client,'/games/hakka',round=bad,**good).status_code,400)
@@ -271,7 +306,7 @@ class TestV37Routes(unittest.TestCase):
         for override in ({'p0':['A','B']},{'p0':'X'},{'p0':'','p1':'A'},{'p0':'A','p1':'A'}):
             self.assertEqual(self.post(self.client,'/games/hakka',round=token,**dict(good,**override)).status_code,400)
         self.assertEqual(self.client.post('/games/hakka',data=dict(round=token,**good)).status_code,400)
-        r=self.client.get('/games/hakka?dialect=zhaoan&mode=audio&theme=地方與文化&size=8')
+        r=self.client.get('/games/hakka?classic=1&dialect=zhaoan&mode=audio&theme=地方與文化&size=8')
         self.assertEqual(r.status_code,400)
         self.assertIn('詞彙不足',r.get_data(as_text=True))
-        self.assertEqual(self.client.get('/games/hakka?size=42').status_code,400)
+        self.assertEqual(self.client.get('/games/hakka?classic=1&size=42').status_code,400)

@@ -535,3 +535,11 @@ select:focus-visible { outline: 3px solid #b66c32; outline-offset: 3px; }
 .game-art-tea .game-pixel-preview{display:block;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
 .game-art-charcoal .game-pixel-preview{display:block;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
 .game-art-cooking .game-pixel-preview{display:block;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
+
+/* V3.7.4 memory-card catalogue artwork */
+.memory-thumbnail{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:0;background:radial-gradient(ellipse at 28% 10%,#f8e4af,#d5dac3 55%,#86a69a);overflow:hidden}
+.memory-thumbnail>span{width:23%;height:67%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;border:3px solid #f9eacb;border-radius:10px;color:#3e4037;background:#fff9e8;box-shadow:0 5px 0 #3f645a55;font-size:clamp(15px,2.3vw,29px);font-weight:900;transform:rotate(-12deg)}
+.memory-thumbnail .memory-thumb-back{background:#375f58;color:#ecd09b;outline:2px solid #375f58;font-size:2.6rem}
+.memory-thumbnail .memory-thumb-zh{transform:rotate(1deg);border-color:#c5d1b5;margin-left:-2%}
+.memory-thumbnail .memory-thumb-hak{transform:rotate(12deg);border-color:#d9b578;margin-left:-2%}
+.memory-thumbnail small{font-size:.55em;font-weight:700;color:#686855}

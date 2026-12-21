@@ -1,26 +1,26 @@
-# 走近造橋 V3.7.3｜我是小廚神 · 2D 像素餐館
+# 走近造橋 V3.7.4｜客語配對王 · 記憶翻牌
 
-**此 ZIP 是 V3.7.2 的增量更新包，不是新安裝包。** 已部署 V3.7.2 後方可直接更新。不移除原有帳號、班級、圖書館、詞卡、創作、地方走讀與其他三款遊戲。
+本 ZIP 是 **V3.7.3 的增量更新**，共 14 個檔案。先確認 V3.7.3 已部署；本更新保留所有原有資料庫、帳號、班級、數位圖書館、詞卡、創作、360 預留介面與另外三款遊戲。
 
-## GitHub / Render 更新流程
+## GitHub / Render 更新
 
-1. 確認上一版是 V3.7.2，記錄 GitHub main 最新成功部署的 commit。
-2. 解壓縮本 ZIP，確認共 16 個檔案。上傳全部檔案與資料夾內容，保留 docs、static、templates、tests 結構，不要上傳 ZIP 本身或額外的外層資料夾。
-3. 開啟 https://github.com/3465903351/zaoqiao-community/upload/main
-4. Commit message：`V3.7.3 Rebuild pixel restaurant game`。選擇 Commit directly to the main branch（若有分支保護，依規定建立 PR），按 Commit changes。
-5. 到 https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0 檢查自動部署成功。
-6. 進入 https://zaoqiao-community.onrender.com/games/cooking 測試，首頁頁尾應顯示 V3.7.3。必要時按 Ctrl+F5 重整。
+1. 記錄 V3.7.3 已成功部署的 GitHub commit。
+2. 下載並解壓縮 ZIP，將全部 14 個檔案按照原有資料夾結構上傳到 https://github.com/3465903351/zaoqiao-community/upload/main 。不要上傳 ZIP 本身或外層資料夾，也不要刪除舊有其他檔案。
+3. Commit message：`V3.7.4 Rebuild Hakka memory matching game`。選擇 Commit directly to the main branch（如有分支保護，依規定建立 PR），點選 Commit changes。
+4. 到 https://dashboard.render.com/web/srv-dcgf330473hc73a3t5l0 檢查自動部署成功。
+5. 開啟 https://zaoqiao-community.onrender.com/games/hakka ，確認預設 6 張蓋牌和頁尾 V3.7.4；必要時按 Ctrl+F5 重新整理。
 
-本版不需 API 金鑰、不需新增依賴、不需調整資料庫欄位或 Render 環境變數。
+不需 API 金鑰、新套件、資料表變更或 Render 環境變數。
 
-## 遊戲玩法
-- 顧客排隊，每次顯示一張當前訂單，另預覽兩位等待顧客。
-- 客家草粿（艾草粄）、炒粄條、閩南風味滷肉飯及蚵仔煎，16 種食材，4 種烹調工具。
-- 拖曳食材至備料區，依訂單選擇工具，觀看烹調動畫，將料理拖至出餐口。可用手機觸控、先選食材再點區域或鍵盤操作。
-- 練習模式 4 張訂單、不限時；尖峰挑戰 6 張隨機排列訂單、每位等待 50 秒（動畫期間與頁面隱藏時暫停）。
-- 正確出餐、連續出餐、時間獎勵；錯誤提示不消耗食材；顧客超時離開。
-- 保留舊版配料與測驗：`/games/cooking?classic=1`。
-- 原創像素圖形；料理流程是教育性模擬，非完整食譜。不同飲食文化也有交融。
-- 成績存於本頁，重整或重玩即重置；不會自動發小紅花或儲存排行榜。
+## 遊戲
+- 預設入門 6 張（3 對），初級 12 張（6 對）、進階 18 張（9 對）、高手 24 張（12 對）。
+- 六種客語腔調、詞彙主題，按開始新局抽取可用且不同的詞彙、洗牌。
+- 一組一張華語、一張客語（客語字詞及拼音）；配對成功保持翻開，配錯兩張約 1.15 秒自動蓋回。
+- 配對數、回合數、正確率與用時即時統計。不限時，從第一次翻牌開始計時。
+- 支援手機觸控與鍵盤；具有官方音檔對應的客語牌可播放發音。
+- 完成後列出本輪詞彙與原詞卡連結；按再挑戰一局重新抽牌。
+- 舊版文字與聽音配對仍可使用：`/games/hakka?classic=1`。
+- 音檔依賴官方外部網站；沒有對應音檔或暫時載入失敗，不影響文字配對。
+- 不保存分數、用時或排行榜，不會自動發放小紅花。
 
-完整功能及驗收方式：`docs/v3.7.3.md`。
+詳細驗收：`docs/v3.7.4.md`。
