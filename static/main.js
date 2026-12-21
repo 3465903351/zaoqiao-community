@@ -215,3 +215,115 @@
     }
   });
 })();
+
+/* V3.7 virtual market: original ingredient-selecting game. */
+(() => {
+  const form=document.getElementById('cooking-game');
+  if(!form)return;
+  const orders=Array.from(form.querySelectorAll('[data-cooking-order]'));
+  const nav=document.getElementById('cooking-nav'), submit=document.getElementById('cooking-submit');
+  const back=document.getElementById('cooking-back'), next=document.getElementById('cooking-next');
+  const status=document.getElementById('cooking-status'), meter=document.getElementById('cooking-meter');
+  let current=0;
+  function items(order){return Array.from(order.querySelectorAll('input[type=checkbox]'));}
+  function selected(order){return items(order).filter(x=>x.checked);}
+  function refresh(order){
+    const choices=selected(order),need=Number(order.dataset.count);
+    order.querySelector('.kitchen-count').textContent=choices.length+' / '+need+' 種';
+    order.querySelector('.basket-items').textContent=choices.length?choices.map(x=>x.dataset.label).join('、'):'食材籃還是空的。';
+    items(order).forEach(el=>{el.disabled=!el.checked&&choices.length>=need;});
+  }
+  function show(i,focus=false){
+    current=Math.min(orders.length-1,Math.max(0,i));
+    orders.forEach((o,j)=>o.hidden=current!==j);
+    back.disabled=current===0;next.hidden=current===orders.length-1;
+    submit.hidden=current!==orders.length-1;meter.value=current+1;
+    document.getElementById('cooking-progress').textContent='第 '+(current+1)+' / '+orders.length+' 道';
+    status.textContent='';
+    if(focus)orders[current].querySelector('input:not(:disabled)')?.focus();
+  }
+  function check(order){
+    if(selected(order).length!==Number(order.dataset.count))return '請選滿指定數量的食材。';
+    if(!order.querySelector('input[type=radio]:checked'))return '請回答這道料理的文化問題。';
+    return '';
+  }
+  orders.forEach(order=>{
+    refresh(order);
+    order.addEventListener('change',()=>{refresh(order);status.textContent='';});
+  });
+  back.addEventListener('click',()=>show(current-1,true));
+  next.addEventListener('click',()=>{const error=check(orders[current]);if(error){status.textContent=error;return;}show(current+1,true);});
+  form.noValidate=true;
+  form.addEventListener('submit',event=>{
+    const missing=orders.findIndex(o=>check(o));
+    if(missing>=0){
+      event.preventDefault();show(missing,true);status.textContent=check(orders[missing]);
+    }
+  });
+  nav.hidden=false;
+  const missing=orders.findIndex(o=>check(o));
+  show(missing<0?0:missing);
+})();
+
+/* V3.7 pairing: native selects are submitted and graded by Flask.
+ * The enhanced buttons are keyboard-operable and never decide correctness.
+ */
+(() => {
+  const form=document.getElementById('pair-game');
+  if(!form)return;
+  const rows=Array.from(form.querySelectorAll('[data-pair-row]'));
+  const selects=rows.map(row=>row.querySelector('select'));
+  const left=rows.map(row=>row.querySelector('[data-pair-left]'));
+  const remove=rows.map(row=>row.querySelector('[data-pair-remove]'));
+  const right=Array.from(form.querySelectorAll('[data-pair-right]'));
+  const letters=right.map(b=>b.dataset.pairRight);
+  const status=document.getElementById('pair-status'),meter=document.getElementById('pair-progress');
+  const count=document.getElementById('pair-count'),reset=document.getElementById('pair-reset');
+  let active=-1;
+  const seen=new Set();
+  selects.forEach(s=>{if(!letters.includes(s.value)||seen.has(s.value))s.value='';else seen.add(s.value);});
+  function refresh(){
+    const values=selects.map(s=>s.value),done=values.filter(Boolean).length;
+    left.forEach((b,i)=>{
+      b.setAttribute('aria-pressed',String(active===i));
+      b.querySelector('.pair-assigned').textContent=values[i]?'已配 '+values[i]:'未配對';
+      remove[i].disabled=!values[i];
+    });
+    right.forEach(b=>{
+      const i=values.indexOf(b.dataset.pairRight);
+      b.disabled=active<0||(i>=0&&i!==active);
+      b.setAttribute('aria-pressed',String(active>=0&&i===active));
+      b.textContent=i>=0?'已配第 '+(i+1)+' 張':'選擇 '+b.dataset.pairRight;
+      b.closest('[data-pair-right-card]').classList.toggle('is-paired',i>=0);
+    });
+    meter.value=done;count.textContent=done+' / '+rows.length+' 組';
+    reset.disabled=done===0&&active<0;
+  }
+  left.forEach((button,i)=>button.addEventListener('click',()=>{
+    active=i;refresh();status.textContent='已選第 '+(i+1)+' 張華語卡，請選擇一張客語卡。';
+  }));
+  right.forEach(button=>button.addEventListener('click',()=>{
+    if(active<0||button.disabled)return;
+    const i=active;selects[i].value=button.dataset.pairRight;active=-1;refresh();
+    status.textContent='已連接第 '+(i+1)+' 張與客語卡 '+button.dataset.pairRight+'。';
+    left[i].focus();
+    if(selects.every(s=>s.value))status.textContent='全部配對完成，可以提交答案。';
+  }));
+  remove.forEach((button,i)=>button.addEventListener('click',()=>{
+    selects[i].value='';active=i;refresh();status.textContent='已解除第 '+(i+1)+' 張配對，請重新選擇。';left[i].focus();
+  }));
+  reset.addEventListener('click',()=>{
+    selects.forEach(s=>s.value='');active=-1;refresh();status.textContent='已清空，請重新選擇華語卡。';left[0]?.focus();
+  });
+  rows.forEach(row=>row.querySelector('.pair-native').hidden=true);
+  [...left,...remove,...right,reset].forEach(b=>b.hidden=false);
+  selects.forEach(s=>s.required=false);form.noValidate=true;
+  form.addEventListener('submit',event=>{
+    const missing=selects.findIndex(s=>!s.value);
+    if(missing>=0||new Set(selects.map(s=>s.value)).size!==selects.length){
+      event.preventDefault();active=missing>=0?missing:0;refresh();
+      status.textContent='請完成全部配對，每張客語卡只能配一次。';left[active].focus();
+    }
+  });
+  refresh();
+})();

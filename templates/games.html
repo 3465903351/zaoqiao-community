@@ -12,20 +12,35 @@
   <div class="game-library">
   {% for slug,item in games.items() %}
     <article class="paper game-tile">
-      <div class="game-art game-art-{{ slug }}" aria-hidden="true"><div class="game-landscape"></div><span class="game-art-icon">{{ item.icon }}</span>{% if slug=='tea' %}<span class="game-art-small">🍃</span>{% else %}<span class="game-art-small">🌳</span>{% endif %}</div>
+      <div class="game-art game-art-{{ slug }}" aria-hidden="true"><div class="game-landscape"></div><span class="game-art-icon">{{ item.icon }}</span>{% if slug=='tea' %}<span class="game-art-small">🍃</span>{% elif slug=='charcoal' %}<span class="game-art-small">🌳</span>{% elif slug=='cooking' %}<span class="game-art-small">🥟</span>{% else %}<span class="game-art-small">🎧</span>{% endif %}</div>
       <div class="game-tile-body"><div class="game-tag">{{ item.tag }} · {{ item.duration }}</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p><a class="button" href="{{ url_for('games.play',key=slug) }}">開始挑戰 →</a></div>
     </article>
   {% endfor %}
   </div>
 </section>
 <section class="paper detail-section"><h2>課堂共學</h2><p>老師可把遊戲指定為班級教材，學生遊玩後繳交心得；由老師審核發放小紅花。遊戲分數本身不會自動發放獎勵。</p>{% if identity and identity.role in ('teacher','student') %}<a class="button secondary" href="{{ url_for('classroom.dashboard') }}">前往班級 →</a>{% elif not identity %}<a class="button secondary" href="{{ url_for('login') }}">登入學習身分 →</a>{% endif %}</section>
-<section class="detail-section"><h2>下一批遊戲</h2><div class="detail-grid"><article class="paper"><h3>客家小廚神</h3><p>V3.7 預留：客家料理與地方農產。</p></article><article class="paper"><h3>客語配對王</h3><p>V3.7 預留：詞彙與語音配對。</p></article></div></section>
+
 {% else %}
 <section class="page-hero tone-{{ game.tone }} game-hero">
   <div><p class="eyebrow">{{ game.tag }} · {{ game.duration }}</p><h1>{{ game.title }}</h1><p>{{ game.description }}</p></div>
   <div class="game-hero-icon" aria-hidden="true">{{ game.icon }}</div>
 </section>
 {% if error %}<div class="notice" role="alert">{{ error }}</div>{% endif %}
+{% if key=='hakka' %}
+<section class="paper detail-section pair-settings">
+  <h2>設定配對挑戰</h2>
+  <form method="get" action="{{ url_for('games.play',key='hakka') }}">
+    <div class="pair-settings-grid">
+      <label>客語腔調<select name="dialect">{% for d,label in dialects.items() %}<option value="{{ d }}" {% if config.dialect==d %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label>模式<select name="mode"><option value="text" {% if config.mode=='text' %}selected{% endif %}>華語 → 客語文字</option><option value="audio" {% if config.mode=='audio' %}selected{% endif %}>華語 → 客語聽音</option></select></label>
+      <label>詞彙主題<select name="theme"><option value="">全部主題</option>{% for name in themes %}<option value="{{ name }}" {% if config.theme==name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+      <label>難度<select name="size">{% for n in sizes %}<option value="{{ n }}" {% if config.size==n %}selected{% endif %}>{{ {4:'入門',6:'進階',8:'挑戰'}[n] }} · {{ n }} 組</option>{% endfor %}</select></label>
+    </div>
+    <button class="button" type="submit">開始新一局 →</button>
+  </form>
+  <p class="muted">只抽取本站詞卡已核對的腔調及詞彙；聽音模式只抽有官方音檔對應的詞卡。若主題詞彙不足，請降低組數或選全部主題。</p>
+</section>
+{% endif %}
 {% if score %}
 <section class="paper detail-section game-score" id="game-result">
   <div class="game-score-main"><span class="game-score-icon" aria-hidden="true">{{ '🏆' if score.complete else '🌱' }}</span><div><h2>{{ '恭喜全對！' if score.complete else '完成挑戰！' }}</h2><p>{{ '你已掌握這次挑戰的文化知識。' if score.complete else '看看回饋，學習後再挑戰一次。' }}</p></div><strong class="game-score-number">{{ score.hits }} / {{ score.total }}<small>{{ score.percent }} 分</small></strong></div>
@@ -35,12 +50,66 @@
     {% for item in score.steps %}<li class="{{ 'game-correct' if item.ok else 'game-incorrect' }}"><strong>{{ '答對' if item.ok else '再複習' }}｜{{ item.selected }}</strong>{% if not item.ok %}<p>這一格應為：{{ item.correct }}</p>{% endif %}</li>{% endfor %}
     </ol>
   {% endif %}
-  <h3>文化知識回饋</h3><div class="game-review-list">
-    {% for item in score.details %}<article class="{{ 'game-correct' if item.ok else 'game-incorrect' }}"><strong>{{ '答對' if item.ok else '再複習' }}｜{{ item.title }}</strong><p>你的選擇：{{ item.selected }}{% if not item.ok %}<br>正確答案：{{ item.correct }}{% endif %}</p><p>{{ item.explanation }}</p></article>{% endfor %}
+  <h3>{{ '詞彙配對回饋' if key=='hakka' else '各關學習回饋' }}</h3><div class="game-review-list">
+    {% for item in score.details %}<article class="{{ 'game-correct' if item.ok else 'game-incorrect' }}"><strong>{{ '答對' if item.ok else '再複習' }}｜{{ item.title }}</strong><p>你的選擇：{{ item.selected }}{% if not item.ok %}<br>正確答案：{{ item.correct }}{% endif %}</p><p>{{ item.explanation }}</p>{% if key=='hakka' %}{% if item.reading.audio %}<div class="audio-word pair-result-audio"><audio controls preload="none" src="{{ audio_base }}{{ item.reading.audio }}" aria-label="{{ item.reading.word }} 官方發音"></audio><p class="muted audio-error" hidden>目前無法播放，請前往官方辭典。</p></div>{% endif %}<a href="{{ url_for('language.cards',dialect=config.dialect,focus=item.term.id) }}#word-{{ item.term.id }}">複習這張詞卡 →</a>{% endif %}</article>{% endfor %}
   </div>
-  <div class="game-reflection"><h3>學習心得</h3><p>說說這次學到的工藝、文化或安全知識。可把分數與心得一起寫入老師指定的班級任務。</p><p class="game-result-summary">本次挑戰：{{ game.title }}，答對 {{ score.hits }}/{{ score.total }}，{{ score.percent }} 分。</p><p class="muted">分數只代表此次學習結果，不會存檔或自動換取小紅花。</p></div>
-  <div class="game-actions"><a class="button" href="{{ url_for('games.play',key=key) }}">再玩一次</a><a class="button secondary" href="{{ url_for('games.catalogue') }}">其他遊戲</a>{% if identity and identity.role in ('student','teacher') %}<a class="button secondary" href="{{ url_for('classroom.dashboard') }}">前往班級任務</a>{% endif %}</div>
+  <div class="game-reflection"><h3>學習心得</h3><p>{{ '說說剛學到的客語詞彙、讀音或配對心得。' if key=='hakka' else '說說這次學到的工藝、文化或安全知識。' }}可把分數與心得一起寫入老師指定的班級任務。</p><p class="game-result-summary">本次挑戰：{{ game.title }}，答對 {{ score.hits }}/{{ score.total }}，{{ score.percent }} 分。</p><p class="muted">分數只代表此次學習結果，不會存檔或自動換取小紅花。</p></div>
+  <div class="game-actions"><a class="button" href="{{ url_for('games.play',key=key,dialect=config.dialect,mode=config.mode,theme=config.theme,size=config.size) if key=='hakka' else url_for('games.play',key=key) }}">再玩一次</a><a class="button secondary" href="{{ url_for('games.catalogue') }}">其他遊戲</a>{% if identity and identity.role in ('student','teacher') %}<a class="button secondary" href="{{ url_for('classroom.dashboard') }}">前往班級任務</a>{% endif %}</div>
 </section>
+{% elif key=='hakka' %}
+{% if token %}
+<form method="post" action="{{ url_for('games.play',key='hakka') }}" id="pair-game" class="paper detail-section">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="round" value="{{ token }}">
+  <div class="section-head"><h2>{{ dialects[config.dialect] }} · {{ '聽音配對' if config.mode=='audio' else '文字配對' }}</h2><span id="pair-count" class="game-progress-label">{{ config.size }} 組</span></div>
+  <p class="muted">先選一張華語卡，再選右側客語卡（{{ '先聽發音' if config.mode=='audio' else '閱讀文字及拼音' }}）。全部連好再交卷，可解除或修改配對。未啟用互動時，直接在華語卡的選單選擇對應英文字母。</p>
+  <progress id="pair-progress" max="{{ config.size }}" value="0" aria-label="配對完成進度"></progress>
+  <div class="pair-board">
+    <div class="pair-column"><h3>華語卡</h3>
+      {% for term in left %}{% set i=loop.index0 %}
+      <article class="pair-left-card" data-pair-row="{{ i }}">
+        <label class="pair-native"><strong>{{ loop.index }}. {{ term.zh }}</strong><select name="p{{ i }}" required aria-label="{{ term.zh }} 的對應客語卡"><option value="">選擇客語卡</option>{% for r in right %}<option value="{{ r.letter }}" {% if i < answers|length and answers[i]==r.letter %}selected{% endif %}>{{ r.letter }}</option>{% endfor %}</select></label>
+        <button class="pair-left" type="button" data-pair-left="{{ i }}" aria-pressed="false" hidden><span class="pair-id">{{ loop.index }}</span><strong>{{ term.zh }}</strong><span class="pair-assigned">未配對</span></button>
+        <button class="button secondary compact pair-remove" type="button" data-pair-remove="{{ i }}" hidden aria-label="解除 {{ term.zh }} 的配對">解除配對</button>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="pair-column"><h3>客語卡</h3>
+      {% for r in right %}
+      <article class="pair-right-card" data-pair-right-card="{{ r.letter }}">
+        <div class="pair-right-head"><span class="pair-letter">{{ r.letter }}</span><div>{% if config.mode=='text' %}<strong lang="hak">{{ r.reading.word }}</strong><div class="muted" lang="hak-Latn">{{ r.reading.roman }} <small>{{ r.reading.notation }}</small></div>{% else %}<strong>聽音卡 {{ r.letter }}</strong>{% endif %}</div></div>
+        {% if r.reading.audio %}<div class="audio-word"><audio controls preload="none" src="{{ audio_base }}{{ r.reading.audio }}" aria-label="客語卡 {{ r.letter }} 官方發音"></audio><p class="muted audio-error" role="status" hidden>音檔暫時無法播放，請查看文字提示或改選文字模式。</p></div>{% endif %}
+        {% if config.mode=='audio' %}<details class="pair-hint"><summary>查看文字提示</summary><p lang="hak">{{ r.reading.word }} · {{ r.reading.roman }} <small>{{ r.reading.notation }}</small></p></details>{% endif %}
+        <button class="button secondary compact pair-choose" type="button" data-pair-right="{{ r.letter }}" aria-pressed="false" hidden>選擇 {{ r.letter }}</button>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="pair-footer"><p id="pair-status" role="status" class="muted">請選擇與每張華語卡對應的客語卡。</p><div class="game-actions"><button type="submit" class="button">完成配對，查看成果 →</button><button type="button" class="button secondary" id="pair-reset" hidden>清空配對</button><a class="button secondary" href="{{ url_for('games.catalogue') }}">離開遊戲</a></div></div>
+  <p class="muted">官方音源：<a href="https://hakkadict.moe.edu.tw/" target="_blank" rel="noopener noreferrer">教育部臺灣客語辭典</a> · <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener noreferrer">CC BY-ND 3.0 臺灣</a>。聽音卡提供學習提示，分數僅根據配對結果，不評測發音。</p>
+</form>
+{% endif %}
+{% elif key=='cooking' %}
+<form method="post" action="{{ url_for('games.play',key='cooking') }}" id="cooking-game" class="detail-section">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="paper kitchen-game">
+    <div class="section-head"><h2>我的料理訂單</h2><span id="cooking-progress" class="muted">共三道料理</span></div>
+    <progress id="cooking-meter" max="{{ recipes|length }}" value="1" aria-label="料理訂單進度"></progress>
+    <p>每一道訂單選出指定數量的代表性食材，再回答文化問題。可返回修改，不需要真實刀具、爐火或食材。</p>
+    {% for recipe in recipes %}{% set i=loop.index0 %}
+    <fieldset class="game-question kitchen-order" data-cooking-order="{{ i }}" data-count="{{ recipe.count }}">
+      <legend>{{ recipe.title }}</legend>
+      <div class="game-scene kitchen-scene"><span aria-hidden="true">{{ recipe.icon }}</span><p>{{ recipe.scene }}</p></div>
+      <div class="section-head kitchen-head"><h3>食材市場</h3><strong class="kitchen-count">選擇 {{ recipe.count }} 種</strong></div>
+      <div class="ingredient-grid">{% for id,icon,label in recipe.ingredients %}<label class="ingredient-card"><input type="checkbox" name="ingredient{{ i }}" value="{{ id }}" data-label="{{ label }}" {% if id in selections[i] %}checked{% endif %}><span class="ingredient-icon" aria-hidden="true">{{ icon }}</span><strong>{{ label }}</strong></label>{% endfor %}</div>
+      <div class="kitchen-basket"><div aria-hidden="true">🛒</div><div><strong>我的食材籃</strong><p class="basket-items muted">勾選所需食材。</p></div></div>
+      <h3>{{ recipe.prompt }}</h3>
+      <div class="game-options">{% for id,label in recipe.options %}<label class="game-option"><input type="radio" name="q{{ i }}" value="{{ id }}" required {% if answers[i]==id %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
+    </fieldset>
+    {% endfor %}
+    <div id="cooking-nav" class="game-actions" hidden><button type="button" class="button secondary" id="cooking-back">← 上一道</button><button type="button" class="button" id="cooking-next">完成備料，下一道 →</button><p id="cooking-status" class="muted" role="status"></p></div>
+    <div id="cooking-submit" class="game-actions"><button type="submit" class="button">完成料理，查看成果 →</button><a class="button secondary" href="{{ url_for('games.catalogue') }}">離開遊戲</a></div>
+  </section>
+</form>
 {% else %}
 <form method="post" action="{{ url_for('games.play',key=key) }}" id="culture-game" data-game="{{ key }}" class="detail-section">
   <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -76,6 +145,6 @@
   </section>
 </form>
 {% endif %}
-<section class="paper detail-section"><h2>認識真實文化</h2><p>本遊戲採簡化教學情境，工法因時代、家庭及師傅而異。來源：</p><ul>{% for label,link in game.sources %}<li><a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a></li>{% endfor %}</ul>{% if key=='charcoal' %}<p>實地觀察須遵守場地規定。勿接觸運作中炭窯、煙氣或自行燒炭。</p>{% endif %}</section>
+<section class="paper detail-section"><h2>認識真實文化</h2><p>{{ '客語詞彙及音檔沿用本站既有官方教材來源。' if key=='hakka' else '本遊戲採簡化教學情境，工法因時代、家庭及師傅而異。' }} 來源：</p><ul>{% for label,link in game.sources %}<li><a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a></li>{% endfor %}</ul>{% if key=='charcoal' %}<p>實地觀察須遵守場地規定。勿接觸運作中炭窯、煙氣或自行燒炭。</p>{% elif key=='cooking' %}<p>料理內容為代表性版本，並非完整食譜，也不代表所有家庭的作法。真實飲食仍須注意個人對食材的過敏情形，烹飪請由成人指導。</p>{% endif %}</section>
 {% endif %}
 {% endblock %}

@@ -29,5 +29,5 @@
 <p class="muted word-status">{{ {'new':'尚未標記','known':'已熟悉（自評）','review':'待複習'}.get(p.get('learning_state','new')) }} · 測驗 {{ p.get('correct_count',0) }} / {{ p.get('attempts',0) }} 答對</p>
 {% endmacro %}
 {% macro lang_nav(dialect,theme='',mine=false) %}
-<div class="class-nav lang-nav"><a href="{{ url_for('language.catalogue',dialect=dialect) }}">三語查詞</a><a href="{{ url_for('language.cards',dialect=dialect,theme=theme) }}">互動詞卡</a><a href="{{ url_for('language.quiz',dialect=dialect,theme=theme,collection=collection|default('')) }}">小測驗</a>{% if identity and identity.role=='student' %}<a href="{{ url_for('language.mine',dialect=dialect,theme=theme) }}">我的詞卡</a>{% endif %}</div>
+<div class="class-nav lang-nav"><a href="{{ url_for('language.catalogue',dialect=dialect) }}">三語查詞</a><a href="{{ url_for('language.cards',dialect=dialect,theme=theme) }}">互動詞卡</a><a href="{{ url_for('language.quiz',dialect=dialect,theme=theme,collection=collection|default('')) }}">小測驗</a><a href="{{ url_for('games.play',key='hakka',dialect=dialect,theme=theme) }}">客語配對王</a>{% if identity and identity.role=='student' %}<a href="{{ url_for('language.mine',dialect=dialect,theme=theme) }}">我的詞卡</a>{% endif %}</div>
 {% endmacro %}

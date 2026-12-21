@@ -1,8 +1,11 @@
-"""V3.6 original HTML5 culture games. Stateless rounds; grading is server-side.
+"""V3.7 original HTML5 culture games. Stateless rounds; grading is server-side.
 No new DB tables, account writes, automatic flowers, or external game services.
 """
 import secrets
-from flask import Blueprint, abort, render_template, request
+from flask import Blueprint, abort, current_app, render_template, request
+from itsdangerous import URLSafeTimedSerializer, BadData
+from language_data import CARD_TERMS, CARD_THEMES, DIALECTS, AUDIO_BASE
+from language import normalized
 from content import MODULES
 
 bp=Blueprint('games',__name__,url_prefix='/games')
@@ -50,6 +53,26 @@ KILN_QUESTIONS=[
         options=[('a','記錄職人故事與技藝，珍惜文化資產'),('b','破壞古窯'),('c','不顧環境地砍伐所有樹木')],
         correct='a',explanation='記錄地方產業歷史、參訪文化展示並尊重環境，是傳承的方式。'),
 ]
+# Ingredient cards are based on illustrative versions of three dishes.
+# Educational matching only: no quantities, knives, heat or home-cooking instructions.
+RECIPES=[
+    dict(title='第一道｜客家小炒',icon='🍽️',scene='收到客家小炒的訂單。到市場找出這個代表性版本的三種主要食材。',
+         ingredients=[('pork','🥩','豬五花肉'),('squid','🦑','魷魚乾'),('tofu','🟫','豆干'),('rice','🍚','米'),('radish','🥕','蘿蔔絲'),('orange','🍊','酸柑')],
+         correct_ingredients=['pork','squid','tofu'],prompt='這道菜為什麼讓人想起客家的飲食文化？',
+         options=[('a','由豬肉、魷魚乾、豆干等食材組合出風味'),('b','只使用柑果與茶葉'),('c','是以米漿做成的麵條')],
+         correct='a',explanation='客家小炒的代表性組合包含豬五花肉、魷魚乾和豆干；不同家庭可能加入各種辛香料。'),
+    dict(title='第二道｜豬籠粄（菜包）',icon='🥟',scene='客人想吃米食菜包。選出本關米製外皮和兩種代表性餡料。',
+         ingredients=[('rice','🍚','米'),('radish','🥕','蘿蔔絲'),('mushroom','🍄','香菇'),('squid','🦑','魷魚乾'),('tea','🍃','茶葉'),('milk','🥛','牛奶')],
+         correct_ingredients=['rice','radish','mushroom'],prompt='傳統菜包利用曬乾蘿蔔絲，體現哪一種生活智慧？',
+         options=[('a','將食物全部丟棄'),('b','珍惜收成並運用保存過的食材'),('c','所有食物都必須從國外進口')],
+         correct='b',explanation='菜包是客家的米食之一，代表性餡料有蘿蔔絲、香菇等，也常見肉末。保存蘿蔔是珍惜產物的方式。'),
+    dict(title='第三道｜粄條',icon='🍜',scene='最後一張訂單是粄條。找出製作米漿的兩種基本原料。',
+         ingredients=[('rice','🍚','米'),('water','💧','水'),('egg','🥚','雞蛋'),('flour','🌾','小麥麵粉'),('tea','🍃','茶葉'),('tofu','🟫','豆干')],
+         correct_ingredients=['rice','water'],prompt='粄條與一般小麥麵條的主要差異是什麼？',
+         options=[('a','粄條一定要用柑果製作'),('b','粄條不能有任何變化'),('c','傳統粄條的特色是以米為主要原料')],
+         correct='c',explanation='粄條屬於客家米食，可做湯粄條或乾拌等不同吃法。這裡只介紹代表性的米漿概念，不是完整食譜。'),
+]
+
 GAMES={
     'tea':dict(title='酸柑茶小師傅',tag='工序排序',tone='gold',description='把六張製茶卡排成正確順序，完成惜物文化小測驗。',duration='約 3–5 分鐘',icon='🍊',questions=TEA_QUESTIONS,
        sources=[('客家委員會｜食食客客：酸柑茶','https://webc.hakka.gov.tw/findhakkafood/tea_inside3_cht.html'),
@@ -57,12 +80,19 @@ GAMES={
     'charcoal':dict(title='木炭窯小職人',tag='情境探險',tone='green',description='穿越山林、古炭窯與職人場景，用五道挑戰認識造橋炭業。',duration='約 3–5 分鐘',icon='🧱',questions=KILN_QUESTIONS,
        sources=[('國家文化記憶庫｜木炭窯','https://tcmb.culture.tw/zh-tw/detail?id=202948&indexCode=Culture_Object'),
                 ('國家文化記憶庫｜造橋炭窯','https://tcmb.culture.tw/zh-tw/detail?id=332384&indexCode=Culture_Place')]),
+    'cooking':dict(title='客家小廚神',tag='食材採買',tone='peach',description='接下三張客家料理訂單，選對代表性食材，完成飲食文化挑戰。',duration='約 4–6 分鐘',icon='🍳',questions=RECIPES,
+       sources=[('客家委員會｜客庄好食：客家小炒','https://romantichakka.hakka.gov.tw/zh-TW/explore/articles?a=67'),
+                ('客家委員會｜食食客客：菜包','https://webc.hakka.gov.tw/findhakkafood/rice_inside4_cht.html'),
+                ('客家委員會｜食食客客：粄條','https://webc.hakka.gov.tw/findhakkafood/rice_inside2_cht.html')]),
+    'hakka':dict(title='客語配對王',tag='文字與聽音配對',tone='blue',description='選擇客語六腔與挑戰難度，將華語卡與客語文字或官方讀音連成一對。',duration='約 2–5 分鐘',icon='🗣️',questions=[],
+       sources=[('教育部｜臺灣客語辭典','https://hakkadict.moe.edu.tw/'),
+                ('客家委員會｜認證基礎級教材','https://elearning.hakka.gov.tw/hakka/download-files?c=2')]),
 }
 STEP_IDS=[s[0] for s in TEA_STEPS]
 
 def evaluate(key,steps,answers):
     """Reject invalid or duplicate option IDs; return truthful per-item feedback."""
-    if key not in GAMES: raise ValueError('不支援的關卡。')
+    if key not in ('tea','charcoal'): raise ValueError('不支援的關卡。')
     game=GAMES[key]
     if key=='tea' and (len(steps)!=len(STEP_IDS) or set(steps)!=set(STEP_IDS)):
         raise ValueError('請把六張不同的工序卡全部排好，不可重複。')
@@ -84,6 +114,164 @@ def evaluate(key,steps,answers):
     return dict(hits=hits,total=total,percent=percent,details=feedback,steps=steps_feedback,
                 complete=hits==total)
 
+def grade_cooking(selections, answers):
+    if len(selections)!=len(RECIPES) or len(answers)!=len(RECIPES):
+        raise ValueError('請完成三道料理訂單。')
+    details=[]; hits=0; total=0
+    for recipe, selected, answer in zip(RECIPES,selections,answers):
+        names={item[0]:item[2] for item in recipe['ingredients']}
+        expected=set(recipe['correct_ingredients'])
+        option_names=dict(recipe['options'])
+        if len(selected)!=len(expected) or len(set(selected))!=len(selected) or not set(selected)<=names.keys():
+            raise ValueError(f"{recipe['title']}：請選擇指定數量且不重複的食材。")
+        if answer not in option_names:
+            raise ValueError('每一道料理都要完成文化知識題。')
+        good=len(set(selected)&expected)
+        hits+=good+int(answer==recipe['correct']);total+=len(expected)+1
+        details.append(dict(title=recipe['title']+' · 食材',
+            selected='、'.join(names[x] for x in selected),
+            correct='、'.join(names[x] for x in recipe['correct_ingredients']),
+            ok=good==len(expected),explanation=f'食材選對 {good} / {len(expected)} 項。'+recipe['explanation']))
+        details.append(dict(title=recipe['prompt'],selected=option_names[answer],
+            correct=option_names[recipe['correct']],ok=answer==recipe['correct'],explanation=recipe['explanation']))
+    return dict(hits=hits,total=total,percent=round(hits*100/total),details=details,steps=[],complete=hits==total)
+
+PAIR_SIZES=(4,6,8)
+PAIR_MODES=('text','audio')
+LETTERS='ABCDEFGH'
+MAX_ROUND_AGE=2*60*60
+
+def pair_pool(dialect,mode,theme):
+    pool=[]
+    for t in CARD_TERMS.values():
+        r=t['hak'].get(dialect)
+        if not r or not r.get('word') or not r.get('roman') or (theme and t['theme']!=theme):
+            continue
+        if mode=='audio' and not r.get('audio'): continue
+        pool.append(t)
+    return pool
+
+def distinct_cards(pool,dialect,mode,limit):
+    # One-to-one meaning, writing and pronunciation; don't put ambiguous
+    # homonyms or duplicated recordings in a single round.
+    pool=list(pool);RNG.shuffle(pool)
+    used_zh=set();used_words=set();used_roman=set();used_audio=set();chosen=[]
+    for t in pool:
+        r=t['hak'][dialect]
+        zh,word,roman=(normalized(t['zh']),normalized(r['word']),normalized(r['roman']))
+        if zh in used_zh or word in used_words or roman in used_roman or (mode=='audio' and r['audio'] in used_audio):continue
+        chosen.append(t)
+        used_zh.add(zh);used_words.add(word);used_roman.add(roman)
+        if mode=='audio':used_audio.add(r['audio'])
+        if len(chosen)==limit:break
+    return chosen
+
+def pair_config(mapping):
+    dialect=mapping.get('dialect','sixian');mode=mapping.get('mode','text')
+    theme=mapping.get('theme','');size=mapping.get('size','4')
+    if dialect not in DIALECTS or mode not in PAIR_MODES or theme not in ('',*CARD_THEMES) or str(size) not in tuple(str(n) for n in PAIR_SIZES):
+        raise ValueError('請選擇有效的腔調、模式、主題與難度。')
+    return dict(dialect=dialect,mode=mode,theme=theme,size=int(size))
+
+def serializer():
+    return URLSafeTimedSerializer(current_app.secret_key,salt='zaoqiao-v37-hakka-pairs')
+
+def new_round(config):
+    cards=distinct_cards(pair_pool(config['dialect'],config['mode'],config['theme']),config['dialect'],config['mode'],config['size'])
+    if len(cards)!=config['size']:
+        # Never silently shorten a selected challenge or mix in another dialect.
+        raise ValueError('這個腔調、主題與模式的不同詞彙不足以組成所選組數。請選較少組數或全部主題。')
+    left=[t['id'] for t in cards]
+    right=left.copy();RNG.shuffle(right)
+    # Guarantee the shuffled board isn't completely aligned.
+    if right==left:right=right[1:]+right[:1]
+    return dict(config,left=left,right=right)
+
+def load_round(token):
+    if not token or len(token)>8000:raise ValueError('找不到有效回合，請重新開始。')
+    try:
+        data=serializer().loads(token,max_age=MAX_ROUND_AGE)
+    except BadData as exc:
+        raise ValueError('這局已逾時或回合資料無效，請重新開始。') from exc
+    if not isinstance(data,dict):raise ValueError('回合資料無效。')
+    cfg=pair_config(data)
+    left=data.get('left');right=data.get('right')
+    if (not isinstance(left,list) or not isinstance(right,list) or
+        len(left)!=cfg['size'] or len(right)!=cfg['size'] or
+        any(not isinstance(x,str) for x in left+right) or
+        len(set(left))!=cfg['size'] or set(right)!=set(left)):
+        raise ValueError('回合資料無效。')
+    pool={t['id'] for t in pair_pool(cfg['dialect'],cfg['mode'],cfg['theme'])}
+    if not set(left)<=pool:raise ValueError('詞卡資料已更新，請重新開始。')
+    return dict(cfg,left=left,right=right)
+
+def grade_pairs(data,answers):
+    n=data['size'];dialect=data['dialect'];left=data['left'];right=data['right']
+    if len(answers)!=n or set(answers)!=set(LETTERS[:n]):
+        raise ValueError('請完成全部配對，每張客語卡只能使用一次。')
+    details=[]
+    for i,letter in enumerate(answers):
+        correct_id=left[i];selected_id=right[LETTERS.index(letter)]
+        term=CARD_TERMS[correct_id];selected_term=CARD_TERMS[selected_id]
+        r=term['hak'][dialect];sr=selected_term['hak'][dialect]
+        details.append(dict(title=term['zh'],selected=f"{letter} · {sr['word']}（{sr['roman']}）",
+            correct=f"{LETTERS[right.index(correct_id)]} · {r['word']}（{r['roman']}）",
+            ok=correct_id==selected_id,explanation=f"{DIALECTS[dialect]}：{r['word']}　{r['roman']}（{r['notation']}）",
+            term=term,reading=r))
+    hits=sum(item['ok'] for item in details)
+    return dict(hits=hits,total=n,percent=round(hits*100/n),details=details,steps=[],complete=hits==n)
+
+def pair_page():
+    config=pair_config({});data=None;token='';answers=[];score=None;error=None;status=200
+    if request.method=='GET':
+        try:
+            config=pair_config(request.args)
+            data=new_round(config);token=serializer().dumps(data)
+        except ValueError as exc:
+            error=str(exc);status=400
+    else:
+        token=request.form.get('round','')
+        try:
+            if len(request.form.getlist('round'))!=1:raise ValueError('回合資料無效。')
+            data=load_round(token);config=data
+            answers=[request.form.get(f'p{i}','') for i in range(data['size'])]
+            if any(len(request.form.getlist(f'p{i}'))!=1 for i in range(data['size'])):
+                raise ValueError('請完成全部配對，每張客語卡只能使用一次。')
+            score=grade_pairs(data,answers)
+        except ValueError as exc:
+            error=str(exc);status=400
+            if data is None:token=''
+            else:answers=[a if a in LETTERS[:data['size']] and len(a)==1 else '' for a in answers]
+    left=[];right=[]
+    if data:
+        left=[CARD_TERMS[x] for x in data['left']]
+        right=[dict(letter=LETTERS[i],term=CARD_TERMS[x],reading=CARD_TERMS[x]['hak'][data['dialect']]) for i,x in enumerate(data['right'])]
+    return render_template('games.html',module=MODULES['games'],games=GAMES,game=GAMES['hakka'],key='hakka',
+        config=config,dialects=DIALECTS,themes=CARD_THEMES,sizes=PAIR_SIZES,left=left,right=right,token=token,
+        answers=answers,score=score,error=error,audio_base=AUDIO_BASE),status
+
+def cooking_page():
+    selections=[[] for _ in RECIPES];answers=['']*len(RECIPES)
+    score=None;error=None;status=200
+    if request.method=='POST':
+        selections=[request.form.getlist(f'ingredient{i}') for i in range(len(RECIPES))]
+        answers=[request.form.get(f'q{i}','') for i in range(len(RECIPES))]
+        try:
+            if any(len(request.form.getlist(f'q{i}'))!=1 for i in range(len(RECIPES))):
+                raise ValueError('每一道料理都要完成文化知識題。')
+            score=grade_cooking(selections,answers)
+        except ValueError as exc:
+            error=str(exc);status=400
+        selections=[[x for x in selection[:6] if x in {v[0] for v in recipe['ingredients']}] for selection,recipe in zip(selections,RECIPES)]
+        answers=[a if a in dict(r['options']) else '' for a,r in zip(answers,RECIPES)]
+    recipes=[]
+    for recipe in RECIPES:
+        ingredients=recipe['ingredients'].copy();RNG.shuffle(ingredients)
+        options=recipe['options'].copy();RNG.shuffle(options)
+        recipes.append(dict(recipe,ingredients=ingredients,options=options,count=len(recipe['correct_ingredients'])))
+    return render_template('games.html',module=MODULES['games'],games=GAMES,game=GAMES['cooking'],key='cooking',
+        recipes=recipes,selections=selections,answers=answers,score=score,error=error),status
+
 @bp.get('/')
 def catalogue():
     return render_template('games.html', module=MODULES['games'], games=GAMES, game=None)
@@ -92,6 +280,8 @@ def catalogue():
 def play(key):
     game=GAMES.get(key)
     if game is None: abort(404)
+    if key=='hakka':return pair_page()
+    if key=='cooking':return cooking_page()
     steps=[]; answers=['']*len(game['questions']); score=None; error=None; status=200
     if request.method=='POST':
         steps=request.form.getlist('step') if key=='tea' else []

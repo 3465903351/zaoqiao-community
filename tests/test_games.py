@@ -1,8 +1,12 @@
-"""V3.6 game grading, form boundaries, and classroom integration."""
+"""V3.7 game grading, form boundaries, and classroom integration."""
 import unittest
 from werkzeug.datastructures import MultiDict
 from database import db,q
-from games import STEP_IDS,TEA_QUESTIONS,KILN_QUESTIONS,evaluate
+from games import (STEP_IDS,TEA_QUESTIONS,KILN_QUESTIONS,RECIPES,evaluate,grade_cooking,
+                   new_round,grade_pairs,load_round,serializer,pair_config,LETTERS)
+from language_data import CARD_TERMS,DIALECTS
+from language import normalized
+import re,html
 import test_app as old
 import test_classroom as cls
 
@@ -38,15 +42,17 @@ class TestGameRoutes(unittest.TestCase):
     flowers=cls.TestClassroom.flowers
 
     def test_catalogue_and_guest_routes(self):
-        for path in ('/info/games','/games/','/games/tea','/games/charcoal'):
+        for path in ('/info/games','/games/','/games/tea','/games/charcoal','/games/cooking','/games/hakka'):
             r=self.client.get(path)
             self.assertEqual(r.status_code,200)
             self.assertEqual(r.headers.get('Cache-Control'),'no-store')
-            self.assertIn('V3.6',r.get_data(as_text=True))
+            self.assertIn('V3.7',r.get_data(as_text=True))
         html=self.client.get('/info/games').get_data(as_text=True)
         self.assertIn('href="/games/tea"',html)
         self.assertIn('href="/games/charcoal"',html)
-        self.assertIn('V3.7 預留',html)
+        self.assertIn('href="/games/cooking"',html)
+        self.assertIn('href="/games/hakka"',html)
+        self.assertNotIn('V3.7 預留',html)
         self.assertEqual(self.client.get('/games/unknown').status_code,404)
         self.assertEqual(self.client.get('/info/walk').status_code,200)
 
@@ -91,16 +97,18 @@ class TestGameRoutes(unittest.TestCase):
     def test_game_assignment_and_no_automatic_flowers(self):
         cid,code=self.make_class()
         self.join(cid,code)
-        for key in ('game:tea','game:charcoal','games'):
+        for key in ('game:tea','game:charcoal','game:cooking','game:hakka','games'):
             r=self.post(self.t1,f'/classroom/teacher/{cid}/tasks',title='文化闖關',instructions='完成遊戲並寫下心得。',resource_key=key,flower_value='2')
             self.assertEqual(r.status_code,302)
         with self.app.app_context():
             tasks=q('SELECT id,resource_key FROM edu_tasks WHERE class_id=? ORDER BY id',(cid,)).fetchall()
-            self.assertEqual([r['resource_key'] for r in tasks],['game:tea','game:charcoal','games'])
+            self.assertEqual([r['resource_key'] for r in tasks],['game:tea','game:charcoal','game:cooking','game:hakka','games'])
             tid=tasks[0]['id']
         html=self.s1.get(f'/classroom/student/{cid}').get_data(as_text=True)
         self.assertIn('href="/games/tea"',html)
         self.assertIn('href="/games/charcoal"',html)
+        self.assertIn('href="/games/cooking"',html)
+        self.assertIn('href="/games/hakka"',html)
         self.post(self.s1,'/games/tea',step=STEP_IDS,**correct(TEA_QUESTIONS))
         self.assertEqual(self.flowers(),0)
         self.assertIsNone(self.submission(tid))
@@ -111,3 +119,105 @@ class TestGameRoutes(unittest.TestCase):
         self.review(cid,tid,sub['id'],feedback='認識了文化，很棒！')
         self.assertEqual(self.flowers(),2)
         self.assertEqual(self.flowers(self.other_id),0)
+
+class TestV37Scoring(unittest.TestCase):
+    def test_cooking_full_partial_and_invalid(self):
+        selections=[r['correct_ingredients'] for r in RECIPES]
+        right=[r['correct'] for r in RECIPES]
+        self.assertEqual(grade_cooking(selections,right)['hits'],11)
+        self.assertEqual(grade_cooking(selections,right)['percent'],100)
+        wrong=[[x[0] for x in r['ingredients'] if x[0] not in r['correct_ingredients']][:len(r['correct_ingredients'])] for r in RECIPES]
+        wrong_q=[next(x for x,_ in r['options'] if x!=r['correct']) for r in RECIPES]
+        self.assertEqual(grade_cooking(wrong,wrong_q)['hits'],0)
+        for invalid in ([],[selections[0],selections[1],['rice','rice']], [selections[0],selections[1],['iron','water']]):
+            with self.assertRaises(ValueError):grade_cooking(invalid,right)
+        with self.assertRaises(ValueError):grade_cooking(selections,['x','b','c'])
+
+    def test_pair_matrix_unique_and_scored(self):
+        for dialect in DIALECTS:
+            for mode in ('text','audio'):
+                for size in (4,6,8):
+                    with self.subTest(dialect=dialect,mode=mode,size=size):
+                        data=new_round(dict(dialect=dialect,mode=mode,theme='',size=size))
+                        self.assertNotEqual(data['left'],data['right'])
+                        self.assertEqual(set(data['left']),set(data['right']))
+                        terms=[CARD_TERMS[i] for i in data['left']]
+                        readings=[t['hak'][dialect] for t in terms]
+                        for xs in ([normalized(t['zh']) for t in terms],
+                                   [normalized(r['word']) for r in readings],
+                                   [normalized(r['roman']) for r in readings]):
+                            self.assertEqual(len(set(xs)),size)
+                        if mode=='audio':
+                            self.assertTrue(all(r['audio'] for r in readings))
+                            self.assertEqual(len({r['audio'] for r in readings}),size)
+                        answers=[LETTERS[data['right'].index(x)] for x in data['left']]
+                        self.assertEqual(grade_pairs(data,answers)['percent'],100)
+                        self.assertEqual(grade_pairs(data,answers[1:]+answers[:1])['hits'],0)
+                        with self.assertRaises(ValueError):grade_pairs(data,['A']*size)
+
+    def test_invalid_config_or_sparse_theme(self):
+        for key,value in [('mode','record'),('size','99'),('dialect','fake'),('theme','fake')]:
+            with self.assertRaises(ValueError):pair_config({key:value})
+        with self.assertRaises(ValueError):new_round(dict(dialect='zhaoan',mode='audio',theme='地方與文化',size=8))
+
+class TestV37Routes(unittest.TestCase):
+    setUp=cls.TestClassroom.setUp
+    tearDown=cls.TestClassroom.tearDown
+    post=old.TestV31.post
+    login=old.TestV31.login
+    account_id=old.TestV31.account_id
+    flowers=cls.TestClassroom.flowers
+    def token_for(self,client,url):
+        r=client.get(url)
+        self.assertEqual(r.status_code,200)
+        page=r.get_data(as_text=True)
+        token=html.unescape(re.search(r'name="round" value="([^"]+)"',page).group(1))
+        with self.app.app_context():data=load_round(token)
+        return token,data,page
+
+    def test_cooking_route_and_bad_input(self):
+        payload={f'ingredient{i}':r['correct_ingredients'] for i,r in enumerate(RECIPES)}
+        payload.update({f'q{i}':r['correct'] for i,r in enumerate(RECIPES)})
+        for c in (self.client,self.t1,self.s1):
+            r=self.post(c,'/games/cooking',**payload)
+            self.assertEqual(r.status_code,200)
+            self.assertIn('11 / 11',r.get_data(as_text=True))
+        for overrides in ({'ingredient0':['pork','pork','squid']},{'ingredient2':['rice']},{'ingredient1':['rice','radish','<script>x</script>']},{'q2':['a','c']}):
+            r=self.post(self.client,'/games/cooking',**dict(payload,**overrides))
+            self.assertEqual(r.status_code,400)
+            self.assertNotIn('<script>x</script>',r.get_data(as_text=True))
+        self.assertEqual(self.flowers(),0)
+    
+    def test_hakka_text_audio_and_scoring(self):
+        for mode in ('text','audio'):
+            token,data,page=self.token_for(self.s1,f'/games/hakka?dialect=hailu&mode={mode}&size=6')
+            self.assertEqual(data['mode'],mode)
+            self.assertEqual(data['size'],6)
+            self.assertIn('海陸腔',page)
+            if mode=='audio':self.assertEqual(page.count('<summary>查看文字提示</summary>'),6)
+            answers={f'p{i}':LETTERS[data['right'].index(x)] for i,x in enumerate(data['left'])}
+            r=self.post(self.s1,'/games/hakka',round=token,**answers)
+            self.assertEqual(r.status_code,200)
+            self.assertIn('6 / 6',r.get_data(as_text=True))
+            self.assertIn('複習這張詞卡',r.get_data(as_text=True))
+            wrong={f'p{i}':LETTERS[data['right'].index(data['left'][(i+1)%6])] for i in range(6)}
+            r=self.post(self.s1,'/games/hakka',round=token,**wrong)
+            self.assertEqual(r.status_code,200)
+            self.assertIn('0 / 6',r.get_data(as_text=True))
+        self.assertEqual(self.flowers(),0)
+
+    def test_hakka_signed_round_and_strict_forms(self):
+        token,data,page=self.token_for(self.client,'/games/hakka')
+        good={f'p{i}':LETTERS[data['right'].index(x)] for i,x in enumerate(data['left'])}
+        for bad in ['invalid','',token[:-3]+'xxx']:
+            self.assertEqual(self.post(self.client,'/games/hakka',round=bad,**good).status_code,400)
+        with self.app.app_context():
+            signed=serializer().dumps(dict(data,right=['x']*4))
+        self.assertEqual(self.post(self.client,'/games/hakka',round=signed,**good).status_code,400)
+        for override in ({'p0':['A','B']},{'p0':'X'},{'p0':'','p1':'A'},{'p0':'A','p1':'A'}):
+            self.assertEqual(self.post(self.client,'/games/hakka',round=token,**dict(good,**override)).status_code,400)
+        self.assertEqual(self.client.post('/games/hakka',data=dict(round=token,**good)).status_code,400)
+        r=self.client.get('/games/hakka?dialect=zhaoan&mode=audio&theme=地方與文化&size=8')
+        self.assertEqual(r.status_code,400)
+        self.assertIn('詞彙不足',r.get_data(as_text=True))
+        self.assertEqual(self.client.get('/games/hakka?size=42').status_code,400)
