@@ -46,7 +46,7 @@ class TestGameRoutes(unittest.TestCase):
             r=self.client.get(path)
             self.assertEqual(r.status_code,200)
             self.assertEqual(r.headers.get('Cache-Control'),'no-store')
-            self.assertIn('V3.7.4',r.get_data(as_text=True))
+            self.assertIn('V3.8.2',r.get_data(as_text=True))
         html=self.client.get('/info/games').get_data(as_text=True)
         self.assertIn('href="/games/tea"',html)
         self.assertIn('/static/tea-pixel-preview.png',html)

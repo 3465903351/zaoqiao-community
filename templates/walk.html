@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}360° 地方走讀｜走近造橋{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{{ url_for('static', filename='360/walk.css') }}?v=3.8.2">
+<a class="back" href="{{ url_for('home') }}">← 回到首頁</a>
+<section class="page-hero tone-blue">
+  <div>
+    <p class="eyebrow">實景導覽</p>
+    <h1>360° 地方走讀</h1>
+    <p>從造橋驛站到龍昇湖，走進實拍場景，觀察家鄉的建築、鐵道與自然環境。</p>
+  </div>
+  <span class="page-mark" aria-hidden="true">360°</span>
+</section>
+<section class="detail-section" aria-labelledby="walk-spots">
+  <div class="section-head"><h2 id="walk-spots">選擇景點</h2><p>左右拖曳環景，點選場景或觀察點進行探索。</p></div>
+  <div class="walk-location-grid">
+    <article class="walk-location-card">
+      <a class="walk-cover" href="{{ url_for('static', filename='360/zaoqiao-station/index.html') }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ url_for('static', filename='360/zaoqiao-station/assets/cover.webp') }}" alt="" loading="lazy">
+      </a>
+      <div class="walk-card-body">
+        <p class="walk-meta">地方歷史 · 8 個環景 · 3 段解說廊道</p>
+        <h3>造橋驛站與火車站</h3>
+        <p>走訪驛站入口、木造宿舍、小橋與廊道，進一步探索造橋火車站及站前解說牌。</p>
+        <div class="walk-prompt"><strong>觀察任務</strong><p>找出木造宿舍及車站的不同建築特色，想想鐵路和居民生活的關係。</p></div>
+        <a class="button walk-enter" href="{{ url_for('static', filename='360/zaoqiao-station/index.html') }}">進入驛站環景 →</a>
+      </div>
+    </article>
+    <article class="walk-location-card">
+      <a class="walk-cover lake-cover" href="{{ url_for('static', filename='360/longsheng-lake/index.html') }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ url_for('static', filename='360/longsheng-lake/assets/panoramas/entrance.jpg') }}" alt="" loading="lazy">
+      </a>
+      <div class="walk-card-body">
+        <p class="walk-meta">自然與食農 · 3 個環景</p>
+        <h3>龍昇湖</h3>
+        <p>從金瓜隧道旁的湖入口出發，環看湖畔涼亭及南瓜田步道，認識自然地景與農業環境。</p>
+        <div class="walk-prompt"><strong>觀察任務</strong><p>找一找金瓜隧道、紅頂涼亭及南瓜田告示牌，說說農業與地方環境如何連結。</p></div>
+        <a class="button walk-enter" href="{{ url_for('static', filename='360/longsheng-lake/index.html') }}">進入龍昇湖環景 →</a>
+      </div>
+    </article>
+  </div>
+  <article class="walk-coming">
+    <div><h3>鄭漢紀念碑</h3><p>尚待環景素材與解說整理，暫不提供虛擬導覽。</p></div><span class="chip">待開放</span>
+  </article>
+</section>
+<section class="walk-help" aria-labelledby="walk-how">
+  <h2 id="walk-how">如何使用</h2>
+  <div class="walk-help-grid">
+    <div><strong>拖曳環看</strong><p>滑鼠拖曳或單指滑動，改變觀看方向。</p></div>
+    <div><strong>縮放觀察</strong><p>使用畫面控制鍵或滑鼠滾輪放大、縮小。</p></div>
+    <div><strong>切換場景</strong><p>點選下方場景縮圖、導覽箭頭或地標。</p></div>
+  </div>
+  <p class="walk-source">照片來源：走近造橋專題團隊提供的實地拍攝素材。環景依實拍照片拼接，垂直視角與完整度受原始影像限制；這是網頁虛擬導覽，並非相機 AR。本頁不要求登入、不開啟相機或定位權限，也不自動記錄學習成績。</p>
+</section>
+{% endblock %}

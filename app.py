@@ -1,4 +1,4 @@
-"""走近造橋 V3.7.4 — creative studio, language, library and classroom learning."""
+"""走近造橋 V3.8.2 — two real-world virtual tours and existing education modules."""
 import os
 import secrets
 from datetime import timedelta
@@ -88,7 +88,7 @@ def create_app(test_config=None):
     @app.context_processor
     def context():
         identity = load_user()
-        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.7.4',
+        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.8.2',
                     identity=identity, admin_active=bool(identity and identity['role'] == 'admin'),
                     role_labels=ROLE_LABELS, status_labels=STATUS_LABELS)
 
@@ -117,6 +117,8 @@ def create_app(test_config=None):
 
     @app.get('/info/<key>')
     def info(key):
+        if key == 'walk':
+            return render_template('walk.html', module=MODULES['walk'])
         if key == 'games':
             return games_catalogue()
         if key == 'hakka':

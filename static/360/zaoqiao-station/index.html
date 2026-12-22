@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#152b29"><meta name="description" content="從驛站入口出發，探索造橋的木造宿舍、小橋、解說廊道與造橋車站。"><link rel="preload" as="script" href="assets/panoramas/entry-b.js"><title>走近造橋 ｜ 驛站、解說廊道與造橋車站 360° 導覽</title>
+<link rel="stylesheet" href="assets/tour.css?v=382-highres">
+</head>
+<body>
+<noscript><div style="position:fixed;inset:0;z-index:9999;background:#132320;color:white;padding:2rem">環景需要 JavaScript 才能瀏覽。請啟用 JavaScript 或<a href="/info/walk">返回地方走讀</a>。</div></noscript>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 6.5h4l2-3h6l2 3h4a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 19V8A1.5 1.5 0 0 1 3 6.5Z"/><circle cx="12" cy="13" r="4.3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2ZM12 6v15"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M11 11h1v6m-1.7 0h3.4M12 7h.01" stroke-width="2"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M3 8h5V3m8 0v5h5m0 8h-5v5m-8 0v-5H3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-hide" viewBox="0 0 24 24"><path d="M3 3l18 18M10 5c6-1 10 5 12 7l-3 4M6 7l-4 5q7 10 14 6m-6-8a3 3 0 0 0 4 4"/></symbol>
+<symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-less" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-auto" viewBox="0 0 24 24"><path d="M4 8C9 4 22 6 22 12c0 3-5 6-10 6S2 16 2 12M4 4v4h5"/><path fill="currentColor" stroke="none" d="M10 9v6l5-3z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><path stroke-width="3.3" d="M9 6v12M15 6v12"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-glass" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5m-14-11h7m-3.5-3.5v7"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7" stroke-width="2"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M4 8 8 4M4 8l4 4M16 4l4 4-4 4M4 8h16M8 16l-3 2c4 4 10 4 14 0l-3-2"/></symbol>
+</svg>
+<div id="app">
+<canvas id="pano" aria-label="可拖曳旋轉的驛站與造橋車站環景" tabindex="0"></canvas><div id="shade"></div>
+<header>
+<a href="/info/walk" class="brand tour-return" title="返回地方走讀" aria-label="返回地方走讀景點選擇"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M3 21c5 0 10-3 14-9l12-5 11 6 10 8m-47 0 25-8 22 8m-42 2v16m37-16v16M8 25h37M14 39V26m7 0v13m12-13v13m6 0V26M5 39h44M3 45h47m-41 4 2-4m7 4 1-4m8 4v-4m9 4-1-4m10 4-2-4"/><circle cx="27" cy="20" r="2" fill="#f5d49d" stroke="none"/></svg><div><b>← 地方走讀</b><small id="brandLine">驛站散步　／　360°</small></div></a>
+<div class="tools"><button class="glass" id="album" title="打開造橋車站介紹與其他照片" aria-haspopup="dialog" hidden><svg><use href="#i-camera"/></svg><span id="albumLabel">車站相簿</span></button><button class="round glass" id="help" title="導覽說明" data-icon="info"></button><button class="round glass" id="hide" title="隱藏介面" data-icon="hide"></button><button class="round glass" id="full" title="全螢幕" data-icon="full"></button></div>
+</header>
+<div id="pins"></div>
+<div id="under">
+<div id="row">
+<div id="placard" aria-live="polite"><div class="eyebrow"><span class="num" id="number"></span><span class="dash"></span><span id="stamp"></span><button id="trail" hidden></button></div><h1 id="title"></h1><div id="sub"></div></div>
+<div class="actions glass"><button id="check"><svg><use href="#i-glass"/></svg>檢查細節</button><span class="bar"></span><button id="play" title="自動環視" data-icon="auto"></button><button id="home" title="回到初始視角" data-icon="home"></button><span class="bar"></span><button id="minus" title="縮小" data-icon="less"></button><span id="zoom">1.0×</span><button id="plus" title="放大" data-icon="more"></button></div>
+</div>
+<div id="rail"><nav id="sceneList" aria-label="地點"></nav><div class="pair"><button class="arrow" title="上一站" id="prev" data-icon="left"></button><button class="arrow" title="下一站" id="next" data-icon="right"></button></div></div>
+</div><button id="undohide" class="round glass" title="顯示介面" data-icon="eye" hidden></button>
+<div role="status" id="toast"></div>
+</div>
+<dialog id="info"><div class="head"><h2 id="infotitle"></h2><button class="close round" title="關閉" data-icon="cross"></button></div><p id="context"></p><hr><p id="method"></p><p>拖曳畫面可以環視，滾輪或雙指可以縮放。鍵盤可用方向鍵、＋、－ 和 Home。選「檢查細節」可核對同一處的輸入照片與環景。</p><p>從驛站廣場的白色棚架前往造橋車站。相機標記可打開原照，點兩下或雙指縮放，放大後可拖曳閱讀。從小橋旁的宿舍走進解說廊道，依序前進三站。點牆上任一圖框可看對應的展板，關閉後會回到剛才的位置。車站轉角的詩作和地圖也能點開。影片時間僅供驛站路段參考。上下視角限於連續拍攝的範圍，沒有補畫頭頂和腳下。</p><button class="filebtn" id="download">儲存此站環景長圖</button></dialog>
+<dialog id="compare"><div class="head"><h2 id="testTitle"></h2><button class="close round" title="關閉" data-icon="cross"></button></div><div class="details"><figure><figcaption id="cap1"></figcaption><canvas id="detail1"></canvas></figure><figure><figcaption id="cap2"></figcaption><canvas id="detail2"></canvas></figure></div><p id="explain"></p><hr><p style="margin-bottom:8px"><b>查看輸入照片</b></p><div id="options"></div></dialog>
+<dialog id="photo"><div class="head"><h2 id="photoTitle"></h2><button class="close round" title="關閉" data-icon="cross"></button></div><div class="photoframe"><img id="fullPhoto" alt="輸入照片"></div></dialog>
+<dialog id="walk" aria-labelledby="walkTitle">
+ <div id="walkTop">
+  <div class="walkHeading"><span>走近造橋</span><h2 id="walkTitle">解說廊道</h2></div>
+  <div class="walkTrack" id="walkTrack" role="group" aria-label="切換廊道位置">
+   <button id="stop0" aria-label="解說牌導覽 1，鐵路與車站"><b>01</b><span>鐵路與車站</span></button>
+   <button id="stop1" aria-label="解說牌導覽 2，五分車與族群"><b>02</b><span>五分車與族群</span></button>
+   <button id="stop2" aria-label="解說牌導覽 3，產業與水源"><b>03</b><span>產業與水源</span></button>
+  </div>
+  <button id="leaveWalk" class="close round" title="關閉廊道，回到原環景" data-icon="cross" autofocus></button>
+ </div>
+ <div id="walkStage" aria-label="拖曳看廊道，點牆上圖框閱讀解說牌" tabindex="0">
+  <img id="walkImage" alt="" draggable="false">
+  <div id="frames"></div>
+  <div id="frameNames"></div>
+  <button id="moveOn" class="pin route"></button>
+  <button id="moveBack" class="pin"></button>
+  <div id="walkZoom" class="glass">
+   <button title="縮小廊道" id="wallLess" data-icon="less"></button>
+   <button title="顯示整段廊道" id="wallFit">全景</button>
+   <button title="放大廊道" id="wallMore" data-icon="more"></button>
+   <button title="回到本段展板" id="wallReset" data-icon="home"></button>
+  </div>
+ </div>
+ <div id="walkBase">
+  <button id="walkPrev"></button>
+  <div class="walkContext"><span id="where" aria-live="polite"></span><div id="pairNames"></div></div>
+  <button id="walkNext"></button>
+ </div>
+</dialog>
+<dialog id="exhibit" aria-labelledby="photoName">
+ <div class="head">
+  <div class="headText" aria-live="polite"><span id="galleryNo"></span><span class="dash"></span><h2 id="photoName"></h2></div>
+  <div id="albumNav"><button id="beforePic" class="round" title="上一張照片" data-icon="left"></button><button id="afterPic" class="round" title="下一張照片" data-icon="right"></button></div>
+  <button class="close round" title="關閉照片，回到原處" data-icon="cross" autofocus></button>
+ </div>
+ <div id="photoMat" tabindex="0" aria-label="點兩下切換原尺寸，滾輪或雙指縮放，放大後拖曳移動"><img id="artifact" alt="" draggable="false"><div id="cornerPins" hidden><button id="dragon" title="迎龍" aria-label="查看迎龍原照"></button><button id="county" title="苗栗縣全區導覽圖" aria-label="查看苗栗縣全區導覽圖"></button></div></div><div id="cornerTools" hidden><span id="cornerPair"><button id="toDragon">迎龍</button><button id="toCounty">苗栗縣全區導覽圖</button></span><button id="backCorner">回到車站轉角</button></div>
+ <div class="controls">
+  <p id="picCaption"></p>
+  <button type="button" id="summaryBtn" aria-expanded="false" aria-controls="story"><svg><use href="#i-book"/></svg>文字摘要</button>
+  <div class="photoTools"><button type="button" id="fitPic" title="符合視窗大小">全圖</button><button type="button" id="nativePic" title="按照片原始像素顯示">原尺寸</button><button id="picMinus" title="縮小照片" data-icon="less"></button><span id="picPercent"></span><button id="picPlus" title="放大照片" data-icon="more"></button></div>
+ </div>
+ <section id="story" hidden tabindex="0" aria-label="圖文摘要">
+  <button id="dismissNote" class="round" title="收起文字摘要" data-icon="cross"></button>
+  <div id="originalNote"><h3>百年驛站</h3>
+  <p>造橋火車站坐落在山線縱貫鐵路上。解說牌介紹，這座古典洋式車站和銅鑼、清水、橋頭等車站採用同一版本的設計。</p>
+  <p>民國 96 年起，造橋鄉公所推動車站與周邊環境改善。工程於民國 98 年 8 月開工，隔年 1 月完工，整修範圍包括車站外觀、站前廣場、北側停車場與休憩廣場。</p>
+  <small>依站前「百年驛站」解說牌整理</small></div><div id="extraNote"><h3 id="noteTitle"></h3><p id="noteBody"></p><small>依現場圖文整理</small></div>
+ </section>
+</dialog>
+<script src="assets/tour.js?v=382-highres"></script></body></html>

@@ -1,0 +1,18 @@
+/* V3.8.2 tour selector: scoped to /info/walk */
+.walk-location-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.walk-location-card{display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);min-width:0}
+.walk-cover{display:block;aspect-ratio:16/9;background:var(--notice);overflow:hidden}
+.walk-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .3s}
+.walk-cover:hover img{transform:scale(1.025)}
+.walk-card-body{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:clamp(1.1rem,2.8vw,1.7rem)}
+.walk-card-body h3{font-size:1.55rem;margin:.1rem 0 .65rem}.walk-card-body>p{color:var(--muted)}
+.walk-card-body .walk-meta{font-size:.83rem;font-weight:700;color:var(--green);margin:0 0 .45rem}
+.walk-prompt{width:100%;background:var(--notice);border-radius:11px;padding:.85rem 1rem;margin:.15rem 0 1.15rem}
+.walk-prompt strong{color:var(--green);font-size:.92rem}.walk-prompt p{font-size:.9rem;margin:.25rem 0 0}
+.walk-enter{width:100%;margin-top:auto}
+.walk-coming{display:flex;align-items:center;justify-content:space-between;gap:1rem;border:1px dashed var(--line);background:var(--surface);border-radius:13px;padding:1rem 1.25rem;margin-top:1.1rem}.walk-coming h3{margin:0 0 .3rem}.walk-coming p{color:var(--muted);font-size:.9rem}
+.walk-help{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:clamp(1rem,3vw,1.6rem);margin:1.5rem 0}
+.walk-help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.walk-help-grid>div{padding:1rem;border-radius:10px;background:var(--notice)}.walk-help-grid p{font-size:.9rem;color:var(--muted);margin:.3rem 0 0}
+.walk-source{margin:1rem 0 0;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+@media(max-width:760px){.walk-location-grid,.walk-help-grid{grid-template-columns:1fr}.walk-coming{align-items:flex-start}.walk-coming .chip{flex-shrink:0}}
+@media(prefers-reduced-motion:reduce){.walk-cover img{transition:none}}

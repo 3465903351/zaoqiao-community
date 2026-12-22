@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>龍昇湖・三處實景環看｜走近造橋</title>
+<style>*{box-sizing:border-box}
+:root{color:#183e36;background:#f6f5ed;font-family:system-ui,"Microsoft JhengHei",sans-serif;--line:#cdd6c9;--serif:"Noto Serif TC","Noto Serif CJK TC",serif}
+body{margin:0}main{width:min(1220px,92vw);margin:auto;padding:0 0 22px}
+header,.observe,footer,.controls,.logo,.group,#spots{display:flex;align-items:center;justify-content:space-between}
+header{position:relative;height:102px}
+.logo{gap:12px;font-family:var(--serif);font-size:19px;letter-spacing:.13em;font-weight:800}
+.logo small{display:block;font:12px/1.45 system-ui;letter-spacing:.23em;margin-top:3px}
+.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:600;text-align:right}.eyebrow span{display:block;letter-spacing:.12em;font-size:13px;margin-top:5px}
+h1{font:800 36px/1.3 var(--serif);letter-spacing:.19em;position:absolute;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}
+#stage{height:clamp(340px,min(49vw,58vh),590px);position:relative;overflow:hidden;border-radius:16px;background:#193a32;isolation:isolate}
+#stage.wide{position:fixed;inset:0;height:100dvh;z-index:9;border-radius:0}
+#photo{height:100%;width:100%;cursor:grab;touch-action:none;display:block}
+#photo:active{cursor:grabbing}
+#stage:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0b251e72,transparent 24%,transparent 68%,#101b187d);pointer-events:none;z-index:0}
+#caption,#message,.controls,#full{position:absolute;color:white;z-index:1}
+#caption{left:26px;top:22px;text-shadow:0 1px 6px #13281d99;pointer-events:none}
+#num{font:600 12px/1.4 system-ui;letter-spacing:.16em}
+h2{margin:3px 0;font:750 28px var(--serif);letter-spacing:.07em}
+button{color:inherit;border:0;background:none;cursor:pointer;font:inherit;touch-action:manipulation}
+button:focus-visible,#photo:focus-visible{outline:3px solid #e59a44;outline-offset:-3px}
+button:disabled{opacity:.45;cursor:default}
+button svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;fill:none;vertical-align:middle}
+#message{top:50%;left:50%;transform:translate(-50%,-50%);font-size:14px;background:#102f26c9;border-radius:18px;padding:10px 20px}
+#full,.group{border-radius:24px;background:#112c26cc;border:1px solid #ffffff4d;backdrop-filter:blur(10px)}
+#full{top:18px;right:18px;width:44px;height:44px}
+.controls{left:20px;right:20px;bottom:18px;pointer-events:none}
+.group{pointer-events:all;overflow:hidden}
+.group button{font-size:24px;width:44px;height:43px;line-height:1}
+#spin{width:auto;font-size:14px;letter-spacing:.08em;padding:0 11px}
+#spin[aria-pressed=true]{color:#f7df9c}
+.group button:hover:not(:disabled),#full:hover{background:#436e57}
+.observe{gap:10px;flex-wrap:wrap;padding:18px 0 22px}
+p{margin:0;font-size:16px;line-height:1.6;font-weight:550}
+#note:before{content:'◆';font-size:12px;color:#bf623b;padding-right:10px}
+#spots{gap:8px;flex-wrap:wrap;justify-content:flex-start}
+#spots button{padding:7px 14px;border:1px solid #afc0b4;border-radius:25px;font-size:14px}
+#spots button:hover{background:#e4eadf}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+nav button{padding:8px;display:flex;align-items:center;text-align:left;background:#fffdf6;border-radius:12px;border:1px solid var(--line);gap:16px}
+nav button[aria-current=true]{color:white;background:#214f43;border-color:#214f43}
+nav button:hover{border-color:#214f43}
+nav b{font:700 18px var(--serif);letter-spacing:.05em}
+nav small{display:block;font:600 11px/2 system-ui;letter-spacing:.13em;opacity:.8}
+nav canvas{width:38%;height:78px;object-fit:cover;border-radius:7px}
+footer{font-size:13px;color:#52685f;margin-top:20px;border-top:1px solid var(--line);padding:14px 0;line-height:1.75;flex-wrap:wrap}
+@media(max-width:760px){
+header{height:77px}.logo{font-size:14px;gap:6px}.logo svg{width:32px}.logo small{font-size:10px}.eyebrow{font-size:0;letter-spacing:0}.eyebrow span{font-size:11px;letter-spacing:.02em}h1{font-size:24px;letter-spacing:.13em}
+#stage{height:clamp(300px,50svh,430px)}#caption{left:16px;top:14px}h2{font-size:21px}
+.controls{bottom:12px;left:10px;right:10px}#full{top:12px;right:12px}
+.group button{width:39px;height:41px}#spin{font-size:13px;padding:0 5px}
+.observe{padding:14px 0}p{font-size:14px}#spots{gap:5px}#spots button{padding:7px 12px;font-size:13px}
+nav{gap:7px}nav button{display:block;padding:4px;text-align:center}nav canvas{width:100%;height:54px}nav b{font-size:14px;letter-spacing:0}nav small{display:none}
+footer{font-size:12px;margin-top:12px;padding-top:10px}
+}
+@media(max-width:365px){.logo svg{display:none}.group button{width:34px}#spots button{padding:7px 9px}}
+@media(max-height:500px) and (orientation:landscape){#stage{height:75svh}header{height:55px}h1{font-size:22px}}
+
+.tour-return{color:inherit;text-decoration:none;border-radius:8px}.tour-return:hover{text-decoration:underline;text-underline-offset:4px}.tour-return:focus-visible{outline:3px solid #e59a44;outline-offset:4px}
+@media(max-width:760px){header{height:auto;min-height:82px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px 0}.logo{grid-column:1;grid-row:1;justify-content:flex-start}.eyebrow{grid-column:2;grid-row:1}h1{grid-column:1/-1;grid-row:2;position:static;transform:none;text-align:left;white-space:normal}}
+</style>
+</head>
+<body>
+<main>
+<noscript><p>環景需要 JavaScript 才能瀏覽。請啟用 JavaScript 或<a href="/info/walk">返回地方走讀</a>。</p></noscript>
+<header>
+<a class="logo tour-return" href="/info/walk" title="返回地方走讀" aria-label="返回地方走讀景點選擇"><svg width="52" height="36" viewBox="0 0 52 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20 18 4 31 17M25 12l8-8 17 16M4 24q9-4 22 0t22 0M8 30q8-3 18 0t17 0"/><circle cx="42" cy="6" r="3.2" fill="#c46231" stroke="none"/></svg><div>← 地方走讀<small>走近造橋</small></div></a>
+<h1>龍昇湖</h1>
+<div class="eyebrow">LONGSHENG LAKE<span>實景環看　360°</span></div>
+</header>
+<section id="stage" aria-label="龍昇湖實拍環景">
+<canvas id="photo" tabindex="0" aria-describedby="help" aria-label="左右拖曳或用方向鍵轉動視角">請使用支援畫布的瀏覽器觀看。</canvas>
+<div id="caption"><small id="num"></small><h2 id="name"></h2></div>
+<div id="message" role="status">載入環景中…</div>
+<div class="controls">
+<div class="group"><button id="left" aria-label="向左轉" title="向左轉">‹</button><button id="spin" aria-label="自動環看" aria-pressed="false">自動環看</button><button id="right" aria-label="向右轉" title="向右轉">›</button></div>
+<div class="group"><button id="out" title="縮小" aria-label="縮小">−</button><button id="reset" title="回到起始視角" aria-label="回到起始視角"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg></button><button id="in" title="放大" aria-label="放大">＋</button></div>
+</div>
+<button id="full" aria-label="展開環景" title="展開環景"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</section>
+<section class="observe"><p id="note" aria-live="polite"></p><div id="spots" aria-label="轉向觀察點"></div></section>
+<nav aria-label="切換拍攝地點" id="views"></nav>
+<footer><span id="help">左右拖曳環看，滑鼠滾輪或雙指可縮放。點選地標可轉向該處。</span><span>保留實拍範圍，上下視角有限。</span></footer>
+</main>
+<script>(()=>{
+'use strict';
+const scenes=[{"id":"entrance","file":"assets/panoramas/entrance.jpg","w":6080,"h":768,"m":383,"title":"湖入口","note":"沿著湖邊步道，找找寫著「造橋龍昇金瓜隧道」的拱門。","vfov":45.473684210526315,"vaov":22.67763157894737,"heading":1.3004926108374661,"targets":[["金瓜隧道",354.9162561576355],["湖邊石階",281.37931034482756],["救生圈",150.384236453202]]},{"id":"pavilion","file":"assets/panoramas/pavilion.jpg","w":3072,"h":408,"m":197,"title":"右側涼亭","note":"沿著湖邊的欄杆，看看紅頂涼亭和對岸的屋頂。","vfov":47.8125,"vaov":23.0859375,"heading":136.53970303421562,"targets":[["紅頂涼亭",136.53970303421562],["對岸紅樓",320.4906391220142],["湖畔平台",2.9051000645577574]]},{"id":"lakeside","file":"assets/panoramas/lakeside.jpg","w":3072,"h":408,"m":189,"title":"南瓜田步道","note":"沿著湖岸看過去，找一找金龍和步道旁的橘色告示牌。","vfov":47.8125,"vaov":22.1484375,"heading":328.0390243902439,"targets":[["湖面",328.0390243902439],["金龍",52.44878048780487],["橘色告示牌",243.98048780487807]]}];
+const $=id=>document.getElementById(id);
+const canvas=$('photo'),stage=$('stage'),r=Math.PI/180,clip=(x,a,b)=>Math.max(a,Math.min(x,b));
+let ctx=canvas.getContext('2d',{alpha:false}),now,spin=false,zoom=1,angle=0,pitch=0,scene,source,cam,run=0,ui=0;
+function render(){
+ if(!source)return;
+ const w=canvas.width,h=canvas.height,s=scene;
+ const v=Math.min((s.vfov-1)*r,2*Math.atan(Math.tan(49*r)*h/w));
+ cam=h*.5*zoom/Math.tan(v/2);
+ const half=Math.atan(.5*h/cam)/r;
+ pitch=clip(pitch,half-(s.vfov-s.vaov)+.38,s.vaov-half-.38);
+ const base=s.m-pitch*s.w/360,ox=(angle/360+.5)*s.w,k=s.w/(2*Math.PI);
+ const sw=s.w,sh=s.h,d=source.data;
+ const frame=ctx.createImageData(w,h),a=new Uint32Array(frame.data.buffer);
+ const h0=(h-1)*.5;
+ // Rectilinear horizontal correction. A single longitude per screen column.
+ for(let x=0;x<w;x++){
+   const dx=x-(w-1)*.5,radius=Math.sqrt(cam*cam+dx*dx);
+   let u=ox+Math.atan(dx/cam)*k-.5;u-=sw*Math.floor(u/sw);
+   const left=Math.floor(u),right=(left+1)%sw,fx=u-left;
+   for(let y=0;y<h;y++){
+     const t=(y-h0)/radius;
+     const q=clip(base-.5+k*Math.atan(t),0,sh-1.001);
+     const top=q|0,fy=q-top;
+     const i=(top*sw+left)*4,j=(top*sw+right)*4,b=sw*4;
+     const tl=(1-fx)*(1-fy),tr=fx*(1-fy),bl=(1-fx)*fy,br=fx*fy;
+     const red=d[i]*tl+d[j]*tr+d[i+b]*bl+d[j+b]*br;
+     const green=d[i+1]*tl+d[j+1]*tr+d[i+b+1]*bl+d[j+b+1]*br;
+     const blue=d[i+2]*tl+d[j+2]*tr+d[i+b+2]*bl+d[j+b+2]*br;
+     a[y*w+x]=(255<<24)|((blue+.5)<<16)|((green+.5)<<8)|(red+.5);
+   }
+ }
+ ctx.putImageData(frame,0,0);
+ $('out').disabled=zoom<=1.001;$('in').disabled=zoom>=2.99;
+}
+function schedule(){
+ if(ui)return;
+ ui=requestAnimationFrame(()=>{ui=0;render()});
+}
+function resize(){
+ const scale=Math.min(1.6,devicePixelRatio,Math.sqrt(850000/(canvas.clientWidth*canvas.clientHeight)));
+ canvas.width=Math.round(canvas.clientWidth*scale);canvas.height=Math.round(canvas.clientHeight*scale);schedule();
+}
+function active(auto){
+ spin=auto;$('spin').textContent=spin?'暫停環看':'自動環看';$('spin').setAttribute('aria-pressed',String(auto));
+ cancelAnimationFrame(run);
+ if(spin){now=performance.now();run=requestAnimationFrame(tick)}
+}
+function tick(t){if(!spin)return;angle=(angle+Math.min(100,t-now)*.009)%360;now=t;render();run=requestAnimationFrame(tick)}
+function aim(head){active(false);angle=head;zoom=1;pitch=0;schedule()}
+function turn(d){active(false);angle=(angle+d)%360;schedule()}
+function magnify(z){active(false);zoom=clip(zoom*z,1,3);schedule()}
+function select(i){
+ scene=scenes[i];source=null;
+ $('message').hidden=false;$('message').textContent='載入環景中…';
+ $('name').textContent=scene.title;$('num').textContent='0'+(i+1)+'  /  03';
+ $('note').textContent=scene.note;
+ for(let s of scenes)s.btn.setAttribute('aria-current',String(s===scene));
+ $('spots').replaceChildren();
+ for(let [title,heading] of scene.targets){
+   let b=document.createElement('button');b.textContent=title;b.onclick=()=>aim(heading);$('spots').append(b);
+ }
+ aim(scene.heading);load();
+}
+function load(){
+ if(scene.fail){$('message').textContent='環景照片無法載入，請重新整理或返回景點選擇。';return}
+ if(!scene.data)return;
+ source=scene.data;$('message').hidden=true;resize();
+}
+scenes.forEach((s,i)=>{
+ const img=new Image(),b=document.createElement('button'),mini=document.createElement('canvas');
+ s.btn=b;mini.width=320;mini.height=180;mini.setAttribute('aria-hidden','true');
+ b.innerHTML='<b><small>0'+(i+1)+'</small>'+s.title+'</b>';b.prepend(mini);b.onclick=()=>select(i);$('views').append(b);
+ img.onload=()=>{
+  const buf=document.createElement('canvas');buf.width=s.w;buf.height=s.h;
+  const g=buf.getContext('2d');g.drawImage(img,0,0);try{s.data=g.getImageData(0,0,s.w,s.h)}catch(err){s.fail=true;if(scene===s)load();return}
+  const m=mini.getContext('2d'),x=(.5+s.heading/360)%1;
+  for(let j=-1;j<2;j++)m.drawImage(img,160+(j-x)*s.w*180/s.h,0,s.w*180/s.h,180);
+  if(scene===s) load();
+ };
+ img.onerror=()=>{s.fail=true;if(scene===s)load()};
+ img.src=s.file;
+});
+$('spin').onclick=()=>active(!spin);
+$('left').onclick=()=>turn(-25);$('right').onclick=()=>turn(25);
+$('in').onclick=()=>magnify(1.25);$('out').onclick=()=>magnify(.8);$('reset').onclick=()=>aim(scene.heading);
+function expand(){
+ const wide=stage.classList.toggle('wide');
+ document.body.style.overflow=wide?'hidden':'';
+ const t=wide?'縮回環景':'展開環景';$('full').title=t;$('full').setAttribute('aria-label',t);
+ $('full').innerHTML=wide?'✕':'<svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6M3 15v6h6m6 0h6v-6M21 3v6"/></svg>';resize()
+}
+$('full').onclick=expand;
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('wide'))expand()});
+canvas.onkeydown=e=>{
+ let cmd={ArrowLeft:()=>turn(-10),ArrowRight:()=>turn(10),ArrowUp:()=>{pitch+=3;schedule()},ArrowDown:()=>{pitch-=3;schedule()},'+':()=>magnify(1.25),'-':()=>magnify(.8),Home:()=>aim(scene.heading)}[e.key];
+ if(cmd){e.preventDefault();active(false);cmd()}
+};
+canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-clip(e.deltaY,-180,180)*.002))},{passive:false});
+const points=new Map();
+function distance(){let [a,b]=points.values();return Math.max(5,Math.hypot(a.x-b.x,a.y-b.y))}
+canvas.onpointerdown=e=>{active(false);canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e)};
+canvas.onpointermove=e=>{
+ if(!points.has(e.pointerId)||!source)return;
+ let old=points.get(e.pointerId),before=points.size>1?distance():0;points.set(e.pointerId,e);
+ if(before)magnify(distance()/before);
+ else{
+  const sensitivity=canvas.width/canvas.clientWidth/cam/r;
+  angle=(angle-(e.x-old.x)*sensitivity)%360;pitch+=(e.y-old.y)*sensitivity;schedule();
+ }
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>points.delete(e.pointerId);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)active(false)});
+new ResizeObserver(resize).observe(stage);
+select(0);
+})();
+</script></body></html>
