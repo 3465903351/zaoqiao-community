@@ -1,0 +1,67 @@
+/* Culture video supplement: only affects /info/culture. */
+.culture-video-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.culture-video-grid .culture-topic {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.culture-video-grid .culture-topic > p {
+  min-height: 0;
+  margin-bottom: .85rem;
+}
+.culture-video {
+  margin: 0 0 1rem;
+  min-width: 0;
+}
+.culture-video-frame {
+  background: #111;
+  width: 100%;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.culture-video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.culture-video figcaption {
+  padding: .75rem 0 0;
+  overflow-wrap: anywhere;
+}
+.culture-video-title {
+  display: block;
+  line-height: 1.5;
+  margin-bottom: .25rem;
+}
+.culture-video-source,
+.culture-video-note {
+  color: var(--muted);
+  font-size: .88rem;
+  margin: .25rem 0;
+}
+.culture-video-link {
+  margin-top: .55rem;
+  white-space: normal;
+  text-align: center;
+}
+.culture-video-grid .question {
+  margin-top: auto;
+}
+.culture-video-grid .culture-game-link {
+  align-self: flex-start;
+  margin-top: .6rem;
+}
+@media (max-width: 760px) {
+  .culture-video-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
