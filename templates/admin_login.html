@@ -3,11 +3,12 @@
 {% block body %}
 <section class="paper narrow">
   <h1>管理員登入</h1>
-  <p>僅供既有且已設定管理員會員編號的帳號使用。學生與教師不使用此入口。</p>
+  <p>僅供超級管理員及已獲正式授權的教育帳號使用。若已登入學生或教師身分，請先登出。</p>
   <form method="post" class="stack">
     <input type="hidden" name="csrf" value="{{ csrf }}">
-    <label>既有帳號暱稱<input name="name" required maxlength="40" autocomplete="username"></label>
-    <label>既有帳號密碼<input type="password" name="password" required maxlength="128" autocomplete="current-password"></label>
+    <label>登入類型<select name="admin_type"><option value="legacy">原管理員（超級管理員）</option><option value="education">已授權教育帳號（一般管理員）</option></select></label>
+    <label>帳號<input name="name" required maxlength="40" autocomplete="username"></label>
+    <label>密碼<input type="password" name="password" required maxlength="128" autocomplete="current-password"></label>
     <button class="button" type="submit">登入後台</button>
   </form>
 </section>

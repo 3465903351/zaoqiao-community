@@ -1,4 +1,4 @@
-"""走近造橋 V3.8.2 — two real-world virtual tours and existing education modules."""
+"""走近造橋 V3.8.3 — protected owner and delegated administrators."""
 import os
 import secrets
 from datetime import timedelta
@@ -13,7 +13,8 @@ from accounts import (
     ROLE_LABELS, STATUS_LABELS, SESSION_SECONDS, admin_id, is_admin, load_user,
     normalize_username, valid_username, valid_password, verify_password,
     education_material, start_session, end_session, revoke_subject, consume_limit,
-    create_account, change_status,
+    create_account, change_status, is_super_admin, active_admin_account,
+    admin_education_material, change_admin_grant, lock_education_account, has_admin_grant,
 )
 from content import CULTURE, MODULES, NAV, POLICIES, ROLES
 from moderation import matches, normalize
@@ -88,7 +89,7 @@ def create_app(test_config=None):
     @app.context_processor
     def context():
         identity = load_user()
-        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.8.2',
+        return dict(nav=NAV, csrf=session.get('csrf', ''), version='V3.8.3',
                     identity=identity, admin_active=bool(identity and identity['role'] == 'admin'),
                     role_labels=ROLE_LABELS, status_labels=STATUS_LABELS)
 
@@ -252,6 +253,7 @@ def create_app(test_config=None):
                         db().rollback()
                         abort(403)
                     revoke_subject(identity['role'], identity['id'])
+                    revoke_subject('admin', -identity['id'])
                     db().commit()
                     end_session()
                     flash('密碼已更新，請使用新密碼重新登入。')
@@ -259,6 +261,9 @@ def create_app(test_config=None):
             elif request.form.get('confirm_delete') != 'yes':
                 flash('請勾選永久刪除帳號的確認欄位。')
             else:
+                # Self-deletion also revokes delegated authority; cascade removes the grant.
+                lock_education_account(identity['id'])
+                granted = has_admin_grant(identity['id'])
                 removed = q("""DELETE FROM education_accounts WHERE id=? AND role=? AND status='active'
                                AND auth_version=? RETURNING id""",
                             (identity['id'], identity['role'], row['auth_version'])).fetchone()
@@ -266,6 +271,10 @@ def create_app(test_config=None):
                     db().rollback()
                     abort(403)
                 revoke_subject(identity['role'], identity['id'])
+                revoke_subject('admin', -identity['id'])
+                if granted:
+                    q('INSERT INTO moderation_log(actor,action,target) VALUES(?,?,?)',
+                      (-identity['id'], 'admin_self_delete', f"education#{identity['id']}:{identity['username']}"))
                 db().commit()
                 end_session()
                 flash('你的教育帳號已刪除。')
@@ -305,18 +314,31 @@ def create_app(test_config=None):
         if request.method == 'POST':
             name = request.form.get('name', '').strip()
             password = request.form.get('password', '')
-            blocked = rate_check('admin-login', 'configured-admin')
+            kind = request.form.get('admin_type', 'legacy')
+            if kind not in ('legacy', 'education'):
+                abort(400)
+            blocked = rate_check('admin-login', 'configured-admin' if kind == 'legacy' else
+                                 'education:' + normalize_username(name)[:32])
             if blocked:
                 return blocked
             user = None
-            configured = admin_id()
-            if configured is not None and 1 <= len(name) <= 40:
-                user = q('SELECT id,name,password FROM users WHERE id=? AND name=?',
-                         (configured, name)).fetchone()
-            if verify_password(user['password'] if user else None, password) and user:
-                start_session('admin', user['id'], user['password'])
-                return redirect(url_for('admin'))
-            flash('無法登入。請確認既有管理員帳號、密碼與管理員會員編號。')
+            if kind == 'legacy':
+                configured = admin_id()
+                if configured is not None and 1 <= len(name) <= 40:
+                    user = q('SELECT id,name,password FROM users WHERE id=? AND name=?',
+                             (configured, name)).fetchone()
+                if verify_password(user['password'] if user else None, password) and user:
+                    start_session('admin', user['id'], user['password'])
+                    return redirect(url_for('admin'))
+            else:
+                username = normalize_username(name)
+                if valid_username(username):
+                    user = q("SELECT id FROM education_accounts WHERE username=?", (username,)).fetchone()
+                    user = active_admin_account(user['id']) if user else None
+                if verify_password(user['password_hash'] if user else None, password) and user:
+                    start_session('admin', -user['id'], admin_education_material(user))
+                    return redirect(url_for('admin'))
+            flash('無法登入。請確認管理員類型、帳號、密碼及授權狀態。')
         return render_template('admin_login.html')
 
     @app.route('/admin', methods=['GET', 'POST'])
@@ -345,9 +367,36 @@ def create_app(test_config=None):
                 db().commit()
                 flash('詞庫已更新。')
                 return redirect(url_for('admin') + '#moderation')
+            elif action in ('grant_admin', 'revoke_admin'):
+                if not is_super_admin():
+                    abort(403)
+                if not (target.isascii() and target.isdigit() and 0 < len(target) <= 9 and int(target) > 0):
+                    abort(400)
+                username = normalize_username(request.form.get('target_username', ''))
+                if not valid_username(username) or request.form.get('confirm_authority') != 'yes':
+                    abort(400)
+                blocked = rate_check('admin-permissions', 'configured-owner')
+                if blocked:
+                    return blocked
+                owner = q('SELECT password FROM users WHERE id=?', (admin_id(),)).fetchone()
+                if not verify_password(owner['password'] if owner else None, request.form.get('owner_password', '')):
+                    flash('超級管理員密碼不正確，未變更授權。')
+                elif change_admin_grant(int(target), username, action, identity['id']):
+                    flash('已授予管理員資格。' if action == 'grant_admin' else '已撤銷管理員資格；舊管理員登入已失效。')
+                else:
+                    flash('帳號編號、名稱或狀態不符，或授權已變更；請重新確認。')
+                return redirect(url_for('admin') + '#admin-permissions')
             elif action in ('approve', 'reject', 'disable', 'enable', 'delete_account'):
                 if not (target.isascii() and target.isdigit() and 0 < len(target) <= 9 and int(target) > 0):
                     abort(400)
+                if not lock_education_account(int(target)):
+                    db().rollback()
+                    flash('此帳號不存在。')
+                    return redirect(url_for('admin') + '#accounts')
+                if has_admin_grant(int(target)):
+                    db().rollback()
+                    flash('此帳號具有管理員資格；請由超級管理員先撤銷資格。')
+                    return redirect(url_for('admin') + '#accounts')
                 if action == 'delete_account':
                     if request.form.get('confirm_delete') != 'yes':
                         abort(400)
@@ -396,7 +445,11 @@ def create_app(test_config=None):
         members = q("""SELECT id,username,role,status,created FROM education_accounts""" + where +
                     """ ORDER BY CASE WHEN status='pending' THEN 0 ELSE 1 END,id DESC LIMIT 30 OFFSET ?""",
                     (*args, (page-1)*30)).fetchall()
+        grants = q("""SELECT e.id,e.username,e.role,e.status,g.granted_at
+                      FROM edu_admin_grants g JOIN education_accounts e ON e.id=g.account_id
+                      ORDER BY g.granted_at DESC,e.id""").fetchall()
         return render_template('admin.html', result=result, accounts=members, counts=counts,
+            super_admin=is_super_admin(), admin_grants=grants, granted_ids={r['id'] for r in grants},
             role_filter=role_filter, status_filter=status_filter, search=search,
             page=page, pages=pages, total=total,
             words=q('SELECT word FROM moderation_words ORDER BY word').fetchall(),

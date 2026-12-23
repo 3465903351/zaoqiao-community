@@ -89,6 +89,13 @@ def ensure_schema():
             )""")
             q('CREATE INDEX IF NOT EXISTS education_auth_limits_bucket_idx ON education_auth_limits(bucket)')
             q('CREATE INDEX IF NOT EXISTS education_accounts_role_status_idx ON education_accounts(role, status)')
+            # V3.8.3: explicit delegated authority, separate from learning roles.
+            q("""CREATE TABLE IF NOT EXISTS edu_admin_grants (
+                account_id INTEGER PRIMARY KEY REFERENCES education_accounts(id) ON DELETE CASCADE,
+                grant_token VARCHAR(64) NOT NULL UNIQUE,
+                granted_by INTEGER NOT NULL,
+                granted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )""")
             # V3.2: classroom data is isolated from the legacy users/forum.
             q(f"""CREATE TABLE IF NOT EXISTS edu_classes (
                 id {pk},

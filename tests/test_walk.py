@@ -22,7 +22,7 @@ class TestWalk(unittest.TestCase):
         r = self.client.get('/info/walk')
         self.assertEqual(r.status_code, 200)
         page = r.get_data(as_text=True)
-        self.assertIn('V3.8.2', page)
+        self.assertIn('V3.8.3', page)
         self.assertIn('造橋驛站與火車站', page)
         self.assertIn('龍昇湖', page)
         self.assertIn('鄭漢紀念碑', page)

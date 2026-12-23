@@ -10,7 +10,40 @@
 {% endmacro %}
 {% block body %}
 <section class="paper detail-section"><h2>數位圖書館</h2><a class="button" href="{{ url_for('library.admin_books') }}">館藏管理 →</a></section>
-<div class="section-head"><h1>管理員後台</h1><span class="chip live">管理員權限</span></div>
+<div class="section-head"><h1>管理員後台</h1><span class="chip live">{{ '超級管理員' if super_admin else '一般管理員' }} · {{ identity.username }}</span></div>
+{% if super_admin %}
+<section class="paper detail-section admin-wide" id="admin-permissions">
+  <h2>管理員授權</h2>
+  <p>你的原管理員資格由 Render 設定保護，不能從此處撤銷。一般管理員可管理教育帳號、館藏及敏感詞，但不能新增或撤銷其他管理員。請只授權已確認身分、適任且可信任的成年人。</p>
+  <div class="table-scroll"><table class="accounts-table">
+    <thead><tr><th scope="col">管理員</th><th scope="col">原教育身分</th><th scope="col">授權時間</th><th scope="col">撤銷資格</th></tr></thead>
+    <tbody>
+      <tr><td><strong>{{ identity.username }}</strong><small>原會員 #{{ identity.id }}</small></td><td>超級管理員</td><td>Render 設定</td><td>受保護</td></tr>
+      {% for member in admin_grants %}
+      <tr><td><strong>{{ member.username }}</strong><small>教育帳號 #{{ member.id }}</small></td><td>{{ role_labels[member.role] }} · {{ status_labels[member.status] }}</td><td>{{ member.granted_at }}</td><td>
+        <form method="post" class="stack" data-confirm="確定撤銷此管理員的資格？">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="revoke_admin">
+          <input type="hidden" name="target" value="{{ member.id }}"><input type="hidden" name="target_username" value="{{ member.username }}">
+          <input type="hidden" name="confirm_authority" value="yes">
+          <label>超級管理員密碼<input type="password" name="owner_password" maxlength="128" autocomplete="current-password" required></label>
+          <button type="submit" class="button compact danger">撤銷資格</button>
+        </form></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <h3>新增一般管理員</h3>
+  <form method="post" class="stack" data-confirm="確定授予此帳號管理員權限？">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="grant_admin">
+    <label>教育帳號 ID<input name="target" type="number" min="1" max="999999999" required placeholder="從下方教育帳號管理確認"></label>
+    <label>教育帳號名稱<input name="target_username" maxlength="32" required autocomplete="off"></label>
+    <label>超級管理員密碼<input name="owner_password" type="password" maxlength="128" required autocomplete="current-password"></label>
+    <label class="check-line"><input type="checkbox" name="confirm_authority" value="yes" required><span>我已確認帳號持有人身分及適任性，並同意其管理教育帳號與館藏等資料。</span></label>
+    <button class="button" type="submit">授予管理員資格</button>
+  </form>
+</section>
+{% else %}
+<section class="paper detail-section"><h2>管理員權限</h2><p>你已獲一般管理員授權。新增、撤銷管理員資格僅由超級管理員操作。</p></section>
+{% endif %}
 <div class="admin-kpis">
   <a href="{{ url_for('admin', role='student') }}#accounts" class="admin-kpi"><small>學生帳號</small><strong>{{ counts.student }}</strong></a>
   <a href="{{ url_for('admin', role='teacher') }}#accounts" class="admin-kpi"><small>教師帳號</small><strong>{{ counts.teacher }}</strong></a>
@@ -19,7 +52,7 @@
 </div>
 <section class="paper detail-section admin-wide" id="accounts">
   <div class="section-head"><h2>教育帳號管理</h2><p>共 {{ total }} 筆符合條件</p></div>
-  <p class="muted">請先在站外確認教師身分後才批准申請。停用會撤銷該帳號目前登入；學生不能獲得教師或管理員權限。</p>
+  <p class="muted">請先在站外確認教師身分後才批准申請。一般註冊不會獲得管理員資格；只有超級管理員可以明確授權或撤銷。具管理權限的帳號須先撤銷資格才可停用或刪除。</p>
   <form action="{{ url_for('admin') }}#accounts" class="filter-form" method="get">
     <label>帳號<input name="q" maxlength="32" value="{{ search }}" placeholder="自訂帳號"></label>
     <label>角色<select name="role"><option value="">全部</option>{% for key in ('student','teacher') %}<option value="{{ key }}" {% if role_filter == key %}selected{% endif %}>{{ role_labels[key] }}</option>{% endfor %}</select></label>
@@ -29,15 +62,16 @@
   <div class="table-scroll"><table class="accounts-table">
     <thead><tr><th scope="col">帳號</th><th scope="col">角色</th><th scope="col">狀態</th><th scope="col">建立時間</th><th scope="col">操作</th></tr></thead>
     <tbody>{% for member in accounts %}
-    <tr><td><strong>{{ member.username }}</strong><small>#{{ member.id }}</small></td><td>{{ role_labels[member.role] }}</td>
+    <tr><td><strong>{{ member.username }}</strong><small>#{{ member.id }}</small></td><td>{{ role_labels[member.role] }}{% if member.id in granted_ids %} <span class="chip live">一般管理員</span>{% endif %}</td>
     <td><span class="chip {% if member.status == 'active' %}live{% elif member.status == 'pending' %}pending{% endif %}">{{ status_labels[member.status] }}</span></td>
     <td>{{ member.created }}</td><td><div class="table-actions">
-      {% if member.status == 'pending' %}{{ action_form('approve',member,'批准') }}{{ action_form('reject',member,'拒絕',true) }}
+      {% if member.id in granted_ids %}<span class="muted">須先撤銷管理員資格</span>
+      {% elif member.status == 'pending' %}{{ action_form('approve',member,'批准') }}{{ action_form('reject',member,'拒絕',true) }}
       {% elif member.status == 'active' %}{{ action_form('disable',member,'停用',true) }}
       {% elif member.status == 'disabled' %}{{ action_form('enable',member,'重新啟用') }}
       {% elif member.status == 'rejected' and member.role == 'teacher' %}{{ action_form('approve',member,'重新審核並批准') }}
       {% endif %}
-      {% if member.status in ('disabled','rejected') %}
+      {% if member.id not in granted_ids and member.status in ('disabled','rejected') %}
       <details class="delete-details"><summary>永久刪除</summary>
         <form method="post" data-confirm="確定永久刪除此教育帳號？">
           <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete_account"><input type="hidden" name="target" value="{{ member.id }}">
@@ -74,6 +108,6 @@
   {% else %}<li>目前沒有詞彙。</li>{% endfor %}</ul>
 </section>
 <section class="paper detail-section admin-wide"><h2>管理操作紀錄（最新 30 筆）</h2>
-<ul class="log-list">{% for log in logs %}<li>{{ log.created }} · 管理員 #{{ log.actor }} · {{ log.action }} · {{ log.target }}</li>{% else %}<li>尚無紀錄。</li>{% endfor %}</ul>
+<ul class="log-list">{% for log in logs %}<li>{{ log.created }} · {% if log.actor is not none and log.actor < 0 %}一般管理員（教育帳號 #{{ -log.actor }}）{% elif log.actor is not none %}原管理員 #{{ log.actor }}{% else %}未記名{% endif %} · {{ log.action }} · {{ log.target }}</li>{% else %}<li>尚無紀錄。</li>{% endfor %}</ul>
 </section>
 {% endblock %}

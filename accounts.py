@@ -1,4 +1,4 @@
-"""Separate education accounts and legacy administrator authentication."""
+"""Separate education accounts, protected legacy owner and delegated administrator authentication."""
 import hashlib
 import hmac
 import re
@@ -57,6 +57,68 @@ def admin_id():
     return None
 
 
+def active_admin_account(account_id):
+    """A grant never changes the original education role. Only active accounts qualify."""
+    return q("""SELECT e.id,e.username,e.password_hash,e.auth_version,e.role,g.grant_token
+                FROM education_accounts e JOIN edu_admin_grants g ON g.account_id=e.id
+                WHERE e.id=? AND e.status='active'""", (account_id,)).fetchone()
+
+
+def admin_education_material(row):
+    return 'delegated:' + education_material(row) + ':' + row['grant_token']
+
+
+def is_super_admin():
+    identity = load_user()
+    return bool(identity and identity['role'] == 'admin' and identity.get('admin_level') == 'super')
+
+
+def lock_education_account(account_id):
+    """Serialize permission changes with account status changes and deletion."""
+    if not current_app.config['DATABASE_URL'] and not db().in_transaction:
+        q('BEGIN IMMEDIATE')
+    suffix = ' FOR UPDATE' if current_app.config['DATABASE_URL'] else ''
+    return q('SELECT id,username,role,status FROM education_accounts WHERE id=?' + suffix,
+             (account_id,)).fetchone()
+
+
+def has_admin_grant(account_id):
+    return q('SELECT account_id FROM edu_admin_grants WHERE account_id=?', (account_id,)).fetchone() is not None
+
+
+def change_admin_grant(account_id, username, action, actor_id):
+    """Caller must have reauthenticated the configured legacy owner."""
+    if not is_super_admin() or actor_id != admin_id():
+        raise PermissionError('Only the configured owner can manage grants.')
+    row = lock_education_account(account_id)
+    if not row or row['username'] != username:
+        db().rollback()
+        return False
+    if action == 'grant_admin':
+        if row['status'] != 'active':
+            db().rollback()
+            return False
+        changed = q("""INSERT INTO edu_admin_grants(account_id,grant_token,granted_by)
+                       VALUES(?,?,?) ON CONFLICT(account_id) DO NOTHING RETURNING account_id""",
+                    (account_id, secrets.token_hex(32), actor_id)).fetchone()
+    elif action == 'revoke_admin':
+        changed = q('DELETE FROM edu_admin_grants WHERE account_id=? RETURNING account_id',
+                    (account_id,)).fetchone()
+    else:
+        db().rollback()
+        return False
+    if not changed:
+        db().rollback()
+        return False
+    # Negative IDs are reserved for delegated admin sessions/audit actors.
+    # The positive education ID and positive legacy admin ID may overlap.
+    revoke_subject('admin', -account_id)
+    q('INSERT INTO moderation_log(actor,action,target) VALUES(?,?,?)',
+      (actor_id, action, f"education#{account_id}:{username}"))
+    db().commit()
+    return True
+
+
 def load_user():
     """On every authenticated request, verify role and status against the DB."""
     if 'identity' in g:
@@ -73,7 +135,13 @@ def load_user():
         if role == 'admin' and subject == admin_id():
             user = q('SELECT id,name,password FROM users WHERE id=?', (subject,)).fetchone()
             if user and secrets.compare_digest(row['credential_tag'], tag('admin:' + user['password'])):
-                g.identity = {'id': user['id'], 'username': user['name'], 'role': 'admin'}
+                g.identity = {'id': user['id'], 'username': user['name'], 'role': 'admin',
+                              'admin_level': 'super'}
+        elif role == 'admin' and subject < 0:
+            user = active_admin_account(-subject)
+            if user and secrets.compare_digest(row['credential_tag'], tag('admin:' + admin_education_material(user))):
+                g.identity = {'id': subject, 'account_id': user['id'], 'username': user['username'],
+                              'role': 'admin', 'admin_level': 'delegated'}
         elif role in ('student', 'teacher'):
             user = q('SELECT id,username,password_hash,role,status,auth_version FROM education_accounts WHERE id=?',
                      (subject,)).fetchone()
@@ -172,6 +240,10 @@ def change_status(account_id, action, actor_id):
         'enable': (('disabled',), 'active', None),
     }
     if action not in transitions:
+        return False
+    # Revoke management rights explicitly before changing a granted account.
+    if not lock_education_account(account_id) or has_admin_grant(account_id):
+        db().rollback()
         return False
     old_statuses, new_status, required_role = transitions[action]
     placeholders = ','.join('?' for _ in old_statuses)

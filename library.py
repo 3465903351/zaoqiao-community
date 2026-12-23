@@ -3,7 +3,7 @@ import re
 from urllib.parse import urlsplit, parse_qs
 from pathlib import Path
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, send_from_directory, url_for
-from accounts import load_user
+from accounts import load_user, admin_id
 from database import db, q, ensure_schema
 from classroom import require_role, write_start, lock_suffix, text_field, int_field
 from library_catalog import CATEGORIES, AGES, READING_STATES
@@ -215,8 +215,11 @@ def book_fields(existing=None):
 def admin_create():
     identity=require_role('admin')
     write_start()
-    # Serialize catalogue management for the single configured admin.
-    q('SELECT id FROM users WHERE id=?'+lock_suffix(True),(identity['id'],)).fetchone()
+    # All administrators share the same catalogue creation lock.
+    owner = q('SELECT id FROM users WHERE id=?'+lock_suffix(True),(admin_id(),)).fetchone()
+    if not owner:
+        db().rollback()
+        abort(403)
     try:
         fields=book_fields()
         if q('SELECT COUNT(*) AS n FROM edu_books').fetchone()['n']>=300:
